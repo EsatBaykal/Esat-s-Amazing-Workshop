@@ -52,3 +52,18 @@ Ana sayfadaki **Galeri** bölümü `media/galeri.json` listesinden beslenir. Vid
 - **Video boyutu:** GitHub 100 MB'tan büyük dosyaları kabul etmez. Sitenin hızlı açılması için videoyu 1080p ve 20–30 MB altında tutmanı öneririm. Uzun ya da büyük videoları YouTube'a "Liste dışı" olarak yükleyip `youtube` türüyle ekle. `id`, linkteki `v=` kısmından sonra gelen koddur.
 - **Fotoğraflar:** Uzun kenarı 1600–2000 piksel olan JPG'ler yeterli.
 
+## Sertifika ekleme
+
+Ana sayfadaki **Sertifikalar** bölümü `certs/sertifikalar.json` listesinden beslenir. Her sertifika için `certs/` klasöründe üç dosya bulunur:
+
+- `<id>.pdf`: orijinal belge, indirme için
+- `<id>.jpg`: büyük önizleme, uzun kenarı yaklaşık 1600 piksel
+- `<id>-k.jpg`: kart küçük resmi, genişliği yaklaşık 640 piksel
+
+Listeye eklenecek satır şöyle olmalı:
+
+```json
+{ "id": "dosya-adi", "kind": "award", "tr": "Türkçe başlık", "en": "English title", "by": "Veren kurum", "year": "2026" }
+```
+
+`kind` alanının alabileceği değerler: `award` (derece ya da finalist), `intern` (staj), `learn` (eğitim ya da mentörlük). Bir sertifikayı büyük ve vurgulu göstermek için satıra `"top": true` ekle.

@@ -24,7 +24,7 @@
     else if (/linkedin\.com/i.test(h)) window.ewTrack('LinkedIn tıklandı');
   }, true);
   /* ana sayfa bölümleri: en az 1,5 sn ekranda kalırsa sayfa başına bir kez sayılır */
-  var SECTIONS = { galeri: 'Galeri', hakkimda: 'Hakkımda' };
+  var SECTIONS = { galeri: 'Galeri', sertifikalar: 'Sertifikalar', hakkimda: 'Hakkımda' };
   function watchSections() {
     if (!('IntersectionObserver' in window)) return;
     Object.keys(SECTIONS).forEach(function (id) {

@@ -3,7 +3,7 @@
    Boş bırakılırsa hiçbir şey sayılmaz. Yerel bilgisayarda (localhost) da sayılmaz. */
 (function () {
   'use strict';
-  var GC_CODE = '';
+  var GC_CODE = 'esatbaykal';
   window.EW_GC_CODE = GC_CODE;
   window.ewTrack = function () {};
   if (!GC_CODE) return;

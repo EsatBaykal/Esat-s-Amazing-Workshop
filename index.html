@@ -248,6 +248,38 @@ main{flex:1;padding-bottom:56px}
 .g-rail .g-item img{height:100%;width:auto;max-width:none}
 .g-row.dragging .g-item{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.g-row{overflow-x:auto;cursor:auto;-webkit-mask-image:none;mask-image:none}}
+/* projeler */
+.proj{margin-top:96px;padding-top:44px;border-top:1px solid var(--rule);scroll-margin-top:20px;position:relative}
+.pj-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pj{display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--rule);border-radius:6px;overflow:hidden;transition:border-color .25s,transform .25s}
+.pj:hover{border-color:var(--mark);transform:translateY(-3px)}
+.pj-m{position:relative;height:150px;color:var(--steel);background-color:var(--sheet2);border-bottom:1px solid var(--rule);
+  background-image:linear-gradient(rgba(150,175,210,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(150,175,210,.07) 1px,transparent 1px);background-size:16px 16px}
+.pj-m svg{position:absolute;inset:0;width:100%;height:100%}
+.pj-m .hl{stroke:var(--mark)}
+.pj-m .dim{opacity:.45}
+.pj:hover .pj-m{color:var(--ink)}
+.pj:hover .pj-m .fl{stroke-dasharray:8 6;animation:pjflow .7s linear infinite}
+@keyframes pjflow{to{stroke-dashoffset:-14}}
+.pj:hover .sw,.pj:hover .fan{animation:spin 1.4s linear infinite;transform-box:fill-box;transform-origin:center}
+.pj:hover .hd{animation:pjhd 1.6s ease-in-out infinite alternate}
+@keyframes pjhd{from{transform:translateX(-36px)}to{transform:translateX(36px)}}
+.pj:hover .st path{animation:blink .5s steps(2) infinite}
+.pj-b{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px;flex:1}
+.pj-tag{margin:0;font-size:12.5px;font-weight:700;color:var(--mark)}
+.pj h3{margin:0;font:600 17px/1.25 Unbounded,sans-serif;letter-spacing:-.01em}
+.pj-d{margin:0;color:#b9c5d7;font-size:14.5px;line-height:1.55}
+.pj-r{margin:auto 0 0;padding-top:6px;display:flex;gap:8px;align-items:flex-start;font-weight:700;font-size:14px}
+.pj-r::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;background:var(--mark);transform:rotate(45deg)}
+.pj-c{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;padding:0;list-style:none}
+.pj-c li{padding:3px 8px;border:1px solid var(--rule);border-radius:3px;font-size:12.5px;color:var(--mute);font-weight:600}
+.pj.feat,.pj.wide{grid-column:span 2;flex-direction:row}
+.pj.feat .pj-m,.pj.wide .pj-m{flex:0 0 38%;height:auto;min-height:280px;border-bottom:0;border-right:1px solid var(--rule)}
+.pj.wide .pj-m{min-height:220px}
+.pj-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.pj.feat h3{font-size:clamp(19px,1.8vw,24px)}
+@media(max-width:960px){.pj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pj.wide{grid-column:auto;flex-direction:column}.pj.wide .pj-m{flex:none;min-height:0;height:150px;border-right:0;border-bottom:1px solid var(--rule)}}
+@media(max-width:640px){.pj-grid{grid-template-columns:minmax(0,1fr)}.pj.feat,.pj.wide{grid-column:auto;flex-direction:column}.pj.feat .pj-m{flex:none;min-height:0;height:220px;border-right:0;border-bottom:1px solid var(--rule)}}
 /* menü yolculuğu */
 .nav-rk{position:fixed;left:0;top:0;z-index:2147482990;pointer-events:none;margin:-12px 0 0 -29px;transform-origin:29px 12px;transition:opacity .4s}
 .nav-rk svg{display:block;transform:translateX(0)}
@@ -371,6 +403,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
       <span data-en="Esat's Workshop">Esat'ın Atölyesi</span>
     </a>
     <div class="right">
+    <a class="navl" href="#projeler" data-en="Projects">Projeler</a>
     <a class="navl" href="#galeri" data-en="Gallery">Galeri</a>
     <a class="navl" href="#sertifikalar" data-en="Certificates">Sertifikalar</a>
     <a class="navl" href="#hakkimda" data-en="About me">Hakkımda</a>
@@ -551,6 +584,85 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
 
   </div>
   <p class="hint" id="hint" data-en="Hover over a box for details." data-en-touch="Tap a box to see details." data-tr-touch="Ayrıntılar için bir kutuya dokun.">Ayrıntılar için bir kutunun üzerine gel.</p>
+
+  <section class="proj" id="projeler" aria-labelledby="pj-h">
+    <div class="sec-h">
+      <h2 id="pj-h" data-en="Projects">Projeler</h2>
+      <p data-en="What I worked on, my part in it and how it turned out.">Üzerinde çalıştıklarım, benim payım ve sonuç.</p>
+    </div>
+    <div class="pj-grid">
+    <article class="pj feat" id="pj-roket">
+      <div class="pj-m pj-ph"><img src="media/atis-3.jpg" alt="" loading="lazy" width="1000" height="1500"></div>
+      <div class="pj-b">
+        <p class="pj-tag" data-en="2023 – present · Team captain">2023 – bugün · Takım kaptanı</p>
+        <h3 data-en="Günaltay High-Altitude Rocket">Günaltay Yüksek İrtifa Roketi</h3>
+        <p class="pj-d" data-en="A rocket for the TEKNOFEST high-altitude competition. I worked on composite and metal manufacturing of the nose cone, airframe and motor block, ran design and flight simulations in SolidWorks and OpenRocket, built test rigs and managed the technical documentation.">TEKNOFEST yüksek irtifa yarışması için roket. Burun konisi, gövde ve motor bloğunun kompozit ve metal imalatına katkı verdim, SolidWorks ve OpenRocket ile tasarım ve uçuş simülasyonları yaptım, test düzenekleri kurdum ve teknik dokümantasyonu yürüttüm.</p>
+        <p class="pj-r"><span data-en="3rd in Türkiye at TEKNOFEST 2025 · finalist in 2024 and 2025">TEKNOFEST 2025 Türkiye 3.&#x27;sü · 2024 ve 2025 finalisti</span></p>
+        <ul class="pj-c"><li>SolidWorks</li><li>OpenRocket</li><li data-en="Composite manufacturing">Kompozit imalat</li><li data-en="Test rigs">Test düzenekleri</li></ul>
+      </div>
+    </article>
+    <article class="pj" id="pj-jet">
+      <div class="pj-m" aria-hidden="true"><svg viewBox="0 0 300 140" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="fl" d="M-10 58H270M-10 70H290M-10 82H270" stroke-width="1.3"/><path d="M40 42H200L250 54V86L200 98H40"/><path d="M40 70Q62 52 84 70Q62 88 40 70Z"/><g class="bl"><path d="M92 46V94M102 46V94M112 46V94"/></g><path class="hl" stroke-width="3" d="M126 58H170M126 70H176M126 82H170"/><path d="M188 46V94M198 48V92"/><path d="M250 62L268 60M250 78L268 80"/><path class="dim" d="M40 114H250M40 108V120M250 108V120" stroke-width="1"/></svg></div>
+      <div class="pj-b">
+        <p class="pj-tag" data-en="2025 – present · Principal investigator">2025 – bugün · Proje yürütücüsü</p>
+        <h3 data-en="70 lb-thrust jet engine">70 lb itkili jet motoru</h3>
+        <p class="pj-d" data-en="Under TÜBİTAK 2209, I lead the conceptual and preliminary design of a jet engine producing 70 lb of thrust.">TÜBİTAK 2209 kapsamında, 70 lb itki üreten bir jet motorunun kavramsal ve ön tasarımını yürütüyorum.</p>
+        <p class="pj-r"><span data-en="Project in progress">Proje sürüyor</span></p>
+        <ul class="pj-c"><li data-en="Cycle analysis">Çevrim analizi</li><li data-en="Preliminary sizing">Ön boyutlandırma</li></ul>
+      </div>
+    </article>
+    <article class="pj" id="pj-yanma">
+      <div class="pj-m" aria-hidden="true"><svg viewBox="0 0 300 140" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="60" y="40" width="170" height="60" rx="10"/><path d="M80 52H214M80 88H214" stroke-width="1"/><g class="holes"><circle cx="110" cy="52" r="3"/><circle cx="140" cy="52" r="3"/><circle cx="170" cy="52" r="4"/><circle cx="200" cy="52" r="4"/><circle cx="110" cy="88" r="3"/><circle cx="140" cy="88" r="3"/><circle cx="170" cy="88" r="4"/><circle cx="200" cy="88" r="4"/></g><g class="sw"><circle cx="60" cy="70" r="16"/><path d="M60 54V86M44 70H76M49 59L71 81M71 59L49 81" stroke-width="1.2"/></g><path class="hl fl" stroke-width="2.6" d="M84 70C110 62 130 78 156 70S200 62 226 70"/><path d="M230 58L262 62V78L230 82"/></svg></div>
+      <div class="pj-b">
+        <p class="pj-tag" data-en="2024 – present · Team captain">2024 – bugün · Takım kaptanı</p>
+        <h3 data-en="Turbojet combustion chamber">Turbojet yanma odası</h3>
+        <p class="pj-d" data-en="Coordinated the 1D thermal and aerodynamic design of the combustion chamber and swirler system.">Yanma odası ve swirler sisteminin 1B termal ve aerodinamik tasarımını koordine ettim.</p>
+        <p class="pj-r"><span data-en="Jet Engine Design Competition 2025: passed the Conceptual Design Report stage">Jet Motoru Tasarım Yarışması 2025: Kavramsal Tasarım Raporu aşaması geçildi</span></p>
+        <ul class="pj-c"><li data-en="1D design">1B tasarım</li><li>Swirler</li></ul>
+      </div>
+    </article>
+    <article class="pj" id="pj-tei">
+      <div class="pj-m" aria-hidden="true"><svg viewBox="0 0 300 140" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M70 110H230"/><g class="ly"><path d="M100 104H200M100 98H200M100 92H200M100 86H200M104 80H196M108 74H192M112 68H188" stroke-width="1.4"/></g><path d="M112 68L130 50L150 68L170 50L188 68" stroke-width="1.4"/><g class="hd"><path d="M136 18H164V30H136Z"/><path d="M150 30V40"/><path class="hl" stroke-width="3" d="M150 42V48"/></g><path class="dim" d="M240 68V110M236 68H244M236 110H244" stroke-width="1"/></svg></div>
+      <div class="pj-b">
+        <p class="pj-tag" data-en="2026 · TEI · Engineering intern">2026 · TEİ · Stajyer mühendis</p>
+        <h3 data-en="Metal additive manufacturing">Metal eklemeli imalat</h3>
+        <p class="pj-d" data-en="In the additive manufacturing team I worked with EBM and PBF-M processes and DfAM principles, and looked at how jet engine parts can be made this way.">Eklemeli imalat ekibinde EBM ve PBF-M yöntemleriyle ve eklemeli imalata özel tasarım (DfAM) ilkeleriyle çalıştım; jet motoru parçalarının bu yöntemlerle üretilebilirliğini inceledim.</p>
+        <p class="pj-r"><span data-en="Hands-on AM experience on jet engine parts">Jet motoru parçalarında eklemeli imalat deneyimi</span></p>
+        <ul class="pj-c"><li>EBM</li><li>PBF-M</li><li>DfAM</li></ul>
+      </div>
+    </article>
+    <article class="pj" id="pj-roketsan">
+      <div class="pj-m" aria-hidden="true"><svg viewBox="0 0 300 140" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g><rect x="70" y="36" width="12" height="68" rx="2"/><rect x="218" y="36" width="12" height="68" rx="2"/></g><g class="st"><path d="M92 40V100M104 40V100M116 40V100M128 40V100M140 40V100M152 40V100M164 40V100M176 40V100M188 40V100M200 40V100" stroke-width="1.4"/></g><path d="M66 46H234M66 94H234" stroke-width="1"/><path class="hl fl" stroke-width="2.4" d="M20 56H66M234 56H280M20 84H66M234 84H280"/></svg></div>
+      <div class="pj-b">
+        <p class="pj-tag" data-en="2026 · ROKETSAN · Engineering intern">2026 · ROKETSAN · Stajyer mühendis</p>
+        <h3 data-en="PEMFC power unit">PEMFC güç ünitesi</h3>
+        <p class="pj-d" data-en="In the next-generation power systems group, I supported test rigs, mechanical integration and design verification for a PEMFC-based power unit.">Yeni nesil güç sistemlerinde, yakıt hücresi (PEMFC) tabanlı bir güç ünitesinin mekanik ekibinde test düzeneklerine, mekanik entegrasyona ve tasarım doğrulamaya katkı verdim.</p>
+        <p class="pj-r"><span data-en="Lab test and integration experience">Laboratuvarda test ve entegrasyon deneyimi</span></p>
+        <ul class="pj-c"><li>PEMFC</li><li data-en="Mechanical integration">Mekanik entegrasyon</li></ul>
+      </div>
+    </article>
+    <article class="pj" id="pj-haier">
+      <div class="pj-m" aria-hidden="true"><svg viewBox="0 0 300 140" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="70" y="24" width="160" height="96" rx="6"/><path d="M84 40H216V108H84Z" stroke-width="1"/><path d="M92 86H208" stroke-width="1.4"/><g class="fan"><circle cx="150" cy="60" r="10"/><path d="M150 50V70M140 60H160" stroke-width="1.2"/></g><path class="hl fl" stroke-width="2" d="M96 100C110 70 130 50 150 50S196 70 204 100M104 100C120 80 136 68 150 68S184 80 196 100"/></svg></div>
+      <div class="pj-b">
+        <p class="pj-tag" data-en="2025 · Haier Europe · R&amp;D intern">2025 · Haier Europe · Ar-Ge stajyeri</p>
+        <h3 data-en="Oven and cooking systems">Fırın ve pişirme sistemleri</h3>
+        <p class="pj-d" data-en="Designed prototypes in SolidWorks and Fusion 360, ran CFD in Ansys Fluent and compared the results with validation data.">SolidWorks ve Fusion 360 ile prototip tasarladım, Ansys Fluent ile akış analizleri yapıp sonuçları doğrulama verileriyle karşılaştırdım.</p>
+        <p class="pj-r"><span data-en="Worked in an international R&amp;D team">Uluslararası bir Ar-Ge ekibinde çalışma</span></p>
+        <ul class="pj-c"><li>Ansys Fluent</li><li>SolidWorks</li><li>Fusion 360</li></ul>
+      </div>
+    </article>
+    <article class="pj wide" id="pj-araclar">
+      <div class="pj-m" aria-hidden="true"><svg viewBox="0 0 300 140" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="18" width="220" height="104" rx="6"/><path d="M40 34H260" stroke-width="1.2"/><circle cx="52" cy="26" r="2.5"/><circle cx="62" cy="26" r="2.5"/><circle cx="72" cy="26" r="2.5"/><circle cx="110" cy="78" r="26"/><path d="M76 78H144M110 48V108" stroke-width="1"/><path class="hl" stroke-width="2.6" d="M94 62L126 94"/><path d="M168 54H236M168 66H226M168 78H232" stroke-width="1.4"/><path class="hl fl" stroke-width="2" d="M168 96H236"/></svg></div>
+      <div class="pj-b">
+        <p class="pj-tag" data-en="2026 · Personal project">2026 · Kişisel proje</p>
+        <h3 data-en="Engineering tools in the browser">Tarayıcıda mühendislik araçları</h3>
+        <p class="pj-d" data-en="Tools for turbojet design, FS 2027 chassis rule checks, Mohr's circle and cam design that run in the browser with nothing to install. Built with Claude.">Turbojet tasarımı, FS 2027 şasi kural kontrolü, Mohr çemberi ve kam tasarımı için kurulum gerektirmeden tarayıcıda çalışan araçlar. Claude ile geliştirdim.</p>
+        <p class="pj-r"><span data-en="6 tools live on this site">6 araç bu sitede yayında</span></p>
+        <ul class="pj-c"><li data-en="Web tools">Web araçları</li><li>Claude</li></ul>
+      </div>
+    </article>
+    </div>
+  </section>
 
   <section class="gal" id="galeri" aria-labelledby="g-h" hidden>
     <div class="sec-h">

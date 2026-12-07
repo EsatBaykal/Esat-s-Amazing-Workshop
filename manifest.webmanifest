@@ -1,0 +1,21 @@
+{
+  "name": "Esat'ın Harika Atölyesi",
+  "short_name": "Esat'ın Atölyesi",
+  "description": "Tarayıcıda çalışan mühendislik araçları: turbojet, şasi, Mohr çemberi, kam tasarımı.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0e15",
+  "theme_color": "#0a0e15",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Mohr Çemberi", "url": "tools/mohr-cemberi/" },
+    { "name": "Kam Tasarım Atölyesi", "url": "tools/kam-tasarimi/" },
+    { "name": "CV", "url": "cv/" }
+  ]
+}

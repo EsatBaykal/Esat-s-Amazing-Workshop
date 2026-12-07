@@ -3,6 +3,16 @@
    Boş bırakılırsa hiçbir şey sayılmaz. Yerel bilgisayarda (localhost) da sayılmaz. */
 (function () {
   'use strict';
+  /* araç sayfaları sitenin koyu görünümüyle açılsın (araçta açık tema seçilip kaydedildiyse o kullanılır) */
+  try {
+    var R = document.documentElement;
+    if (/\/tools\//.test(location.pathname) && !R.getAttribute('data-theme')) R.setAttribute('data-theme', localStorage.getItem('tj-theme') === 'light' ? 'light' : 'dark');
+  } catch (e) { /* yok */ }
+  /* çevrimdışı çalışma ve telefona kurulum için servis çalışanı */
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    var swBase = (document.currentScript ? document.currentScript.src : '').replace(/assets\/[^/]*$/, '');
+    if (swBase) addEventListener('load', function () { navigator.serviceWorker.register(swBase + 'sw.js').catch(function () {}); });
+  }
   var GC_CODE = 'esatbaykal';
   window.EW_GC_CODE = GC_CODE;
   window.ewTrack = function () {};

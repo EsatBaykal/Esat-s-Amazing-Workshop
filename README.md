@@ -74,3 +74,7 @@ Herhangi bir araç admin panelinden kilitlenip açılabilir (Admin → **Araç k
 Erişim kodları ve kilitli sayfa listesi `tools/erisim.json` içindedir; her kişinin zarfı kendi koduyla şifrelidir. Ana sayfadaki kilit rozetleri bu listeden otomatik gelir (`assets/locks.js`).
 Panel bir kez GitHub'a bağlanınca (ince ayarlı anahtar, yalnızca bu depo, Contents: Read and write) kodlar panelde görünür ve değişiklikler doğrudan depoya yazılır. GitHub anahtarı panel şifresiyle şifrelenmiş kasada (`admin/vault.json`) durur.
 Girişler GoatCounter'a `araç girişi: <isim> · <araç>` olayı olarak yazılır.
+
+## Çevrimdışı ve kurulum (PWA)
+
+`sw.js` siteyi telefona kurulabilir ve internetsiz kullanılabilir yapar. Sayfalar ve JSON önce ağdan alınır (güncel kalsın), olmazsa kayıtlı kopya kullanılır. Büyük bir değişiklikten sonra eski kopyaları temizlemek için `sw.js` içindeki `V` sürümünü artır. Admin paneli hiç kaydedilmez.

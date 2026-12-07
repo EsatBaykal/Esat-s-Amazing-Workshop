@@ -67,20 +67,20 @@
     }
     /* tıklanan yerdeki İHA, jet, roket ya da yer aracı patlar */
     this.hit = function (x, y) {
-      if (!on) return false;
-      var p = { x: x, y: y }, R = 16 * K, hitAny = false;
-      drones.slice().forEach(function (d) { if (dist(p, d) < R) { kill(d); hitAny = true; } });
+      if (!on) return 0;
+      var p = { x: x, y: y }, R = 16 * K, hitAny = 0;
+      drones.slice().forEach(function (d) { if (dist(p, d) < R) { kill(d); hitAny++; } });
       jets.forEach(function (j) {
         if (j.off <= 0 && dist(p, j) < R) {
-          boom(j.x, j.y, true); boom(j.x + rnd(-6, 6), j.y + rnd(-6, 6), false); hitAny = true;
+          boom(j.x, j.y, true); boom(j.x + rnd(-6, 6), j.y + rnd(-6, 6), false); hitAny++;
           wrecks.push({ x: j.x, y: j.y, vx: Math.cos(j.a) * j.v * .35, vy: Math.sin(j.a) * j.v * .2 - 10, rot: j.a, vr: rnd(-8, 8), p: 0, jet: true });
           j.off = rnd(3, 6);
         }
       });
-      for (var i = missiles.length - 1; i >= 0; i--) if (dist(p, missiles[i]) < R) { boom(missiles[i].x, missiles[i].y, false); missiles.splice(i, 1); hitAny = true; }
+      for (var i = missiles.length - 1; i >= 0; i--) if (dist(p, missiles[i]) < R) { boom(missiles[i].x, missiles[i].y, false); missiles.splice(i, 1); hitAny++; }
       vehicles.forEach(function (V) {
         if (V.dead > 0) return;
-        if (Math.abs(x - V.x) < 26 * K && y > GY - 34 * K && y < GY + 8) { V.dead = rnd(6, 9); boom(V.x, GY - 10 * K, true); dust(V.x, 12); hitAny = true; }
+        if (Math.abs(x - V.x) < 26 * K && y > GY - 34 * K && y < GY + 8) { V.dead = rnd(6, 9); boom(V.x, GY - 10 * K, true); dust(V.x, 12); hitAny++; }
       });
       return hitAny;
     };
@@ -337,8 +337,8 @@
   window.__skies = { L: L, R: R };
   /* sayfadaki tıklama koordinatını iki şeride gönder */
   window.ewSkyHit = function (cx, cy) {
-    if (!enabled) return false;
+    if (!enabled) return 0;
     var a = L.hit(cx, cy), wr = R.width ? R.width() : 0, b = R.hit(cx - (innerWidth - wr), cy);
-    return a || b;
+    return a + b;
   };
 })();

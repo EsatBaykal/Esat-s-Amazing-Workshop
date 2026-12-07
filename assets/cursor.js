@@ -41,11 +41,42 @@
     fxRaf = P.length ? requestAnimationFrame(tick) : 0;
     if (!P.length) g.clearRect(0, 0, innerWidth, innerHeight);
   }
+
+  /* ---- skor: yandaki hedefleri vurdukça sayar; 10'da sürpriz ---- */
+  var hits = 0, hud = null, best = 0;
+  try { best = +localStorage.getItem('ew-score-best') || 0; } catch (e) { /* yok */ }
+  var en = function () { return document.documentElement.lang === 'en'; };
+  function score(n) {
+    if (!hud) {
+      var st = document.createElement('style');
+      st.textContent = '.ew-hud{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--rule);border-left:3px solid var(--mark);border-radius:4px;background:color-mix(in srgb,var(--sheet) 92%,transparent);color:var(--ink);font:700 14px Manrope,sans-serif;box-shadow:0 14px 30px -14px rgba(0,0,0,.7);animation:hudin .3s ease}'
+        + '.ew-hud b{font:800 20px Unbounded,sans-serif;color:var(--mark);min-width:1.3em;text-align:right;display:inline-block}.ew-hud small{color:var(--mute);font-weight:600}'
+        + '.ew-hud.pop b{animation:hudpop .35s ease}@keyframes hudpop{40%{transform:scale(1.45)}}@keyframes hudin{from{opacity:0;transform:translateY(10px)}}'
+        + '.ew-toast{position:fixed;left:50%;top:22%;z-index:61;transform:translateX(-50%);padding:16px 22px;border:1px solid var(--mark);border-radius:6px;background:var(--sheet);color:var(--ink);text-align:center;font:700 15px Manrope,sans-serif;box-shadow:0 30px 60px -20px rgba(0,0,0,.8);animation:toast 3.6s ease forwards;pointer-events:none}'
+        + '.ew-toast b{display:block;font:800 22px Unbounded,sans-serif;color:var(--mark);margin-bottom:4px}@keyframes toast{0%{opacity:0;transform:translate(-50%,10px) scale(.95)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}';
+      document.head.appendChild(st);
+      hud = document.createElement('div'); hud.className = 'ew-hud'; hud.setAttribute('role', 'status'); document.body.appendChild(hud);
+    }
+    var before = hits; hits += n; if (hits > best) { best = hits; try { localStorage.setItem('ew-score-best', best); } catch (e) { /* yok */ } }
+    hud.innerHTML = '<span>' + (en() ? 'Hits' : 'Vuruş') + '</span><b>' + hits + '</b><small>' + (en() ? 'best ' : 'rekor ') + best + '</small>';
+    hud.classList.remove('pop'); void hud.offsetWidth; hud.classList.add('pop');
+    [10, 25, 50].forEach(function (m) { if (before < m && hits >= m) milestone(m); });
+  }
+  function milestone(m) {
+    var t = document.createElement('div'); t.className = 'ew-toast';
+    var title = m >= 50 ? (en() ? 'Ace of the sky!' : 'Göklerin ası!') : m >= 25 ? (en() ? 'Air defense commander' : 'Hava savunma komutanı') : (en() ? 'Air defense expert!' : 'Hava savunma uzmanı!');
+    t.innerHTML = '<b>' + title + '</b>' + m + (en() ? ' targets down' : ' hedef düşürdün');
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3700);
+    var bp = document.querySelector('.bp'); if (bp) bp.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    if (window.ewTrack) window.ewTrack('oyun: ' + m + ' vuruş');
+  }
+
   addEventListener('pointerdown', function (e) {
     if (!motionOn() || e.button > 0) return;
     if (e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
-    var hit = window.ewSkyHit ? window.ewSkyHit(e.clientX, e.clientY) : false;
-    boom(e.clientX, e.clientY, hit);
+    var hit = window.ewSkyHit ? window.ewSkyHit(e.clientX, e.clientY) : 0;
+    boom(e.clientX, e.clientY, hit > 0);
+    if (hit > 0) score(hit);
   }, { passive: true });
 
   if (!fine) return;

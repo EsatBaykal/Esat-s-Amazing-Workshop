@@ -1,7 +1,7 @@
 /* Servis çalışanı: siteyi telefona kurulabilir ve internetsiz kullanılabilir yapar.
    Sayfalar ve JSON için önce ağ (güncel kalsın), olmazsa kayıtlı kopya; diğer dosyalar için önce kayıtlı kopya,
    arkada güncelleme. Admin paneli ve başka sitelere giden istekler hiç kaydedilmez. */
-var V = 'atolye-v4';
+var V = 'atolye-v5';
 var CORE = [
   './', 'index.html', 'cv/', 'gizlilik/', '404.html', 'manifest.webmanifest',
   'assets/fonts/fonts.css', 'assets/theme.js', 'assets/fx.js', 'assets/skies.js', 'assets/cursor.js', 'assets/nav.js', 'assets/locks.js',

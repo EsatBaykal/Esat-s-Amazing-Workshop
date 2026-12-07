@@ -48,6 +48,14 @@ button:disabled{opacity:.6;cursor:wait}
 .note{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--rule);font-size:13.5px;color:var(--mute)}
 .note a{color:var(--ink)}
 .back{display:inline-block;margin-top:16px;color:var(--mute);font-size:14px}
+.req{margin-top:14px;border:1px solid var(--rule);border-radius:3px;padding:10px 12px}
+.req summary{cursor:pointer;font-weight:700;font-size:14.5px}
+.req form{margin-top:10px}
+.req label small{color:var(--mute);font-weight:500}
+.req input[type=text],.req textarea{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);color:var(--ink);font:500 15px Manrope,sans-serif;margin-bottom:10px;letter-spacing:0;text-transform:none;min-height:0}
+.req textarea{resize:vertical}
+.req button.sec{background:transparent;border:1px solid var(--mark);color:var(--ink);min-height:44px}
+.req .hint{margin:8px 0 0;font-size:13px;color:var(--mute)}
 html.tj-auto .box{opacity:.5;pointer-events:none}
 html.tj-auto .box::after{content:"Açılıyor…";display:block;text-align:center;margin-top:12px;color:var(--mute)}
 </style>
@@ -64,7 +72,18 @@ html.tj-auto .box::after{content:"Açılıyor…";display:block;text-align:cente
     <button type="submit" id="tjBtn">Aç</button>
     <p class="err" id="tjErr" role="alert" hidden></p>
   </form>
-  <p class="note">Girişler, kodun kime verildiğiyle birlikte kaydedilir. Kodun yoksa <a href="mailto:esatbaykal00@gmail.com?subject=Turbojet%20arac%C4%B1%20eri%C5%9Fim%20kodu">Esat'tan iste</a>.</p>
+  <p class="note">Girişler, kodun kime verildiğiyle birlikte kaydedilir.</p>
+  <details class="req" id="tjReq">
+    <summary>Kodun yok mu? Esat'tan iste</summary>
+    <form id="reqForm" autocomplete="on">
+      <label for="rqName">Adın</label>
+      <input type="text" id="rqName" autocomplete="name" maxlength="80" required>
+      <label for="rqWhy">Ne için kullanacaksın? <small>(isteğe bağlı)</small></label>
+      <textarea id="rqWhy" rows="3" maxlength="600"></textarea>
+      <button type="submit" class="sec">E-postayla iste</button>
+      <p class="hint">E-posta uygulaman hazır bir mesajla açılır; göndermen yeterli.</p>
+    </form>
+  </details>
   <a class="back" href="../../">← Tüm araçlar</a>
 </main>
 <script src="../../assets/kilit.js" data-base="../"></script>

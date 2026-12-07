@@ -45,15 +45,33 @@
   var accP = fetch(base + 'erisim.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); });
   var pageP = fetch('sayfa.enc', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); });
 
+  /* bu sayfanın kimliği: tools/<araç>/ */
+  var PAGE = (function () { var m = /\/(tools\/[^/]+\/)/.exec(location.pathname); return m ? m[1] : ''; })();
+  var today = function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  /* sonuç: 'ok' | 'bad' (kod yok) | 'expired' | 'scope' (bu araç için değil) */
   async function tryCode(code, remember) {
     var acc = await accP, ent = await openEntry(code, acc);
-    if (!ent) return false;
+    if (!ent) return 'bad';
+    if (ent.exp && ent.exp < today()) return 'expired';
+    var key = ent.keys ? ent.keys[PAGE] : ent.cek;
+    if (!key) return 'scope';
     try { if (remember) localStorage.setItem(KEY, norm(code)); else sessionStorage.setItem(KEY, norm(code)); } catch (e) { /* yok */ }
-    var html = await openPage(ent.cek, await pageP);
+    var html = await openPage(key, await pageP);
     await track(ent.label || 'isimsiz');
     show(html);
-    return true;
+    return 'ok';
   }
+  var MSG = { bad: 'Bu kod geçerli değil ya da iptal edilmiş.', expired: 'Bu kodun süresi dolmuş. Esat\'tan yeni kod iste.', scope: 'Bu kod bu araç için geçerli değil.' };
+
+  /* kod isteği: e-posta uygulamasını hazır mesajla açar */
+  var rq = document.getElementById('reqForm');
+  if (rq) rq.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = document.getElementById('rqName').value.trim(), w = document.getElementById('rqWhy').value.trim(), tool = (document.title || '').split(' · ')[0];
+    var body = 'Merhaba Esat,\n\n' + tool + ' için erişim kodu rica ediyorum.\n\nAdım: ' + n + (w ? '\nNe için: ' + w : '') + '\n\nTeşekkürler.';
+    if (window.ewTrack) window.ewTrack('kod isteği · ' + tool);
+    location.href = 'mailto:esatbaykal00@gmail.com?subject=' + encodeURIComponent(tool + ' erişim kodu isteği') + '&body=' + encodeURIComponent(body);
+  });
 
   var form = $('tjForm'), err = $('tjErr'), btn = $('tjBtn');
   function fail(t) { err.textContent = t; err.hidden = false; btn.disabled = false; btn.textContent = 'Aç'; }
@@ -63,16 +81,18 @@
     e.preventDefault(); err.hidden = true;
     var c = $('tjCode').value; if (norm(c).length < 8) return fail('Kod eksik görünüyor.');
     btn.disabled = true; btn.textContent = 'Açılıyor…';
-    try { if (!(await tryCode(c, $('tjRem').checked))) fail('Bu kod geçerli değil ya da iptal edilmiş.'); }
+    try { var r = await tryCode(c, $('tjRem').checked); if (r !== 'ok') fail(MSG[r]); }
     catch (er) { fail('Araç yüklenemedi. Sayfayı yenileyip tekrar dene.'); }
   });
 
   var saved = null; try { saved = localStorage.getItem(KEY) || sessionStorage.getItem(KEY); } catch (e) { /* yok */ }
   if (saved) {
     document.documentElement.classList.add('tj-auto');
-    tryCode(saved, true).then(function (ok) {
+    tryCode(saved, true).then(function (r) {
       document.documentElement.classList.remove('tj-auto');
-      if (!ok) { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) { /* yok */ } fail('Kayıtlı kodun artık geçerli değil. Yeni bir kod gir.'); }
+      if (r === 'ok') return;
+      if (r !== 'scope') { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) { /* yok */ } }
+      fail(r === 'scope' ? 'Kayıtlı kodun bu araç için geçerli değil. Bu araca ait bir kod gir.' : r === 'expired' ? 'Kayıtlı kodunun süresi dolmuş. Yeni bir kod gir.' : 'Kayıtlı kodun artık geçerli değil. Yeni bir kod gir.');
     }, function () { document.documentElement.classList.remove('tj-auto'); fail('Araç yüklenemedi. Sayfayı yenileyip tekrar dene.'); });
   } else $('tjCode').focus();
 })();

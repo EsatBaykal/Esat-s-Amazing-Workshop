@@ -31,22 +31,23 @@
   document.head.appendChild(css);
 
   /* parçalar: [ad, eleman, nitelikler, patlatılmış görünümdeki kayma (x,y)] — yerel koordinatlar, burun solda */
-  var W = '#e8edf3', W2 = '#d6dde6';
+  var W = 'url(#msCyl)', W2 = 'url(#msFin)', W3 = 'url(#msFin2)';
   var PARTS = [
     ['b2', 'rect', { x: 98, y: 114, width: 170, height: 72, fill: W }, [-40, 0]],
     ['b1', 'rect', { x: -62, y: 114, width: 160, height: 72, fill: W }, [-110, 0]],
-    ['nose', 'path', { d: 'M-62 114 C-96 114 -124 134 -136 150 C-124 166 -96 186 -62 186 Z', fill: '#1b1f26' }, [-210, 0]],
+    ['nose', 'path', { d: 'M-62 114 C-96 114 -124 134 -136 150 C-124 166 -96 186 -62 186 Z', fill: 'url(#msNose)' }, [-210, 0]],
     ['b3', 'rect', { x: 282, y: 114, width: 470, height: 72, fill: W }, [60, 0]],
-    ['win', 'rect', { x: 532, y: 118, width: 214, height: 64, rx: 4, fill: '#0a0e15' }, [60, 0]],
+    ['win', 'rect', { x: 532, y: 118, width: 214, height: 64, rx: 4, fill: 'url(#msWin)' }, [60, 0]],
+    ['logo', 'image', { href: 'assets/logo-dark.png', x: 372, y: 121, width: 86, height: 59, preserveAspectRatio: 'xMidYMid meet', opacity: .9 }, [60, 0]],
     ['band', 'rect', { x: 268, y: 114, width: 14, height: 72, fill: 'var(--mark)' }, [10, -150]],
-    ['intake', 'path', { d: 'M396 186 L416 210 L502 210 L502 186 Z', fill: '#c3ccd7' }, [0, 120]],
+    ['intake', 'path', { d: 'M396 186 L416 210 L502 210 L502 186 Z', fill: W3 }, [0, 120]],
     ['eng', null, null, [520, 0]],
-    ['boost', 'rect', { x: 752, y: 122, width: 84, height: 56, fill: '#c9d1db' }, [640, 0]],
+    ['boost', 'rect', { x: 752, y: 122, width: 84, height: 56, fill: 'url(#msCyl2)' }, [640, 0]],
     ['nozz', 'path', { d: 'M836 128 L852 120 V180 L836 172 Z', fill: '#7f97b8' }, [640, 0]],
     ['f1', 'path', { d: 'M686 114 L724 62 L760 62 L752 114 Z', fill: W2 }, [60, -170]],
-    ['f2', 'path', { d: 'M686 186 L724 238 L760 238 L752 186 Z', fill: W2 }, [60, 170]],
+    ['f2', 'path', { d: 'M686 186 L724 238 L760 238 L752 186 Z', fill: W3 }, [60, 170]],
     ['w1', 'path', { d: 'M232 114 L268 50 L318 50 L332 114 Z', fill: W2 }, [-20, -190]],
-    ['w2', 'path', { d: 'M232 186 L268 250 L318 250 L332 186 Z', fill: W2 }, [-20, 190]]
+    ['w2', 'path', { d: 'M232 186 L268 250 L318 250 L332 186 Z', fill: W3 }, [-20, 190]]
   ];
   var LABELS = [
     ['nose', -400, 70, 'Arayıcı başlık', 'Seeker'], ['b1', -190, 300, 'Ön gövde', 'Forward body'],
@@ -54,6 +55,23 @@
     ['intake', 380, 380, 'Hava alığı', 'Air intake'], ['b3', 380, 80, 'Arka gövde', 'Aft body'],
     ['eng', 1040, 70, 'Turbojet', 'Turbojet'], ['f1', 700, -190, 'Kuyruk kanatçıkları', 'Tail fins'], ['boost', 1330, 270, 'Buster', 'Booster']
   ];
+  /* 3B görünüm için gradyanlar: silindir gövdeler üstten ışık alır, alt yarı gölgede kalır */
+  function shades(defs) {
+    var lin = function (id, stops, horiz) {
+      var gr = el('linearGradient', { id: id, x1: 0, y1: 0, x2: horiz ? 1 : 0, y2: horiz ? 0 : 1 }, defs);
+      stops.forEach(function (st) { el('stop', { offset: st[0], 'stop-color': st[1], 'stop-opacity': st[2] === undefined ? 1 : st[2] }, gr); });
+    };
+    lin('msCyl', [[0, '#9aa6b4'], [.16, '#ffffff'], [.42, '#eef2f6'], [.78, '#b3bdc9'], [1, '#7b8696']]);
+    lin('msCyl2', [[0, '#8592a3'], [.18, '#e9eef4'], [.5, '#c9d1db'], [1, '#6d7888']]);
+    lin('msNose', [[0, '#2a3038'], [.2, '#6b7482'], [.42, '#262c35'], [1, '#07090c']]);
+    lin('msFin', [[0, '#f4f7fa'], [1, '#a9b3c0']]);
+    lin('msFin2', [[0, '#9aa5b3'], [1, '#d9e0e8']]);
+    lin('msWin', [[0, '#05070a'], [.5, '#121a26'], [1, '#05070a']]);
+    lin('msTube', [[0, '#5d6878'], [.18, '#c3ccd8'], [.45, '#8e9aab'], [1, '#3d4757']]);
+    lin('msTubeG', [[0, '#c9d1db', .35], [.2, '#ffffff', .28], [.5, '#c9d1db', .1], [1, '#3d4757', .35]]);
+    lin('msFrame', [[0, '#3a4352'], [.3, '#6b778a'], [1, '#2a313d']]);
+    var f = el('filter', { id: 'msBlur', x: '-20%', y: '-200%', width: '140%', height: '500%' }, defs); el('feGaussianBlur', { stdDeviation: 10 }, f);
+  }
   var tf = function (dx, dy, extra) { return 'translate(' + dx + 'px,' + dy + 'px)' + (extra || ''); };
   var STAGE_A = 'translate(330px,150px) scale(.8) translate(-560px,-150px)';
   var LAUNCH = function (x) { return 'translate(520px,140px) rotate(20deg) scale(.6) translate(-350px,-150px) translate(' + (x || 0) + 'px,0px)'; };
@@ -64,7 +82,7 @@
     busy = true;
     var anims = [], keep = function (a) { anims.push(a); return a; };
     var eng = bp.querySelector('.eng'), olds = bp.querySelectorAll('.shell, .dim, .airflow, .plume, .cl, .eng');
-    var defs = el('defs', {}, bp);
+    var defs = el('defs', {}, bp); shades(defs);
     var world = el('g', { class: 'msw' }, bp);
     var lg = el('g', { class: 'msl' }, bp);
     var g = el('g', { class: 'msl' }, bp);
@@ -78,6 +96,13 @@
     var sub = document.querySelector('.hrow .sub');
     if (sub) keep(sub.animate([{ opacity: 1 }, { opacity: .12 }], { duration: 400, fill: 'forwards' }));
     olds.forEach(function (o) { keep(o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' })); });
+
+    /* 3B kamera: çizim bir CAD görünümü gibi eğilir; parçaların altında yumuşak gölge */
+    var cam = function (frames, dur, ease) { return keep(bp.animate(frames, { duration: dur, easing: ease || 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' })); };
+    var P3 = function (rx, ry) { return { transform: 'perspective(1500px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)' }; };
+    cam([P3(0, 0), P3(18, -26)], 1100);
+    g.style.filter = 'drop-shadow(0px 26px 14px rgba(0,0,0,.5))';
+    var shadow = el('ellipse', { cx: 520, cy: 330, rx: 860, ry: 26, fill: '#000', opacity: .45, filter: 'url(#msBlur)' }, ui);
 
     /* 1) patlatılmış görünüm */
     el('path', { class: 'ax', d: 'M-440 150 H1580' }, ui).animate([{ opacity: 0 }, { opacity: .8 }], { duration: 600, fill: 'both' });
@@ -93,7 +118,7 @@
       e.style.transformOrigin = p[0] === 'w1' ? '50% 100%' : p[0] === 'w2' ? '50% 0%' : '50% 50%';
       var fold = /^w/.test(p[0]) ? ' scaleY(.12)' : '';
       keep(e.animate([
-        { transform: tf(p[3][0], p[3][1] - 40, fold), opacity: 0 },
+        { transform: tf(p[3][0], p[3][1] - 40, fold || ' scaleX(.12)'), opacity: 0 },
         { transform: tf(p[3][0], p[3][1], fold), opacity: 1 }
       ], { duration: 420, delay: 250 + i * 85, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }));
     });
@@ -123,7 +148,7 @@
     var slide = function (p) { return [{ transform: tf(p[3][0], p[3][1]) }, { transform: 'none' }]; };
     await mate(['b2', 'b1'], slide, 420, [98, 150]);
     await mate(['nose'], function (p) { return [{ transform: tf(p[3][0], 0) }, { transform: tf(-26, 0, ' scaleY(.82)'), offset: .7 }, { transform: 'none' }]; }, 480, [-62, 150]);
-    await mate(['b3', 'win'], slide, 420, [282, 150]);
+    await mate(['b3', 'win', 'logo'], slide, 420, [282, 150]);
     await mate(['band'], function (p) { return [{ transform: tf(p[3][0], p[3][1]) }, { transform: tf(0, 0, ' scaleY(1.3)'), offset: .8 }, { transform: 'none' }]; }, 420, [275, 114]);
     await mate(['intake'], function (p) { return [{ transform: tf(0, p[3][1]) }, { transform: 'none' }]; }, 360, [459, 188]);
     await mate(['eng'], function (p) { return [{ transform: tf(p[3][0], 0) }, { transform: tf(40, 0), offset: .75 }, { transform: 'none' }]; }, 640, [640, 150]);
@@ -131,16 +156,18 @@
     await mate(['f1', 'f2'], function (p) { return [{ transform: tf(p[3][0], p[3][1]) }, { transform: tf(0, p[3][1]) }, { transform: 'none' }]; }, 520, [720, 114]);
     await mate(['w1', 'w2'], function (p) { return [{ transform: tf(p[3][0], p[3][1], ' scaleY(.12)') }, { transform: tf(0, 0, ' scaleY(.12)'), offset: .55 }, { transform: 'none' }]; }, 780, [282, 114], 'cubic-bezier(.5,0,.2,1.25)');
     click(282, 186);
+    cam([P3(18, -26), P3(4, 8)], 900);
     ui.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' });
     await wait(450);
 
     /* 3) fırlatıcı ve yükleme */
-    var tube = el('rect', { x: -190, y: 100, width: 1110, height: 100, rx: 12, fill: 'rgba(201,209,219,.14)', stroke: '#c9d1db', 'stroke-width': 3 }, lg);
-    var tube2 = el('rect', { x: -190, y: -8, width: 1110, height: 100, rx: 12, fill: '#8e9aab', stroke: '#0a0e15', 'stroke-width': 2 }, lg);
+    var tube = el('rect', { x: -190, y: 100, width: 1110, height: 100, rx: 12, fill: 'url(#msTubeG)', stroke: '#c9d1db', 'stroke-width': 3 }, lg);
+    var tube2 = el('rect', { x: -190, y: -8, width: 1110, height: 100, rx: 12, fill: 'url(#msTube)', stroke: '#0a0e15', 'stroke-width': 2 }, lg);
     var capF = el('rect', { x: -204, y: 98, width: 16, height: 104, rx: 4, fill: '#5d6878' }, lg);
     var capR = el('rect', { x: 918, y: 98, width: 16, height: 104, rx: 4, fill: '#5d6878' }, lg);
     var cap2 = el('rect', { x: -204, y: -10, width: 16, height: 104, rx: 4, fill: '#5d6878' }, lg);
-    var frames = [80, 440, 800].map(function (x) { return el('rect', { x: x, y: -22, width: 34, height: 236, rx: 4, fill: '#4a5568', stroke: '#0a0e15', 'stroke-width': 2 }, lg); });
+    var mouthE = el('ellipse', { cx: -196, cy: 150, rx: 10, ry: 50, fill: '#05070a', opacity: 0 }, lg);
+    var frames = [80, 440, 800].map(function (x) { return el('rect', { x: x, y: -22, width: 34, height: 236, rx: 4, fill: 'url(#msFrame)', stroke: '#0a0e15', 'stroke-width': 2 }, lg); });
     var pose = [];
     [lg, g].forEach(function (x) { pose.push(x.animate([{ transform: STAGE_A }, { transform: LAUNCH(0) }], { duration: 900, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' })); });
     keep(tube.animate([{ transform: 'translateX(1500px)' }, { transform: 'translateX(1500px)', offset: .4 }, { transform: 'none' }], { duration: 1300, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'both' }));
@@ -148,12 +175,14 @@
       x.style.transformBox = 'fill-box'; x.style.transformOrigin = 'center';
       keep(x.animate([{ opacity: 0, transform: 'translateY(-80px)' }, { opacity: 0, offset: .5 }, { opacity: 1, transform: 'none' }], { duration: 1200, delay: i * 60, easing: 'ease-out', fill: 'both' }));
     });
+    var lshadow = el('ellipse', { cx: 600, cy: 302, rx: 330, ry: 16, fill: '#000', opacity: 0, filter: 'url(#msBlur)' }, world);
     var ground = el('path', { d: 'M250 300 H920', stroke: 'var(--steel)', 'stroke-width': 2, opacity: 0 }, world);
     var padR = el('rect', { x: 520, y: 276, width: 300, height: 24, fill: '#2a3446', stroke: '#0a0e15', 'stroke-width': 2, opacity: 0 }, world);
     await wait(1000);
     [97, 457, 817].forEach(function (x) { var a = toWorld(lg, x, 214); el('path', { d: 'M' + a[0] + ' ' + a[1] + ' L' + (a[0] + 8) + ' 278', stroke: '#4a5568', 'stroke-width': 9, 'stroke-linecap': 'round' }, world).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'both' }); });
     ground.animate([{ opacity: 0 }, { opacity: .6 }], { duration: 300, fill: 'forwards' });
     padR.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'forwards' });
+    lshadow.animate([{ opacity: 0 }, { opacity: .5 }], { duration: 400, fill: 'forwards' });
     await wait(450);
 
     /* hedef kilidi ve geri sayım */
@@ -177,6 +206,8 @@
     flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: 'ease-out' }).onfinish = function () { flash.remove(); };
     var row = bp.closest('.hrow') || bp.parentNode;
     row.animate([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (k) { return { transform: k === 9 ? 'none' : 'translate(' + (Math.random() * 14 - 7) + 'px,' + (Math.random() * 10 - 5) + 'px)' }; }), { duration: 560 });
+    mouthE.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, fill: 'forwards' });
+    cam([P3(4, 8), P3(8, 16), P3(4, 10)], 900, 'ease-out');
     capF.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(-300px,-60px) rotate(-220deg)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' });
     capR.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(320px,120px) rotate(260deg)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' });
     var rear = toWorld(lg, 926, 150);
@@ -223,6 +254,7 @@
 
     /* her şeyi eski hâline getir */
     [g, lg, ui, hud, world, defs].forEach(function (x) { x.remove(); });
+    bp.getAnimations().forEach(function (a) { a.cancel(); });
     anims.forEach(function (a) { try { a.cancel(); } catch (e) { /* yok */ } });
     bp.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'ease-out' });
     if (window.ewTrack) window.ewTrack('füze fırlatıldı');

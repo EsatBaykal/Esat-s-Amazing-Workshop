@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script>try{var s=localStorage.getItem('ew-anim');if(s==='off'||(s!=='on'&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('still')}catch(e){}</script>
 <script>try{var s=localStorage.getItem('ew-lang');if(s==='en')document.documentElement.lang='en'}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gizlilik · Privacy</title>
@@ -95,5 +96,6 @@ ul{padding-left:20px}
   [].forEach.call(document.querySelectorAll('[data-l]'),function(b){b.addEventListener('click',function(){set(b.dataset.l)})});
 })();
 </script>
+<script src="../assets/cursor.js"></script>
 </body>
 </html>

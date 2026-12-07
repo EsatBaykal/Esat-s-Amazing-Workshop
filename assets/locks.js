@@ -16,7 +16,7 @@
       if (!any) return;
       var main = links[0] && locked.indexOf(links[0].getAttribute('href')) >= 0;
       if (main) { tile.classList.add('locked'); tile.querySelector('.fig').insertAdjacentHTML('beforeend', FX); }
-      var n = document.createElement('p'); n.className = 'lockn'; tile.querySelector('.acts').before(n);
+      var n = document.createElement('p'); n.className = 'lockn'; tile.querySelector('.fig').appendChild(n);
     });
     paint();
   }).catch(function () { /* yok */ });

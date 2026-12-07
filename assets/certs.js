@@ -46,7 +46,7 @@
     open.href = 'certs/' + id + '.pdf'; dl.href = 'certs/' + id + '.pdf';
     open.textContent = T('PDF\'i aç', 'Open PDF'); dl.textContent = T('İndir', 'Download');
   }
-  grid.addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (!b) return; show(+b.dataset.i); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+  grid.addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (!b) return; show(+b.dataset.i); if (window.ewTrack) window.ewTrack('sertifika: ' + (items[+b.dataset.i] || {}).tr); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
   dlg.addEventListener('click', function (e) {
     if (e.target.closest('.c-x') || e.target === dlg) dlg.close();
     else if (e.target.closest('.c-prev')) show(cur - 1);

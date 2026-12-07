@@ -92,6 +92,9 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
 .list .nm small{color:var(--mute);margin-left:6px}
 .list .ct{font-weight:800;font-variant-numeric:tabular-nums}
 .empty{color:var(--mute);margin:6px 0}
+.areas{margin-top:14px}
+.areas .list .nm small{margin-left:8px}
+.hint{color:var(--mute);font-size:13px;margin:10px 0 0;max-width:80ch}
 .note{color:var(--mute);font-size:13.5px;margin:18px 0 40px}
 </style>
 </head>
@@ -176,13 +179,13 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       <div class="num"><b id="lvHour">–</b><span>Bu saat gelen ziyaretçi</span></div>
       <div class="num"><b id="lvThree">–</b><span>Son 3 saatte</span></div>
     </div>
-    <div class="lv-p"><h3>Son 3 saatte bakılan sayfalar</h3><ul class="list" id="lvPages"></ul></div>
+    <div class="lv-p"><h3>Son 3 saatte nereye baktılar</h3><ul class="list" id="lvPages"></ul></div>
   </section>
 
   <div class="kpis" id="kpis">
     <div><b id="kTotal">–</b><span>Ziyaretçi</span></div>
     <div><b id="kAvg">–</b><span>Günlük ortalama</span></div>
-    <div><b id="kEvents">–</b><span>İndirme ve tıklama</span></div>
+    <div><b id="kEvents">–</b><span>Etkileşim (bölüm, açma, indirme)</span></div>
     <div><b id="kTop" class="sm">–</b><span>En çok bakılan sayfa</span></div>
   </div>
 
@@ -191,9 +194,15 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     <div class="chart" id="chart"></div>
   </section>
 
+  <section class="card areas" aria-labelledby="ar-h">
+    <h2 id="ar-h">Hangi bölüme baktılar <small>kişi</small></h2>
+    <ul class="list" id="lAreas"></ul>
+    <p class="hint">Araçlar ve CV sayfa açılışıyla; Sertifikalar, Galeri ve Hakkımda ana sayfada en az 1,5 saniye ekranda kalınca sayılır. Bir bölümdeki en yüksek kişi sayısı gösterilir; Araçlar'da her aracın kişileri toplanır.</p>
+  </section>
+
   <div class="grid">
     <section class="card"><h2>Sayfalar <small>ziyaretçi</small></h2><ul class="list" id="lPages"></ul></section>
-    <section class="card"><h2>İndirmeler ve tıklamalar <small>kişi</small></h2><ul class="list" id="lEvents"></ul></section>
+    <section class="card"><h2>Açılanlar, indirmeler, tıklamalar <small>kişi</small></h2><ul class="list" id="lEvents"></ul></section>
     <section class="card"><h2>Nereden geldiler <small>ziyaretçi</small></h2><ul class="list" id="lRefs"></ul></section>
     <section class="card"><h2>Ülkeler <small>ziyaretçi</small></h2><ul class="list" id="lLoc"></ul></section>
     <section class="card"><h2>Tarayıcılar</h2><ul class="list" id="lBrowsers"></ul></section>
@@ -256,6 +265,43 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       ct.className = 'ct'; ct.textContent = fmt(r.count);
       li.appendChild(nm); li.appendChild(ct); el.appendChild(li);
     });
+  }
+
+
+  /* olayları ve sayfaları bölümlere ayır */
+  var CVFILE = /Esat_Baykal|Resume|CV_/i;
+  function areaOf(h) {
+    var p = h.path || '';
+    if (!h.event) {
+      if (/\/tools\//.test(p)) return ['Araçlar', pageName(p), 'sum'];
+      if (/\/cv\/?$/.test(p)) return ['CV', 'CV sayfası'];
+      if (/gizlilik/.test(p)) return ['Diğer', 'Gizlilik'];
+      return ['Ana sayfa', ''];
+    }
+    var m = /^(bölüm|sertifika|galeri|indirme): (.*)$/.exec(p);
+    if (m && m[1] === 'bölüm') return [m[2], m[2] + ' bölümü'];
+    if (m && m[1] === 'sertifika') return ['Sertifikalar', m[2]];
+    if (m && m[1] === 'galeri') return ['Galeri', m[2]];
+    if (m && m[1] === 'indirme') return CVFILE.test(m[2]) ? ['CV', 'PDF indirildi'] : ['Sertifikalar', 'PDF indirildi'];
+    return ['İletişim', p];
+  }
+  function areas(hits) {
+    var by = {}, order = ['Araçlar', 'CV', 'Sertifikalar', 'Galeri', 'Hakkımda', 'İletişim', 'Ana sayfa', 'Diğer'];
+    hits.forEach(function (h) {
+      var a = areaOf(h), o = by[a[0]] || (by[a[0]] = { name: a[0], count: 0, items: [] });
+      o.count = a[2] === 'sum' ? o.count + h.count : Math.max(o.count, h.count);
+      if (a[1] && !/bölümü$/.test(a[1])) o.items.push([a[1], h.count]);
+    });
+    return Object.keys(by).map(function (k) {
+      var o = by[k]; o.items.sort(function (x, y) { return y[1] - x[1]; });
+      var seen = {}; o.sub = o.items.filter(function (x) { return !seen[x[0]] && (seen[x[0]] = 1); }).slice(0, 3).map(function (x) { return x[0]; }).join(', ');
+      return o;
+    }).sort(function (x, y) { return y.count - x.count || order.indexOf(x.name) - order.indexOf(y.name); });
+  }
+  function evName(p) {
+    var m = /^(bölüm|sertifika|galeri|indirme): (.*)$/.exec(p || '');
+    if (!m) return [p, ''];
+    return m[1] === 'bölüm' ? [m[2], 'bölümüne baktı'] : m[1] === 'sertifika' ? [m[2], 'sertifika açıldı'] : m[1] === 'galeri' ? [m[2], 'galeride açıldı'] : [m[2], 'indirildi'];
   }
 
   /* günlük ziyaretçi çizgi grafiği (tek seri, imleçle değer okuma) */
@@ -328,7 +374,8 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       chart(tot.stats || []);
       $('chRange').textContent = start.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' – ' + new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
       list($('lPages'), pages, function (h) { var n = pageName(h.path); return [n, n === h.path ? '' : h.path]; });
-      list($('lEvents'), ev, function (h) { return [h.path, '']; }, 'Henüz indirme ya da tıklama yok.');
+      list($('lEvents'), ev, function (h) { return evName(h.path); }, 'Henüz açılan, indirilen ya da tıklanan bir şey yok.');
+      list($('lAreas'), areas(hits.hits || []), function (a) { return [a.name, a.sub]; }, 'Bu aralıkta veri yok.');
       list($('lRefs'), refs.stats || [], function (s) { return [s.name || 'Doğrudan giriş', '']; });
       list($('lLoc'), loc.stats || [], function (s) { var n = s.name || 'Bilinmiyor'; try { if (/^[A-Z]{2}$/.test(s.id || '')) n = new Intl.DisplayNames(['tr'], { type: 'region' }).of(s.id) || n; } catch (er) { /* yok */ } return [flag(s.id) + n, '']; });
       list($('lBrowsers'), br.stats || [], function (s) { return [s.name || 'Bilinmiyor', '']; });
@@ -353,10 +400,10 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     try {
       var a = await api('stats/total', { start: iso(h0), end: iso(end) });
       var b = await api('stats/total', { start: iso(h3), end: iso(end) });
-      var c = await api('stats/hits', { start: iso(h3), end: iso(end), limit: 8 });
+      var c = await api('stats/hits', { start: iso(h3), end: iso(end), limit: 40 });
       $('lvHour').textContent = fmt(a.total - (a.total_events || 0));
       $('lvThree').textContent = fmt(b.total - (b.total_events || 0));
-      list($('lvPages'), (c.hits || []).filter(function (x) { return !x.event; }), function (x) { var n = pageName(x.path); return [n, n === x.path ? '' : x.path]; }, 'Son 3 saatte ziyaret yok.');
+      list($('lvPages'), areas(c.hits || []), function (a) { return [a.name, a.sub]; }, 'Son 3 saatte ziyaret yok.');
       $('lvState').textContent = liveOn ? 'Son bakış ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' · 30 sn\'de bir yenilenir' : 'Duraklatıldı';
     } catch (e) { $('lvState').textContent = e.message; }
     finally { liveBusy = false; }

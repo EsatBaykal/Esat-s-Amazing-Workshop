@@ -23,4 +23,20 @@
     else if (/^mailto:/i.test(h)) window.ewTrack('e-posta tıklandı');
     else if (/linkedin\.com/i.test(h)) window.ewTrack('LinkedIn tıklandı');
   }, true);
+  /* ana sayfa bölümleri: en az 1,5 sn ekranda kalırsa sayfa başına bir kez sayılır */
+  var SECTIONS = { galeri: 'Galeri', sertifikalar: 'Sertifikalar', hakkimda: 'Hakkımda' };
+  function watchSections() {
+    if (!('IntersectionObserver' in window)) return;
+    Object.keys(SECTIONS).forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      var t = 0, done = false;
+      var io = new IntersectionObserver(function (en) {
+        var e = en[0], vis = e.isIntersecting && (e.intersectionRatio >= 0.35 || e.intersectionRect.height >= innerHeight * 0.5);
+        clearTimeout(t);
+        if (vis && !done) t = setTimeout(function () { done = true; io.disconnect(); window.ewTrack('bölüm: ' + SECTIONS[id]); }, 1500);
+      }, { threshold: [0, 0.2, 0.35, 0.5, 0.75] });
+      io.observe(el);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchSections); else watchSections();
 })();

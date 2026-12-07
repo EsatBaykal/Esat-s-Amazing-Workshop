@@ -142,7 +142,7 @@
     if (it.type === 'sequence' && sub + d >= 0 && sub + d < it.frames.length) show(cur, sub + d);
     else { var j = (cur + d + items.length) % items.length; show(j, items[j].type === 'sequence' && d < 0 ? items[j].frames.length - 1 : 0); }
   }
-  function open(i, f) { show(i, f); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  function open(i, f) { show(i, f); if (window.ewTrack && items[i]) window.ewTrack('galeri: ' + (items[i].tr || items[i].src || '')); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
   function close() { stage.innerHTML = ''; if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
   sec.addEventListener('click', function (e) {
     var m = e.target.closest('.seq-main'); if (m) { var el = m.closest('.g-seq'); open(+el.dataset.i, el._seq.frame()); return; }

@@ -37,8 +37,11 @@
     };
     function lau(f, face) { return { kind: 'L', x: W * f, face: face, el: -Math.PI / 2 - .3 * face, t: rnd(2, 5), flash: 0 }; }
     function rad(f) { return { kind: 'R', x: W * f, ph: rnd(0, TAU), lock: null }; }
-    function newDrone() { return { x: rnd(20, W - 20), y: -14, a: rnd(.4, Math.PI - .4), v: rnd(22, 30), w: 0, hp: 3, cd: 0, blink: rnd(0, 1), evade: 0, prop: 0 }; }
-    function newJet() { return { x: W / 2, y: H * .3, a: rnd(0, TAU), v: 76, mode: 'chase', mt: rnd(9, 15), loopDir: 1, gun: 0, ab: 0, puff: 0 }; }
+    function newDrone() { return { x: rnd(20, W - 20), y: -14, a: rnd(1.2, 1.95), v: rnd(26, 34), w: 0, hp: 3, cd: 0, blink: rnd(0, 1), evade: 0, prop: 0, wp: null }; }
+    function newJet() { return { x: W / 2, y: -40, a: Math.PI / 2, v: 170, w: 0, off: rnd(1, 3), gun: 0, ab: 0, puff: 0, pass: 0 }; }
+    var clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
+    /* dönüş hızı birden değişmez: uçak önce yatar, sonra döner */
+    function roll(o, want, rate, dt) { o.w += clamp(want - o.w, -rate * dt, rate * dt); }
     function box() { return { x0: 20, x1: W - 20, y0: H * .1, y1: H * .58 }; }
     function steerIn(o, b, k) {
       if (o.x < b.x0 || o.x > b.x1 || o.y < b.y0 || o.y > b.y1) {
@@ -74,13 +77,14 @@
 
       /* İHA'lar */
       drones.forEach(function (d) {
-        d.w += rnd(-1.5, 1.5) * dt; d.w = Math.max(-.8, Math.min(.8, d.w));
-        var turn = d.w + steerIn(d, B, 1.5), sp = d.v, threat = null, td = 100;
+        /* uzun düz bacaklar: uzaktaki bir noktaya uçar, varınca yenisini seçer */
+        if (!d.wp || dist(d, d.wp) < 26) { var tries = 0; do { d.wp = { x: rnd(B.x0, B.x1), y: rnd(B.y0, B.y1) }; } while (dist(d, d.wp) < H * .22 && ++tries < 8); }
+        var want = clamp(norm(Math.atan2(d.wp.y - d.y, d.wp.x - d.x) - d.a) * 1.1, -.5, .5), sp = d.v, threat = null, td = 100, rr = .9;
         missiles.forEach(function (m) { var k = dist(m, d); if (m.tg === d && k < td) { td = k; threat = m; } });
         if (threat) {
           if (!d.evade) d.evade = Math.random() < .5 ? 1.25 : -1.25;
           var away = Math.atan2(d.y - threat.y, d.x - threat.x) + d.evade;
-          turn = Math.sign(norm(away - d.a)) * 3.1; sp = d.v * 1.75;
+          want = Math.sign(norm(away - d.a)) * 2.2; sp = d.v * 1.6; rr = 7;
           if (d.cd <= 0 && td < 72) {
             d.cd = rnd(3, 5);
             for (var f = 0; f < 4; f++) flares.push({ x: d.x, y: d.y, vx: -Math.cos(d.a) * 22 + rnd(-22, 22), vy: -Math.sin(d.a) * 22 + rnd(-8, 12), t: 0 });
@@ -88,7 +92,8 @@
           }
         } else d.evade = 0;
         d.cd -= dt; d.blink += dt; d.prop += dt * 40;
-        d.a = norm(d.a + turn * dt); d.x += Math.cos(d.a) * sp * dt; d.y += Math.sin(d.a) * sp * dt;
+        roll(d, want, rr, dt); d.sp = sp;
+        d.a = norm(d.a + d.w * dt); d.x += Math.cos(d.a) * sp * dt; d.y += Math.sin(d.a) * sp * dt;
       });
 
       /* yer araçları */
@@ -128,25 +133,34 @@
 
       /* jet */
       jets.forEach(function (j) {
-        j.mt -= dt; j.ab += dt * 30;
-        var t = nearestDrone(j), turn = 0;
-        if (j.mode === 'loop') { turn = 2.5 * j.loopDir; if (j.mt <= 0) { j.mode = 'chase'; j.mt = rnd(9, 16); } }
-        else {
-          if (j.mt <= 0) { j.mode = 'loop'; j.mt = TAU / 2.5; j.loopDir = Math.random() < .5 ? 1 : -1; }
-          if (t) {
-            var lx = t.x + Math.cos(t.a) * t.v * .5, ly = t.y + Math.sin(t.a) * t.v * .5;
-            var da = norm(Math.atan2(ly - j.y, lx - j.x) - j.a); turn = Math.max(-2.1, Math.min(2.1, da * 3));
-            var d = dist(j, t);
-            if (Math.abs(da) < .16 && d < 90) { j.gun -= dt; if (j.gun <= 0) { j.gun = .1; tracers.push({ x: j.x + Math.cos(j.a) * 10 * K, y: j.y + Math.sin(j.a) * 10 * K, a: j.a + rnd(-.035, .035), t: 0 }); } }
-            if (d < 26) turn = 2.1 * (j.loopDir || 1);
-          } else turn = 1.1;
-          turn += steerIn(j, { x0: 24, x1: W - 24, y0: H * .07, y1: H * .66 }, 2.4);
+        j.ab += dt * 30;
+        /* ekran dışında: bir sonraki geçişi bekler, sonra üstten ya da alçaktan hızla girer */
+        if (j.off > 0) {
+          j.off -= dt; if (j.off > 0) return;
+          var t0 = nearestDrone({ x: W / 2, y: H * .35 }), top = Math.random() < .7;
+          j.x = clamp((t0 ? t0.x : W / 2) + rnd(-W * .3, W * .3), 16, W - 16); j.y = top ? -30 : H * .82;
+          j.a = (top ? Math.PI / 2 : -Math.PI / 2) + rnd(-.3, .3); j.v = rnd(175, 215); j.w = 0; j.pass = 0;
         }
-        j.a = norm(j.a + turn * dt); j.x += Math.cos(j.a) * j.v * dt; j.y += Math.sin(j.a) * j.v * dt;
-        j.puff -= dt; if (j.puff <= 0) { j.puff = .045; puff(j.x - Math.cos(j.a) * 12 * K, j.y - Math.sin(j.a) * 12 * K, .8, 2.5, 1.1, .22, C.steel); }
+        j.pass += dt;
+        var t = nearestDrone(j), want = 0, firing = false;
+        if (t) {
+          var lx = t.x + Math.cos(t.a) * (t.sp || t.v) * .35, ly = t.y + Math.sin(t.a) * (t.sp || t.v) * .35;
+          var da = norm(Math.atan2(ly - j.y, lx - j.x) - j.a), d = dist(j, t);
+          /* yalnızca hedef önündeyse ona döner; geçtiyse düz devam edip ekrandan çıkar */
+          if (Math.abs(da) < 1.05 && d > 22) want = clamp(da * 2.4, -1.5, 1.5);
+          if (Math.abs(da) < .12 && d < 130) firing = true;
+        }
+        /* kenara yaklaşınca hafifçe içeri kır */
+        if ((j.x < 14 && Math.cos(j.a) < 0) || (j.x > W - 14 && Math.cos(j.a) > 0)) want = (Math.sin(j.a) > 0 ? 1 : -1) * (j.x < 14 ? -1 : 1) * 1.2;
+        roll(j, want, 5, dt);
+        j.v = clamp(j.v + (Math.abs(j.w) > .6 ? -40 : 30) * dt, 140, 220);
+        if (firing) { j.gun -= dt; if (j.gun <= 0) { j.gun = .07; tracers.push({ x: j.x + Math.cos(j.a) * 12 * K, y: j.y + Math.sin(j.a) * 12 * K, a: j.a + rnd(-.03, .03), t: 0 }); } }
+        j.a = norm(j.a + j.w * dt); j.x += Math.cos(j.a) * j.v * dt; j.y += Math.sin(j.a) * j.v * dt;
+        j.puff -= dt; if (j.puff <= 0) { j.puff = .03; puff(j.x - Math.cos(j.a) * 12 * K, j.y - Math.sin(j.a) * 12 * K, .7, 2, .9, .22, C.steel); }
+        if (j.y < -50 || j.y > H * .9 || j.x < -40 || j.x > W + 40) j.off = rnd(1.5, 4);
       });
       for (var k = tracers.length - 1; k >= 0; k--) {
-        var tr = tracers[k]; tr.t += dt; tr.x += Math.cos(tr.a) * 290 * dt; tr.y += Math.sin(tr.a) * 290 * dt;
+        var tr = tracers[k]; tr.t += dt; tr.x += Math.cos(tr.a) * 460 * dt; tr.y += Math.sin(tr.a) * 460 * dt;
         var hit = null; drones.forEach(function (d) { if (dist(tr, d) < 7 * K) hit = d; });
         if (hit) { tracers.splice(k, 1); if (--hit.hp <= 0) kill(hit); else boom(tr.x, tr.y, false); continue; }
         if (tr.t > .35) tracers.splice(k, 1);
@@ -171,7 +185,7 @@
     function lw(px) { g.lineWidth = px / K; }
 
     function drawDrone(d) {
-      g.save(); g.translate(d.x, d.y); g.rotate(d.a); g.scale(K, K); lw(1); g.strokeStyle = C.steel;
+      g.save(); g.translate(d.x, d.y); g.rotate(d.a); g.scale(K, K * (1 - Math.min(.3, Math.abs(d.w) * .25))); lw(1); g.strokeStyle = C.steel;
       poly([10, 0, 7, -1.7, -6, -1.2, -8.5, 0, -6, 1.2, 7, 1.7], C.bg);                  // gövde
       poly([3.2, -14, 3.2, 14, .8, 14, .8, -14], C.bg);                                    // kanat
       line(-6, -1, -10, -5.5); line(-6, 1, -10, 5.5);                                      // ters V kuyruk
@@ -185,8 +199,9 @@
       g.restore();
     }
     function drawJet(j) {
-      g.save(); g.translate(j.x, j.y); g.rotate(j.a); g.scale(K, K); lw(1); g.strokeStyle = C.ink;
-      var fl = 4 + 3 * Math.abs(Math.sin(j.ab));
+      if (j.off > 0) return;
+      g.save(); g.translate(j.x, j.y); g.rotate(j.a); g.scale(K, K * (1 - Math.min(.45, Math.abs(j.w) * .3))); lw(1); g.strokeStyle = C.ink;
+      var fl = (j.v - 120) / 18 + 3 * Math.abs(Math.sin(j.ab));
       g.fillStyle = C.hot; g.globalAlpha = .85; g.beginPath(); g.moveTo(-10, -1.3); g.lineTo(-10 - fl, 0); g.lineTo(-10, 1.3); g.fill();
       g.fillStyle = '#fff3e8'; g.beginPath(); g.moveTo(-10, -.6); g.lineTo(-10 - fl * .5, 0); g.lineTo(-10, .6); g.fill(); g.globalAlpha = 1;
       poly([13, 0, 9, -1.6, 6, -2.2, 3, -2.4, -1.5, -10, -5, -10, -5.5, -2.4, -8, -2.4, -11, -6.5, -12.5, -6.5, -11, -1.6, -10, 0,
@@ -268,7 +283,7 @@
       jets.forEach(drawJet);
       missiles.forEach(drawMissile);
       g.lineWidth = 1.2; g.strokeStyle = '#ffd2bf';
-      tracers.forEach(function (t) { line(t.x, t.y, t.x - Math.cos(t.a) * 6, t.y - Math.sin(t.a) * 6); });
+      tracers.forEach(function (t) { line(t.x, t.y, t.x - Math.cos(t.a) * 9, t.y - Math.sin(t.a) * 9); });
       flares.forEach(function (f) { var a = Math.max(0, 1 - f.t / 1.8); g.fillStyle = '#fff3e8'; g.globalAlpha = a; g.beginPath(); g.arc(f.x, f.y, 1.3, 0, TAU); g.fill(); g.fillStyle = C.hot; g.globalAlpha = a * .35; g.beginPath(); g.arc(f.x, f.y, 4.5, 0, TAU); g.fill(); });
       g.globalAlpha = 1;
       sparks.forEach(function (s) { g.strokeStyle = C.hot; g.globalAlpha = 1 - s.t / s.life; line(s.x, s.y, s.x - s.vx * .03, s.y - s.vy * .03); });

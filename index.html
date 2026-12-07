@@ -247,6 +247,19 @@ main{flex:1;padding-bottom:56px}
 .g-rail .g-item img{height:100%;width:auto;max-width:none}
 .g-row.dragging .g-item{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.g-row{overflow-x:auto;cursor:auto;-webkit-mask-image:none;mask-image:none}}
+/* menü yolculuğu */
+.nav-rk{position:fixed;left:0;top:0;z-index:2147482990;pointer-events:none;margin:-12px 0 0 -29px;transform-origin:29px 12px;transition:opacity .4s}
+.nav-rk svg{display:block;transform:translateX(0)}
+.nav-rk .fl{fill:#ff5a1f;animation:navfl .08s steps(2) infinite}
+@keyframes navfl{50%{fill:#ffd2bf}}
+.nav-rk.done{opacity:0}
+.nav-tr{position:fixed;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,140,90,.8);pointer-events:none;z-index:2147482989;animation:navtr .7s ease-out forwards}
+@keyframes navtr{to{transform:scale(2.6);opacity:0;background:rgba(127,151,184,.5)}}
+.gal,.certs-s,.about{position:relative}
+.arrive::before{content:"";position:absolute;left:0;top:-1px;height:2px;width:100%;background:linear-gradient(90deg,var(--mark),#ffd2bf 50%,var(--mark));transform-origin:left;animation:arrline 1.5s cubic-bezier(.2,.7,.2,1) forwards;box-shadow:0 0 14px rgba(255,90,31,.7)}
+@keyframes arrline{0%{transform:scaleX(0);opacity:1}45%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+.arrive h2{animation:arrh .9s ease}
+@keyframes arrh{0%{color:var(--mark);transform:translateX(-6px)}60%{color:var(--mark)}100%{color:inherit;transform:none}}
 /* kilitli araç */
 .lockfx{position:absolute;inset:0;pointer-events:none;z-index:1}
 .lockfx svg{position:absolute;inset:0;width:100%;height:100%}
@@ -667,5 +680,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
 <script src="assets/skies.js"></script>
 <script src="assets/quotes.js"></script>
 <script src="assets/cursor.js"></script>
+<script src="assets/nav.js"></script>
 </body>
 </html>

@@ -67,3 +67,9 @@ Listeye eklenecek satır şöyle olmalı:
 ```
 
 `kind` alanının alabileceği değerler: `award` (derece ya da finalist), `intern` (staj), `learn` (eğitim ya da mentörlük). Bir sertifikayı büyük ve vurgulu göstermek için satıra `"top": true` ekle.
+
+## Turbojet araçlarının kilidi
+
+`tools/turbojet-atolyesi`, `tools/turbojet-cevrim` ve `tools/turbojet-3b-kesit` sayfaları şifrelidir (`sayfa.enc`). Açılış sayfası erişim kodu ister (`assets/kilit.js`).
+Kodlar `tools/turbojet-erisim.json` içinde, her kişinin kendi koduyla şifrelenmiş olarak durur. Kod eklemek ve silmek için Admin paneli → **Turbojet erişim kodları** bölümünü kullan; panel yeni dosyayı hazırlar, sen GitHub'da bu dosyaya yapıştırıp kaydedersin.
+Girişler GoatCounter'a `turbojet girişi: <isim>` olayı olarak yazılır ve panelde "Turbojet'e kim girdi" kartında görünür.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QrL3FWkRTMOFapUWOnFravm+/6z0n2ixqZtXJTQENVw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.goatcounter.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I3cS0yzPSPU/D3f9fDxIhjRwolRwMDxuw84nGztkDJg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.goatcounter.com https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Panel · Esat'ın Atölyesi</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23ff5a1f'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%230a0e15' stroke-width='3'/%3E%3Cpath d='M8 16h16' stroke='%230a0e15' stroke-width='2'/%3E%3C/svg%3E">
@@ -113,6 +113,12 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
 .tj .pending ol{margin:8px 0 12px;padding-left:20px}.tj .pending li{margin:3px 0}
 .tj .newcode{margin-top:12px;padding:12px 14px;border:1px dashed var(--mark);border-radius:3px}
 .tj .newcode b{font:800 20px Manrope,monospace;letter-spacing:.1em}
+.tj .tjh{margin:20px 0 4px;font:700 14px Manrope,sans-serif}.tj .tjh small{color:var(--mute);font-weight:600;margin-left:6px}
+.tj .st{display:inline-block;padding:2px 8px;border-radius:2px;font-size:12.5px;font-weight:800}
+.tj .st.lk{background:var(--mark);color:var(--onc)}.tj .st.op{border:1px solid var(--rule);color:var(--mute)}
+.tj details{margin-top:6px}
+#tjMgr.busy{opacity:.6;pointer-events:none}
+.ok{margin:12px 0 0;color:#5fe0a0;font-weight:600}
 .tj .muted{color:var(--mute);font-size:13.5px;margin:8px 0 0}
 @media(max-width:640px){.tj th:nth-child(3),.tj td:nth-child(3){display:none}}
 .note{color:var(--mute);font-size:13.5px;margin:18px 0 40px}
@@ -222,7 +228,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
 
   <div class="grid">
     <section class="card"><h2>Sayfalar <small>ziyaretçi</small></h2><ul class="list" id="lPages"></ul></section>
-    <section class="card"><h2>Turbojet'e kim girdi <small>giriş yapan kişi</small></h2><ul class="list" id="lTj"></ul></section>
+    <section class="card"><h2>Kilitli araçlara kim girdi <small>giriş yapan kişi · araç</small></h2><ul class="list" id="lTj"></ul></section>
     <section class="card"><h2>Açılanlar, indirmeler, tıklamalar <small>kişi</small></h2><ul class="list" id="lEvents"></ul></section>
     <section class="card"><h2>Nereden geldiler <small>ziyaretçi</small></h2><ul class="list" id="lRefs"></ul></section>
     <section class="card"><h2>Ülkeler <small>ziyaretçi</small></h2><ul class="list" id="lLoc"></ul></section>
@@ -230,13 +236,42 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     <section class="card"><h2>İşletim sistemleri</h2><ul class="list" id="lSystems"></ul></section>
   </div>
   <section class="card tj" aria-labelledby="tj-h">
-    <h2 id="tj-h">Turbojet erişim kodları <small>Turbojet Tasarım Atölyesi, Çevrim Hesaplayıcı, 3B Kesit</small></h2>
-    <form id="tjOpen" class="row" autocomplete="off">
-      <input type="password" id="tjOwner" placeholder="Sahip kodun (XXXX-XXXX-XXXX)" spellcheck="false" aria-label="Sahip kodu">
-      <button class="btn pri" type="submit" id="tjOpenBtn">Kodları göster</button>
+    <h2 id="tj-h">Araç kilitleri ve erişim kodları <small id="tjState"></small></h2>
+
+    <div id="tjLink" hidden>
+      <p class="muted" style="margin-top:0">Paneli bir kez GitHub'a bağla. Sonra erişim kodların burada hazır gelir, istediğin aracı tek tıkla kilitler ya da açarsın; değişiklikler siteye kendiliğinden yayınlanır.</p>
+      <details open><summary>GitHub anahtarı nasıl alınır?</summary>
+        <ol>
+          <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub'da yeni anahtar sayfasını</a> aç.</li>
+          <li><b>Token name</b>: "Atölye paneli". <b>Expiration</b>: 1 yıl.</li>
+          <li><b>Repository access</b>: <i>Only select repositories</i> → <b>Esat-s-Amazing-Workshop</b>.</li>
+          <li><b>Permissions → Repository permissions → Contents</b>: <i>Read and write</i>. Başka izin verme.</li>
+          <li><b>Generate token</b>'a bas, çıkan anahtarı kopyalayıp aşağıya yapıştır.</li>
+        </ol>
+      </details>
+      <form id="tjLinkForm" autocomplete="off">
+        <label for="lkGh">GitHub anahtarı</label>
+        <input id="lkGh" type="password" spellcheck="false" autocomplete="off" placeholder="github_pat_…">
+        <label for="lkOwner">Sahip kodun</label>
+        <input id="lkOwner" type="password" spellcheck="false" autocomplete="off" placeholder="XXXX-XXXX-XXXX">
+        <label for="lkPw">Panel şifren</label>
+        <input id="lkPw" type="password" autocomplete="current-password" spellcheck="false">
+        <div class="row" style="margin-top:14px"><button class="btn pri" type="submit" id="lkBtn">Paneli bağla</button></div>
+      </form>
+    </div>
+
+    <form id="tjAgain" class="row" autocomplete="off" hidden>
+      <input type="password" id="agPw" placeholder="Yönetim için panel şifren" autocomplete="current-password" aria-label="Panel şifresi">
+      <button class="btn pri" type="submit">Yönetimi aç</button>
     </form>
-    <p class="err" id="tjErr" hidden></p>
+
+    <p class="err" id="tjErr" role="alert" hidden></p>
+    <p class="ok" id="tjOk" role="status" hidden></p>
+
     <div id="tjMgr" hidden>
+      <h3 class="tjh">Araçlar</h3>
+      <table><thead><tr><th>Araç</th><th>Durum</th><th></th></tr></thead><tbody id="tjTools"></tbody></table>
+      <h3 class="tjh">Erişim kodları <small>kilitli bütün araçlarda geçerli</small></h3>
       <table><thead><tr><th>Kime</th><th>Kod</th><th>Eklendi</th><th></th></tr></thead><tbody id="tjRows"></tbody></table>
       <form id="tjAdd" class="row" style="margin-top:14px" autocomplete="off">
         <input type="text" id="tjName" placeholder="Kime veriyorsun? (örn. Ahmet Yılmaz)" maxlength="60" aria-label="Kişinin adı">
@@ -245,22 +280,9 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       <div class="newcode" id="tjNew" hidden></div>
       <div class="row" style="margin-top:14px">
         <button class="btn" type="button" id="tjRotate">Sahip kodumu yenile</button>
-        <button class="btn" type="button" id="tjSrc">Aracın kaynak dosyasını indir</button>
+        <button class="btn" type="button" id="tjUnlink">Panelin GitHub bağlantısını kaldır</button>
       </div>
-      <div class="pending" id="tjPending" hidden>
-        <b>Değişiklikler henüz yayında değil.</b>
-        <ol>
-          <li>Aşağıdaki "Dosyayı kopyala" düğmesine bas.</li>
-          <li>"GitHub'da aç" düğmesiyle dosyayı aç, içindekileri silip yapıştır, sayfanın altındaki <i>Commit changes</i>'e bas.</li>
-          <li>Birkaç dakika sonra yeni kodlar çalışır, silinenler çalışmaz.</li>
-        </ol>
-        <div class="row">
-          <button class="btn pri" type="button" id="tjCopy">Dosyayı kopyala</button>
-          <a class="btn" id="tjGh" href="https://github.com/EsatBaykal/Esat-s-Amazing-Workshop/edit/main/tools/turbojet-erisim.json" target="_blank" rel="noopener">GitHub'da aç</a>
-          <a class="btn" id="tjDl" download="turbojet-erisim.json" href="#">Dosyayı indir</a>
-        </div>
-      </div>
-      <p class="muted">Kodu silmek, o kişinin bundan sonra girmesini engeller. Daha önce açtığı sayfayı kendi bilgisayarına kaydettiyse o kopyayı engelleyemez.</p>
+      <p class="muted">Kodu silmek, o kişinin bundan sonra girmesini engeller; daha önce açtığı sayfayı kendi bilgisayarına kaydettiyse o kopyayı engelleyemez. Değişiklikler 1–2 dakika içinde sitede görünür.</p>
     </div>
   </section>
   <p class="note">Veriler GoatCounter'dan gelir. Sayılar kişi bazında değil, anonim ziyaretçi sayısıdır. Reklam engelleyici kullanan ziyaretçiler sayılmayabilir. Kendi bilgisayarındaki yerel denemeler sayılmaz.</p>
@@ -272,7 +294,9 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
   /* başka bir sitenin çerçevesi içinde açılmaz (tıklama tuzağına karşı) */
   if (window.top !== window.self) { document.documentElement.innerHTML = ''; try { window.top.location = window.self.location.href; } catch (e) { /* yok */ } return; }
   var $ = function (id) { return document.getElementById(id); };
-  var store = function () { try { return JSON.parse(localStorage.getItem('ew-admin') || sessionStorage.getItem('ew-admin') || 'null'); } catch (e) { return null; } };
+  var store = function () { try { return JSON.parse(sessionStorage.getItem('ew-admin') || localStorage.getItem('ew-admin') || 'null'); } catch (e) { return null; } };
+  /* yönetim anahtarları (GitHub, kod kasası) yalnızca bu sekmenin oturumunda tutulur; "açık kalsın" sadece istatistik anahtarını saklar */
+  function keep(c, stay) { try { sessionStorage.setItem('ew-admin', JSON.stringify(c)); if (stay) localStorage.setItem('ew-admin', JSON.stringify({ code: c.code, key: c.key })); } catch (e) { /* yok */ } }
   var cred = store(), days = 7, busy = false;
 
   /* site kodunu analytics.js'ten öner */
@@ -335,7 +359,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       if (/gizlilik/.test(p)) return ['Diğer', 'Gizlilik'];
       return ['Ana sayfa', ''];
     }
-    var tj = /^turbojet girişi: (.*)$/.exec(p); if (tj) return ['Turbojet girişleri', tj[1]];
+    var tj = /^(?:turbojet|araç) girişi: (.*)$/.exec(p); if (tj) return ['Kilitli araç girişleri', tj[1]];
     var m = /^(bölüm|sertifika|galeri|indirme): (.*)$/.exec(p);
     if (m && m[1] === 'bölüm') return [m[2], m[2] + ' bölümü'];
     if (m && m[1] === 'sertifika') return ['Sertifikalar', m[2]];
@@ -344,7 +368,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     return ['İletişim', p];
   }
   function areas(hits) {
-    var by = {}, order = ['Turbojet girişleri', 'Araçlar', 'CV', 'Sertifikalar', 'Galeri', 'Hakkımda', 'İletişim', 'Ana sayfa', 'Diğer'];
+    var by = {}, order = ['Kilitli araç girişleri', 'Araçlar', 'CV', 'Sertifikalar', 'Galeri', 'Hakkımda', 'İletişim', 'Ana sayfa', 'Diğer'];
     hits.forEach(function (h) {
       var a = areaOf(h), o = by[a[0]] || (by[a[0]] = { name: a[0], count: 0, items: [] });
       o.count = a[2] === 'sum' ? o.count + h.count : Math.max(o.count, h.count);
@@ -357,7 +381,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     }).sort(function (x, y) { return y.count - x.count || order.indexOf(x.name) - order.indexOf(y.name); });
   }
   function evName(p) {
-    var tj = /^turbojet girişi: (.*)$/.exec(p || ''); if (tj) return [tj[1], 'turbojet aracına girdi'];
+    var tj = /^(?:turbojet|araç) girişi: (.*)$/.exec(p || ''); if (tj) return [tj[1], 'kilitli araca girdi'];
     var m = /^(bölüm|sertifika|galeri|indirme): (.*)$/.exec(p || '');
     if (!m) return [p, ''];
     return m[1] === 'bölüm' ? [m[2], 'bölümüne baktı'] : m[1] === 'sertifika' ? [m[2], 'sertifika açıldı'] : m[1] === 'galeri' ? [m[2], 'galeride açıldı'] : [m[2], 'indirildi'];
@@ -433,8 +457,8 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       chart(tot.stats || []);
       $('chRange').textContent = start.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' – ' + new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
       list($('lPages'), pages, function (h) { var n = pageName(h.path); return [n, n === h.path ? '' : h.path]; });
-      list($('lEvents'), ev.filter(function (h) { return !/^turbojet girişi: /.test(h.path); }), function (h) { return evName(h.path); }, 'Henüz açılan, indirilen ya da tıklanan bir şey yok.');
-      list($('lTj'), ev.filter(function (h) { return /^turbojet girişi: /.test(h.path); }), function (h) { return [h.path.replace(/^turbojet girişi: /, ''), '']; }, 'Bu aralıkta kodla giriş yapan olmadı.');
+      list($('lEvents'), ev.filter(function (h) { return !/^(?:turbojet|araç) girişi: /.test(h.path); }), function (h) { return evName(h.path); }, 'Henüz açılan, indirilen ya da tıklanan bir şey yok.');
+      list($('lTj'), ev.filter(function (h) { return /^(?:turbojet|araç) girişi: /.test(h.path); }), function (h) { var t = h.path.replace(/^(?:turbojet|araç) girişi: /, '').split(' · '); return [t[0], t[1] || 'Turbojet']; }, 'Bu aralıkta kodla giriş yapan olmadı.');
       list($('lAreas'), areas(hits.hits || []), function (a) { return [a.name, a.sub]; }, 'Bu aralıkta veri yok.');
       list($('lRefs'), refs.stats || [], function (s) { return [s.name || 'Doğrudan giriş', '']; });
       list($('lLoc'), loc.stats || [], function (s) { var n = s.name || 'Bilinmiyor'; try { if (/^[A-Z]{2}$/.test(s.id || '')) n = new Intl.DisplayNames(['tr'], { type: 'region' }).of(s.id) || n; } catch (er) { /* yok */ } return [flag(s.id) + n, '']; });
@@ -508,10 +532,18 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
   }
 
 
-  /* ---- turbojet erişim kodları ----
-     erisim.json: her kişi için, o kişinin koduyla şifrelenmiş bir zarf ({cek, isim}).
-     Sahip zarfında ek olarak kayıt defterinin anahtarı var; defter kodları ve isimleri tutar. */
-  var TJ = { acc: null, cek: null, own: null, reg: null, dirty: false, ownerId: null };
+  /* ---- araç kilitleri ve erişim kodları ----
+     tools/erisim.json: her kişi için, o kişinin koduyla şifrelenmiş bir zarf ({cek, isim}); "pages" kilitli sayfalar.
+     Sahip zarfında ek olarak kayıt defterinin anahtarı var; defter kodları ve isimleri tutar.
+     Panel bağlanınca kasa (vault.json) GitHub anahtarını ve defter/sayfa anahtarlarını da saklar;
+     değişiklikler GitHub API ile doğrudan depoya yazılır. */
+  var GH = { owner: 'EsatBaykal', repo: 'Esat-s-Amazing-Workshop', branch: 'main' };
+  var TOOLS = [
+    ['tools/turbojet-atolyesi/', 'Turbojet Tasarım Atölyesi'], ['tools/turbojet-cevrim/', 'Turbojet Çevrim Hesaplayıcı'],
+    ['tools/turbojet-3b-kesit/', 'Turbojet 3B Kesit'], ['tools/mohr-cemberi/', 'Mohr Çemberi Hesaplayıcı'],
+    ['tools/kam-tasarimi/', 'Kam Tasarım Atölyesi'], ['tools/sasi-kural-kontrol/', 'FS 2027 Şasi Kural Kontrolü']
+  ];
+  var TJ = { acc: null, cek: null, own: null, ownB64: null, reg: null, busy: false };
   var ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var tjNorm = function (c) { return (c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
   function tjNewCode() { var r = crypto.getRandomValues(new Uint8Array(12)), s = ''; for (var i = 0; i < 12; i++) { s += ALPH[r[i] % 32]; if (i === 3 || i === 7) s += '-'; } return s; }
@@ -523,83 +555,198 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
   async function tjOpenBox(key, box) { return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.ct)))); }
   var rawKey = function (b) { return crypto.subtle.importKey('raw', unb64(b), 'AES-GCM', false, ['encrypt', 'decrypt']); };
   function tjDate() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function say(ok, t) { $('tjOk').hidden = !ok; $('tjErr').hidden = ok; (ok ? $('tjOk') : $('tjErr')).textContent = t; }
+  function hush() { $('tjOk').hidden = $('tjErr').hidden = true; }
 
+  /* ---- GitHub ---- */
+  async function gh(path, opt, token) {
+    opt = opt || {};
+    var r = await fetch('https://api.github.com/repos/' + GH.owner + '/' + GH.repo + path, {
+      method: opt.method || 'GET', body: opt.body ? JSON.stringify(opt.body) : undefined,
+      headers: Object.assign({ Authorization: 'Bearer ' + (token || cred.gh), 'X-GitHub-Api-Version': '2022-11-28', Accept: 'application/vnd.github+json' }, opt.headers || {})
+    }).catch(function () { throw new Error('GitHub\'a bağlanılamadı.'); });
+    if (r.status === 401) throw new Error('GitHub anahtarı geçersiz ya da süresi dolmuş. "Panelin GitHub bağlantısını kaldır" deyip yeniden bağla.');
+    if (r.status === 403) throw new Error('GitHub anahtarının bu depoya yazma izni yok (Contents: Read and write).');
+    if (opt.raw && r.status === 404) return null;
+    if (!r.ok) throw new Error('GitHub isteği başarısız (' + r.status + ').');
+    return opt.raw ? r.text() : r.json();
+  }
+  var ghRead = function (path) { return gh('/contents/' + path + '?ref=' + GH.branch + '&t=' + Date.now(), { raw: true, headers: { Accept: 'application/vnd.github.raw+json' } }); };
+  /* birden çok dosyayı tek kayıtta yaz ya da sil */
+  async function ghCommit(msg, files) {
+    for (var attempt = 0; attempt < 3; attempt++) {
+      var ref = await gh('/git/ref/heads/' + GH.branch), head = ref.object.sha, base = (await gh('/git/commits/' + head)).tree.sha, tree = [];
+      for (var i = 0; i < files.length; i++) {
+        var f = files[i];
+        if (f.del) { tree.push({ path: f.path, mode: '100644', type: 'blob', sha: null }); continue; }
+        var bl = await gh('/git/blobs', { method: 'POST', body: { content: f.text, encoding: 'utf-8' } });
+        tree.push({ path: f.path, mode: '100644', type: 'blob', sha: bl.sha });
+      }
+      var t = await gh('/git/trees', { method: 'POST', body: { base_tree: base, tree: tree } });
+      var c = await gh('/git/commits', { method: 'POST', body: { message: msg + '\n\n(Admin panelinden)', tree: t.sha, parents: [head] } });
+      try { await gh('/git/refs/heads/' + GH.branch, { method: 'PATCH', body: { sha: c.sha } }); return c.sha; }
+      catch (e) { if (attempt === 2) throw e; await wait(600); }
+    }
+  }
+  var accText = function () { return JSON.stringify(TJ.acc, null, 1) + '\n'; };
+
+  /* ---- görünüm ---- */
+  function tjView(which) {
+    $('tjLink').hidden = which !== 'link'; $('tjAgain').hidden = which !== 'again'; $('tjMgr').hidden = which !== 'mgr';
+    $('tjState').textContent = which === 'mgr' ? 'GitHub\'a bağlı' : which === 'again' ? 'bağlı · yönetim kilitli' : 'bağlı değil';
+  }
+  async function tjInit() {
+    hush(); $('tjNew').hidden = true;
+    if (!vault || !vault.linked) return tjView('link');
+    if (!cred.gh || !cred.tjOwn) return tjView('again');
+    try {
+      TJ.acc = JSON.parse(await ghRead('tools/erisim.json'));
+      TJ.cek = cred.tjCek; TJ.ownB64 = cred.tjOwn; TJ.own = await rawKey(cred.tjOwn); TJ.reg = await tjOpenBox(TJ.own, TJ.acc.reg);
+      tjView('mgr'); tjRender();
+    } catch (e) { tjView('mgr'); say(false, e.message || 'Kodlar yüklenemedi.'); }
+  }
+  function btn(txt, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm' + (cls ? ' ' + cls : ''); b.textContent = txt; b.addEventListener('click', fn); return b; }
+  function tjClip(t, b) {
+    var done = function () { var o = b.textContent; b.textContent = 'Kopyalandı'; setTimeout(function () { b.textContent = o; }, 1400); };
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(done, function () { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); });
+  }
   function tjRender() {
-    var tb = $('tjRows'); tb.textContent = '';
+    var tb = $('tjTools'); tb.textContent = '';
+    TOOLS.forEach(function (t) {
+      var on = TJ.acc.pages.indexOf(t[0]) >= 0, tr = document.createElement('tr'), a = document.createElement('td'), s = document.createElement('td'), x = document.createElement('td');
+      a.textContent = t[1]; var chip = document.createElement('span'); chip.className = 'st ' + (on ? 'lk' : 'op'); chip.textContent = on ? 'Kilitli' : 'Açık'; s.appendChild(chip); x.className = 'act';
+      x.appendChild(btn(on ? 'Kilidi aç' : 'Kilitle', '', function () { toggleTool(t, !on); }));
+      if (on) { var d = btn('Kaynağı indir', '', function () { srcTool(t); }); d.style.marginLeft = '6px'; x.appendChild(d); }
+      tr.appendChild(a); tr.appendChild(s); tr.appendChild(x); tb.appendChild(tr);
+    });
+    var rb = $('tjRows'); rb.textContent = '';
     TJ.reg.people.forEach(function (p) {
       var tr = document.createElement('tr'), a = document.createElement('td'), c = document.createElement('td'), d = document.createElement('td'), x = document.createElement('td');
       a.textContent = p.label; if (p.owner) { var o = document.createElement('span'); o.className = 'own'; o.textContent = 'SAHİP'; a.appendChild(o); }
       c.className = 'code'; c.textContent = p.code; d.textContent = p.created || ''; x.className = 'act';
-      var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'btn sm'; cp.textContent = 'Kopyala';
-      cp.addEventListener('click', function () { tjClip(p.code, cp); });
-      x.appendChild(cp);
-      if (!p.owner) {
-        var del = document.createElement('button'); del.type = 'button'; del.className = 'btn sm del'; del.textContent = 'Sil'; del.style.marginLeft = '6px';
-        del.addEventListener('click', function () { if (confirm(p.label + ' için kodu silmek istiyor musun? Bu kişi artık giremeyecek.')) tjRemove(p.id); });
-        x.appendChild(del);
-      }
-      tr.appendChild(a); tr.appendChild(c); tr.appendChild(d); tr.appendChild(x); tb.appendChild(tr);
+      var cp = btn('Kopyala', '', function () { tjClip(p.code, cp); }); x.appendChild(cp);
+      if (!p.owner) { var del = btn('Sil', 'del', function () { if (confirm(p.label + ' için kodu silmek istiyor musun? Bu kişi artık giremeyecek.')) tjRemove(p.id); }); del.style.marginLeft = '6px'; x.appendChild(del); }
+      tr.appendChild(a); tr.appendChild(c); tr.appendChild(d); tr.appendChild(x); rb.appendChild(tr);
     });
-    $('tjPending').hidden = !TJ.dirty;
-    if (TJ.dirty) { var u = URL.createObjectURL(new Blob([tjFile()], { type: 'application/json' })); $('tjDl').href = u; }
   }
-  function tjFile() { return JSON.stringify(TJ.acc, null, 1) + '\n'; }
-  function tjClip(t, btn) {
-    var done = function () { var o = btn.textContent; btn.textContent = 'Kopyalandı'; setTimeout(function () { btn.textContent = o; }, 1400); };
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(done, function () { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); });
+  async function run(label, fn) {
+    if (TJ.busy) return; TJ.busy = true; hush(); $('tjMgr').classList.add('busy'); $('tjState').textContent = label + '…';
+    try { await fn(); } catch (e) { say(false, e.message || 'İşlem tamamlanamadı.'); try { TJ.acc = JSON.parse(await ghRead('tools/erisim.json')); TJ.reg = await tjOpenBox(TJ.own, TJ.acc.reg); } catch (x) { /* yok */ } }
+    finally { TJ.busy = false; $('tjMgr').classList.remove('busy'); $('tjState').textContent = 'GitHub\'a bağlı'; tjRender(); }
   }
-  async function tjSaveReg() { TJ.acc.reg = await tjSeal(TJ.own, TJ.reg); TJ.dirty = true; tjRender(); }
+
+  /* ---- kodlar ---- */
   async function tjAddEntry(label, extra) {
     var code = tjNewCode(), id = b64(crypto.getRandomValues(new Uint8Array(6))).replace(/[^A-Za-z0-9]/g, 'x');
-    var body = Object.assign({ id: id, label: label, cek: TJ.cek }, extra || {});
-    var box = await tjSeal(await tjDerive(code), body);
+    var box = await tjSeal(await tjDerive(code), Object.assign({ id: id, label: label, cek: TJ.cek }, extra || {}));
     TJ.acc.entries.push(box);
     var person = { id: id, label: label, code: code, created: tjDate(), fp: box.ct.slice(0, 16) };
     if (extra && extra.own) person.owner = true;
-    TJ.reg.people.push(person);
-    return person;
+    TJ.reg.people.push(person); return person;
   }
   function tjDropEntry(person) { TJ.acc.entries = TJ.acc.entries.filter(function (e) { return e.ct.slice(0, 16) !== person.fp; }); TJ.reg.people = TJ.reg.people.filter(function (p) { return p.id !== person.id; }); }
-  async function tjRemove(id) { var p = TJ.reg.people.find(function (x) { return x.id === id; }); if (!p || p.owner) return; tjDropEntry(p); $('tjNew').hidden = true; await tjSaveReg(); }
+  async function saveAcc(msg) { TJ.acc.reg = await tjSeal(TJ.own, TJ.reg); await ghCommit(msg, [{ path: 'tools/erisim.json', text: accText() }]); }
+  function tjRemove(id) {
+    run('Siliniyor', async function () {
+      var p = TJ.reg.people.find(function (x) { return x.id === id; }); if (!p || p.owner) return;
+      tjDropEntry(p); $('tjNew').hidden = true; await saveAcc('Erişim kodu silindi: ' + p.label); say(true, p.label + ' için kod silindi. 1–2 dakika içinde geçersiz olur.');
+    });
+  }
+  $('tjAdd').addEventListener('submit', function (e) {
+    e.preventDefault(); var n = $('tjName').value.trim().replace(/\s+/g, ' '); if (!n) return;
+    if (TJ.reg.people.some(function (p) { return p.label.toLocaleLowerCase('tr') === n.toLocaleLowerCase('tr'); })) { say(false, 'Bu isimle zaten bir kod var. Ayırt etmek için farklı bir isim yaz.'); return; }
+    run('Kod oluşturuluyor', async function () {
+      var p = await tjAddEntry(n); await saveAcc('Erişim kodu eklendi: ' + n); $('tjName').value = '';
+      var box = $('tjNew'); box.textContent = n + ' için kod: '; var b = document.createElement('b'); b.textContent = p.code; box.appendChild(b);
+      var cp = btn('Kopyala', '', function () { tjClip(p.code, cp); }); cp.style.marginLeft = '10px'; box.appendChild(cp); box.hidden = false;
+      say(true, 'Kod hazır. 1–2 dakika içinde çalışmaya başlar.');
+    });
+  });
+  $('tjRotate').addEventListener('click', function () {
+    if (!confirm('Yeni bir sahip kodu oluşturulacak, eskisi silinecek. Devam edilsin mi?')) return;
+    run('Sahip kodu yenileniyor', async function () {
+      var old = TJ.reg.people.filter(function (p) { return p.owner; });
+      var p = await tjAddEntry('Esat (sahip)', { own: TJ.ownB64 }); old.forEach(tjDropEntry);
+      await saveAcc('Sahip kodu yenilendi');
+      var box = $('tjNew'); box.textContent = 'Yeni sahip kodun: '; var b = document.createElement('b'); b.textContent = p.code; box.appendChild(b); box.hidden = false;
+      say(true, 'Sahip kodun yenilendi; eski kod 1–2 dakika içinde çalışmaz. Kod her zaman bu listede görünür.');
+    });
+  });
 
-  $('tjOpen').addEventListener('submit', async function (e) {
-    e.preventDefault(); var btn = $('tjOpenBtn'), er = $('tjErr'); er.hidden = true; btn.disabled = true; btn.textContent = 'Açılıyor…';
+  /* ---- araç kilitle / aç ---- */
+  async function srcHtml(t) { var blob = JSON.parse(await ghRead(t[0] + 'sayfa.enc')); return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(blob.iv) }, await rawKey(TJ.cek), unb64(blob.ct))); }
+  function srcTool(t) {
+    run('Kaynak hazırlanıyor', async function () {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await srcHtml(t)], { type: 'text/html' })); a.download = t[0].split('/')[1] + '.html'; a.click();
+    });
+  }
+  function toggleTool(t, lock) {
+    if (!confirm(t[1] + (lock ? ' kilitlensin mi? Bundan sonra yalnızca erişim koduyla açılacak.' : ' herkese açılsın mı? Kod gerekmeyecek.'))) return;
+    run(lock ? 'Kilitleniyor' : 'Kilit açılıyor', async function () {
+      var files = [];
+      if (lock) {
+        var html = await ghRead(t[0] + 'index.html');
+        if (!html) throw new Error('Araç dosyası bulunamadı.');
+        if (/assets\/kilit\.js/.test(html)) throw new Error('Bu araç zaten kilitli görünüyor.');
+        var tpl = await ghRead('assets/kilit-sablon.html'), title = ((/<title>([^<]*)<\/title>/.exec(html) || [])[1] || t[1]);
+        var metas = (html.match(/<(?:meta (?:name="description"|property="og:[^"]+"|name="twitter:[^"]+")[^>]*|link rel="canonical"[^>]*)>/g) || []).join('\n');
+        var esc = title.replace(/&(?!(?:[a-z]+|#\d+|#x[0-9a-f]+);)/gi, '&amp;').replace(/</g, '&lt;');
+        var iv = crypto.getRandomValues(new Uint8Array(12));
+        var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, await rawKey(TJ.cek), enc.encode(html));
+        files.push({ path: t[0] + 'index.html', text: tpl.split('{{TITLE}}').join(esc).split('{{META}}').join(metas) });
+        files.push({ path: t[0] + 'sayfa.enc', text: JSON.stringify({ iv: b64(iv), ct: b64(ct) }) });
+        if (TJ.acc.pages.indexOf(t[0]) < 0) TJ.acc.pages.push(t[0]);
+      } else {
+        files.push({ path: t[0] + 'index.html', text: await srcHtml(t) });
+        files.push({ path: t[0] + 'sayfa.enc', del: true });
+        TJ.acc.pages = TJ.acc.pages.filter(function (p) { return p !== t[0]; });
+      }
+      files.push({ path: 'tools/erisim.json', text: accText() });
+      await ghCommit((lock ? 'Kilitlendi: ' : 'Kilidi açıldı: ') + t[1], files);
+      say(true, t[1] + (lock ? ' kilitlendi.' : ' herkese açıldı.') + ' Sitede 1–2 dakika içinde görünür.');
+    });
+  }
+
+  /* ---- bağlama ---- */
+  async function resealVault(c, pw, msg) {
+    var v = await seal(c, pw); v.linked = !!c.gh;
+    await ghCommit(msg, [{ path: 'admin/vault.json', text: JSON.stringify(v) }], c.gh);
+    vault = v; return v;
+  }
+  $('tjLinkForm').addEventListener('submit', async function (e) {
+    e.preventDefault(); hush(); var b = $('lkBtn'), tok = $('lkGh').value.trim(), oc = $('lkOwner').value, pw = $('lkPw').value;
+    if (tok.length < 30) return say(false, 'GitHub anahtarı eksik görünüyor.');
+    b.disabled = true; b.textContent = 'Kontrol ediliyor…';
     try {
-      TJ.acc = await fetch('../tools/turbojet-erisim.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('Erişim dosyası bulunamadı.'); return r.json(); });
-      var k = await tjDerive($('tjOwner').value), ent = null;
+      try { await open(vault, pw); } catch (x) { throw new Error('Panel şifresi yanlış.'); }
+      var repo = await gh('', {}, tok); if (!repo.permissions || !repo.permissions.push) throw new Error('Bu anahtarın depoya yazma izni yok. Contents: Read and write seç.');
+      TJ.acc = JSON.parse(await (await fetch('../tools/erisim.json', { cache: 'no-cache' })).text());
+      var k = await tjDerive(oc), ent = null;
       for (var i = 0; i < TJ.acc.entries.length && !ent; i++) { try { var o = await tjOpenBox(k, TJ.acc.entries[i]); if (o.own) ent = o; } catch (x) { /* değil */ } }
       if (!ent) throw new Error('Bu bir sahip kodu değil.');
-      TJ.cek = ent.cek; TJ.own = await rawKey(ent.own); TJ.ownB64 = ent.own; TJ.reg = await tjOpenBox(TJ.own, TJ.acc.reg); TJ.dirty = false;
-      $('tjOwner').value = ''; $('tjOpen').hidden = true; $('tjMgr').hidden = false; tjRender();
-    } catch (x) { er.textContent = x.message || 'Açılamadı.'; er.hidden = false; }
-    finally { btn.disabled = false; btn.textContent = 'Kodları göster'; }
+      b.textContent = 'Bağlanıyor…';
+      var c = Object.assign({}, cred, { gh: tok, tjOwn: ent.own, tjCek: ent.cek });
+      cred = c; await resealVault(c, pw, 'Admin paneli GitHub\'a bağlandı');
+      keep(cred, false); $('lkGh').value = $('lkOwner').value = $('lkPw').value = '';
+      await tjInit(); say(true, 'Panel bağlandı. Kodların ve araç kilitleri artık burada.');
+    } catch (x) { say(false, x.message || 'Bağlanamadı.'); }
+    finally { b.disabled = false; b.textContent = 'Paneli bağla'; }
   });
-  $('tjAdd').addEventListener('submit', async function (e) {
-    e.preventDefault(); var n = $('tjName').value.trim().replace(/\s+/g, ' '); if (!n) return;
-    if (TJ.reg.people.some(function (p) { return p.label.toLocaleLowerCase('tr') === n.toLocaleLowerCase('tr'); })) { alert('Bu isimle zaten bir kod var. Ayırt etmek için farklı bir isim yaz.'); return; }
-    var p = await tjAddEntry(n); $('tjName').value = '';
-    var box = $('tjNew'); box.textContent = ''; box.append(n + ' için kod: '); var b = document.createElement('b'); b.textContent = p.code; box.appendChild(b);
-    var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'btn sm'; cp.style.marginLeft = '10px'; cp.textContent = 'Kopyala'; cp.addEventListener('click', function () { tjClip(p.code, cp); }); box.appendChild(cp);
-    box.hidden = false; await tjSaveReg();
+  $('tjAgain').addEventListener('submit', async function (e) {
+    e.preventDefault(); hush();
+    try { var c = await open(vault, $('agPw').value); $('agPw').value = ''; cred = c; keep(cred, false); await tjInit(); }
+    catch (x) { await wait(500); say(false, 'Şifre yanlış.'); }
   });
-  $('tjRotate').addEventListener('click', async function () {
-    if (!confirm('Yeni bir sahip kodu oluşturulacak, eskisi silinecek. Devam edilsin mi?')) return;
-    var old = TJ.reg.people.filter(function (p) { return p.owner; });
-    var p = await tjAddEntry('Esat (sahip)', { own: TJ.ownB64 });
-    old.forEach(tjDropEntry);
-    var box = $('tjNew'); box.textContent = 'Yeni sahip kodun: '; var b = document.createElement('b'); b.textContent = p.code; box.appendChild(b);
-    box.append(' — bunu bir yere not et. Değişikliği yayınlayınca eski kod çalışmaz.'); box.hidden = false;
-    await tjSaveReg();
+  $('tjUnlink').addEventListener('click', async function () {
+    var pw = prompt('Bağlantıyı kaldırmak için panel şifreni yaz. GitHub anahtarı kasadan silinir; GitHub\'daki anahtarı da Settings → Developer settings üzerinden silebilirsin.');
+    if (!pw) return;
+    run('Bağlantı kaldırılıyor', async function () {
+      try { await open(vault, pw); } catch (x) { throw new Error('Şifre yanlış.'); }
+      var c = { code: cred.code, key: cred.key }, tok = cred.gh, v = await seal(c, pw);
+      await ghCommit('Admin panelinin GitHub bağlantısı kaldırıldı', [{ path: 'admin/vault.json', text: JSON.stringify(v) }], tok);
+      vault = v; cred = c; keep(cred, false); say(true, 'Bağlantı kaldırıldı.'); setTimeout(tjInit, 50);
+    });
   });
-  $('tjSrc').addEventListener('click', async function () {
-    try {
-      var blob = await fetch('../tools/turbojet-atolyesi/sayfa.enc', { cache: 'no-cache' }).then(function (r) { return r.json(); });
-      var html = dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(blob.iv) }, await rawKey(TJ.cek), unb64(blob.ct)));
-      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = 'turbojet-tasarim-atolyesi.html'; a.click();
-    } catch (x) { alert('Kaynak dosya çözülemedi.'); }
-  });
-  $('tjCopy').addEventListener('click', function () { tjClip(tjFile(), $('tjCopy')); });
-  addEventListener('beforeunload', function (e) { if (TJ.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
   var vault = null;
   function showErr(t, id) { var e = $(id || 'err'); e.textContent = t; e.hidden = !t; }
@@ -612,10 +759,10 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     view('dash');
     $('gcLink').href = 'https://' + cred.code + '.goatcounter.com/';
     $('sub').textContent = cred.code + '.goatcounter.com · anonim ziyaret istatistikleri';
-    liveUi(); load().then(function () { liveTick(); liveSchedule(); });
+    liveUi(); load().then(function () { liveTick(); liveSchedule(); tjInit(); });
   }
   function logout() {
-    clearTimeout(liveT); cred = null; TJ.cek = TJ.own = TJ.reg = null; TJ.dirty = false; $('tjMgr').hidden = true; $('tjOpen').hidden = false; $('tjNew').hidden = true; try { localStorage.removeItem('ew-admin'); sessionStorage.removeItem('ew-admin'); } catch (e) { /* yok */ }
+    clearTimeout(liveT); cred = null; TJ.acc = TJ.cek = TJ.own = TJ.reg = null; $('tjNew').hidden = true; try { localStorage.removeItem('ew-admin'); sessionStorage.removeItem('ew-admin'); } catch (e) { /* yok */ }
     $('pw').value = ''; view(vault ? 'lock' : 'setup'); if (vault) $('pw').focus();
   }
   function setup(rekey) {
@@ -630,7 +777,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     e.preventDefault(); showErr(''); var btn = $('unlockBtn'); btn.disabled = true; btn.textContent = 'Açılıyor…';
     try {
       cred = await open(vault, $('pw').value);
-      try { if ($('stay').checked) localStorage.setItem('ew-admin', JSON.stringify(cred)); else sessionStorage.setItem('ew-admin', JSON.stringify(cred)); } catch (er) { /* yok */ }
+      keep(cred, $('stay').checked);
       $('pw').value = ''; enter();
     } catch (er) { await wait(600); showErr('Şifre yanlış.'); $('pw').select(); }
     finally { btn.disabled = false; btn.textContent = 'Kilidi aç'; }
@@ -640,6 +787,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
   $('setupForm').addEventListener('submit', async function (e) {
     e.preventDefault(); showErr('', 'err2');
     var p1 = $('pw1').value, p2 = $('pw2').value, c = cred;
+    if ($('credFields').hidden && vault && vault.linked && !(cred && cred.gh)) return showErr('Önce Araç kilitleri bölümünden "Yönetimi aç" ile şifreni gir; yoksa bağlantı bilgileri kaybolur.', 'err2');
     if (!$('credFields').hidden) {
       var code = $('code').value.trim().toLowerCase().replace(/\.goatcounter\.com.*$/, '').replace(/^https?:\/\//, ''), key = $('key').value.trim();
       if (!/^[a-z0-9-]{2,50}$/.test(code)) return showErr('Site kodu yalnızca harf, rakam ve tire içerebilir.', 'err2');
@@ -655,7 +803,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       var keep = cred; cred = c;
       try { await api('stats/total', {}); } catch (er) { cred = keep; throw er; }
       btn.textContent = 'Şifreleniyor…';
-      var v = await seal(c, p1); made = c;
+      var v = await seal(c, p1); if (c.gh) v.linked = true; made = c;
       var txt = JSON.stringify(v);
       $('vaultTxt').value = txt; $('dlVault').href = 'data:application/json;charset=utf-8,' + encodeURIComponent(txt);
       $('vaultOut').hidden = false; $('key').value = $('pw1').value = $('pw2').value = '';
@@ -666,7 +814,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     var t = $('vaultTxt'); t.select();
     (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(function () { $('copyVault').textContent = 'Kopyalandı'; }, function () { document.execCommand('copy'); $('copyVault').textContent = 'Kopyalandı'; });
   });
-  $('openNow').addEventListener('click', function () { if (made) { cred = made; try { sessionStorage.setItem('ew-admin', JSON.stringify(cred)); } catch (er) { /* yok */ } enter(); } });
+  $('openNow').addEventListener('click', function () { if (made) { cred = made; keep(cred, false); enter(); } });
   $('setupCancel').addEventListener('click', function () { cred ? enter() : view(vault ? 'lock' : 'setup'); });
   $('logout').addEventListener('click', logout);
   $('rekey').addEventListener('click', function () { setup(true); });

@@ -1,6 +1,6 @@
-/* Turbojet araçları kilidi.
+/* Kilitli araçların kilidi (hangi araçların kilitli olduğu admin panelinden seçilir).
    Sayfanın asıl içeriği sayfa.enc içinde AES-GCM ile şifreli durur. Anahtarı (CEK), her kişiye verilen
-   erişim koduyla açılan ayrı bir zarfın içindedir (tools/turbojet-erisim.json). Kod doğruysa sayfa
+   erişim koduyla açılan ayrı bir zarfın içindedir (tools/erisim.json). Kod doğruysa sayfa
    tarayıcıda çözülür ve gösterilir; giriş, kodun kime verildiğiyle birlikte istatistiğe yazılır.
    Kodlar admin panelinden eklenir ve silinir. */
 (function () {
@@ -29,12 +29,12 @@
   }
   /* girişi say: sayım betiği henüz yüklenmediyse en çok 2 sn bekler */
   function track(label) {
-    var flag = 'tj-giris:' + label;
+    var flag = 'tj-giris:' + label + location.pathname;
     try { if (sessionStorage.getItem(flag)) return Promise.resolve(); sessionStorage.setItem(flag, '1'); } catch (e) { /* yok */ }
     return new Promise(function (done) {
       var t0 = Date.now();
       (function go() {
-        if (window.goatcounter && window.goatcounter.count) { window.ewTrack('turbojet girişi: ' + label); return setTimeout(done, 200); }
+        if (window.goatcounter && window.goatcounter.count) { window.ewTrack('araç girişi: ' + label + ' · ' + (document.title || '').split(' · ')[0]); return setTimeout(done, 200); }
         if (!window.EW_GC_CODE || Date.now() - t0 > 2000) return done();
         setTimeout(go, 100);
       })();
@@ -42,7 +42,7 @@
   }
   function show(html) { document.open(); document.write(html); document.close(); }
 
-  var accP = fetch(base + 'turbojet-erisim.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); });
+  var accP = fetch(base + 'erisim.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); });
   var pageP = fetch('sayfa.enc', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); });
 
   async function tryCode(code, remember) {

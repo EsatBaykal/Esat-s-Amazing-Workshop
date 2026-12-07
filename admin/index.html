@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wuzk9Nf2TR7Y4brJlqLGYLZbnq2X+h3cEok9TTEQxBc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.goatcounter.com https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4xNVUkU41EggvkvOF27tedcMYUTf0rQ/Ju+/SuXCkJw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.goatcounter.com https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Panel · Esat'ın Atölyesi</title>
 <link rel="icon" href="../assets/logo-e.svg" type="image/svg+xml">
@@ -638,10 +638,15 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       method: opt.method || 'GET', body: opt.body ? JSON.stringify(opt.body) : undefined,
       headers: Object.assign({ Authorization: 'Bearer ' + (token || cred.gh), 'X-GitHub-Api-Version': '2022-11-28', Accept: 'application/vnd.github+json' }, opt.headers || {})
     }).catch(function () { throw new Error('GitHub\'a bağlanılamadı.'); });
-    if (r.status === 401) throw new Error('GitHub anahtarı geçersiz ya da süresi dolmuş. "Panelin GitHub bağlantısını kaldır" deyip yeniden bağla.');
-    if (r.status === 403) throw new Error('GitHub anahtarının bu depoya yazma izni yok (Contents: Read and write).');
     if (opt.raw && r.status === 404) return null;
-    if (!r.ok) throw new Error('GitHub isteği başarısız (' + r.status + ').');
+    if (!r.ok) {
+      var gm = ''; try { gm = (await r.clone().json()).message || ''; } catch (e) { /* yok */ }
+      var why = gm ? ' GitHub\'ın mesajı: "' + gm + '"' : '';
+      if (r.status === 401) throw new Error('GitHub anahtarı geçersiz ya da süresi dolmuş. Anahtarı eksiksiz kopyaladığından emin ol.' + why);
+      if (r.status === 404 && !opt.method) throw new Error('Anahtar bu depoyu göremiyor. Anahtarı oluştururken "Only select repositories" altında Esat-s-Amazing-Workshop\'u seçtiğinden emin ol.' + why);
+      if (r.status === 403 || r.status === 404) throw new Error('Anahtarın bu depoya yazma izni yok. Anahtarın ayarlarında Repository permissions → Contents: "Read and write" seçili olmalı.' + why);
+      throw new Error('GitHub isteği başarısız (' + r.status + ').' + why);
+    }
     return opt.raw ? r.text() : r.json();
   }
   var ghRead = function (path) { return gh('/contents/' + path + '?ref=' + GH.branch + '&t=' + Date.now(), { raw: true, headers: { Accept: 'application/vnd.github.raw+json' } }); };
@@ -830,7 +835,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     b.disabled = true; b.textContent = 'Kontrol ediliyor…';
     try {
       try { await open(vault, pw); } catch (x) { throw new Error('Panel şifresi yanlış.'); }
-      var repo = await gh('', {}, tok); if (!repo.permissions || !repo.permissions.push) throw new Error('Bu anahtarın depoya yazma izni yok. Contents: Read and write seç.');
+      var repo = await gh('', {}, tok); if (repo.permissions && repo.permissions.push === false) throw new Error('Anahtar depoyu görüyor ama yazamıyor. Anahtarın ayarlarında Repository permissions → Contents: "Read and write" seç (sadece Read-only yetmez).');
       TJ.acc = JSON.parse(await (await fetch('../tools/erisim.json', { cache: 'no-cache' })).text());
       var k = await tjDerive(oc), ent = null;
       for (var i = 0; i < TJ.acc.entries.length && !ent; i++) { try { var o = await tjOpenBox(k, TJ.acc.entries[i]); if (o.own) ent = o; } catch (x) { /* değil */ } }

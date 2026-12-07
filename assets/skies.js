@@ -11,6 +11,7 @@
   var cs = getComputedStyle(document.documentElement);
   var v = function (n, d) { return (cs.getPropertyValue(n) || d).trim() || d; };
   var C = { steel: v('--steel', '#7f97b8'), ink: v('--ink', '#eaf0f8'), hot: v('--mark', '#ff5a1f'), bg: v('--sheet', '#101722'), smoke: '#8794a8', red: '#ff3b4f', grn: '#3fe08a' };
+  document.addEventListener('ew-theme', function () { cs = getComputedStyle(document.documentElement); C.steel = v('--steel', C.steel); C.hot = v('--mark', C.hot); C.bg = v('--sheet', C.bg); });
   var norm = function (a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
   var dist = function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y); };
 

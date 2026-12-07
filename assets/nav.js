@@ -14,7 +14,7 @@
     var d = document.createElement('div'); d.className = 'nav-rk'; d.setAttribute('aria-hidden', 'true');
     d.innerHTML = '<svg viewBox="-14 -7 34 14" width="58" height="24"><path d="M-12 0 L-5 -2.6 L-5 2.6 Z" class="fl"/>'
       + '<path d="M-5 -3 H9 Q16 -3 19 0 Q16 3 9 3 H-5 Z" fill="#eaf0f8" stroke="#0a0e15" stroke-width=".8"/>'
-      + '<path d="M-5 -3 L-9 -6.5 L-1 -3 M-5 3 L-9 6.5 L-1 3" fill="#ff5a1f" stroke="#ff5a1f" stroke-width=".8" stroke-linejoin="round"/>'
+      + '<path d="M-5 -3 L-9 -6.5 L-1 -3 M-5 3 L-9 6.5 L-1 3" style="fill:var(--mark);stroke:var(--mark)" stroke-width=".8" stroke-linejoin="round"/>'
       + '<circle cx="8" cy="0" r="1.3" fill="#7f97b8"/></svg>';
     document.body.appendChild(d); return d;
   }

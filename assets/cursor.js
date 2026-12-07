@@ -15,6 +15,7 @@
   function fxSize() { dpr = Math.min(2, devicePixelRatio || 1); fx.width = innerWidth * dpr; fx.height = innerHeight * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
   function boom(x, y, big) {
     if (!fx.parentNode) { document.body.appendChild(fx); fxSize(); addEventListener('resize', fxSize); }
+    MK = (getComputedStyle(document.documentElement).getPropertyValue('--mark') || '#ff5a1f').trim();
     var s = big ? 1.7 : 1, i, a, v;
     P.push({ k: 'flash', x: x, y: y, t: 0, life: .18, r: 16 * s });
     P.push({ k: 'ring', x: x, y: y, t: 0, life: .5, r: 48 * s });
@@ -23,16 +24,16 @@
     for (i = 0; i < (big ? 6 : 3); i++) { a = Math.random() * 6.283; v = 90 + Math.random() * 140; P.push({ k: 'deb', x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, t: 0, life: .9, rot: a, vr: (Math.random() - .5) * 20 }); }
     if (!fxRaf) { last = 0; fxRaf = requestAnimationFrame(tick); }
   }
-  var last = 0;
+  var last = 0, MK = '#ff5a1f';
   function tick(ts) {
     var dt = last ? Math.min(.05, (ts - last) / 1000) : .016; last = ts;
     g.clearRect(0, 0, innerWidth, innerHeight); g.lineCap = 'round';
     for (var i = P.length - 1; i >= 0; i--) {
       var p = P[i], q; p.t += dt; q = p.t / p.life;
       if (q >= 1) { P.splice(i, 1); continue; }
-      if (p.k === 'flash') { g.globalAlpha = 1 - q; g.fillStyle = '#fff3e8'; g.beginPath(); g.arc(p.x, p.y, p.r * (0.6 + q), 0, 6.283); g.fill(); g.fillStyle = '#ff5a1f'; g.globalAlpha = (1 - q) * .55; g.beginPath(); g.arc(p.x, p.y, p.r * (1.2 + q * 1.4), 0, 6.283); g.fill(); }
-      else if (p.k === 'ring') { var e = 1 - Math.pow(1 - q, 3); g.globalAlpha = (1 - q) * .9; g.strokeStyle = '#ff5a1f'; g.lineWidth = 2.2 * (1 - q) + .4; g.beginPath(); g.arc(p.x, p.y, p.r * e, 0, 6.283); g.stroke(); }
-      else if (p.k === 'spark') { p.vx *= 1 - 3 * dt; p.vy = p.vy * (1 - 3 * dt) + 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = 1 - q; g.strokeStyle = p.hot ? '#fff3e8' : '#ff7a3d'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .035, p.y - p.vy * .035); g.stroke(); }
+      if (p.k === 'flash') { g.globalAlpha = 1 - q; g.fillStyle = '#fff3e8'; g.beginPath(); g.arc(p.x, p.y, p.r * (0.6 + q), 0, 6.283); g.fill(); g.fillStyle = MK; g.globalAlpha = (1 - q) * .55; g.beginPath(); g.arc(p.x, p.y, p.r * (1.2 + q * 1.4), 0, 6.283); g.fill(); }
+      else if (p.k === 'ring') { var e = 1 - Math.pow(1 - q, 3); g.globalAlpha = (1 - q) * .9; g.strokeStyle = MK; g.lineWidth = 2.2 * (1 - q) + .4; g.beginPath(); g.arc(p.x, p.y, p.r * e, 0, 6.283); g.stroke(); }
+      else if (p.k === 'spark') { p.vx *= 1 - 3 * dt; p.vy = p.vy * (1 - 3 * dt) + 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = 1 - q; g.strokeStyle = p.hot ? '#fff3e8' : MK; g.lineWidth = 1.6; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .035, p.y - p.vy * .035); g.stroke(); }
       else if (p.k === 'smoke') { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - 1.5 * dt; p.vy *= 1 - 1.5 * dt; g.globalAlpha = (1 - q) * .35; g.fillStyle = '#6b7687'; g.beginPath(); g.arc(p.x, p.y, p.r * (1 + q * 2.2), 0, 6.283); g.fill(); }
       else { p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; g.globalAlpha = 1 - q * q; g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = '#7f97b8'; g.fillRect(-3, -1, 6, 2); g.restore(); }
     }

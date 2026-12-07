@@ -21,7 +21,7 @@
     /* kaydırma göstergesi */
     + '#ew-prog{position:fixed;left:0;top:0;height:2px;width:100%;background:var(--mark,#ff5a1f);transform-origin:0 50%;transform:scaleX(0);z-index:50;pointer-events:none}'
     /* kutularda imleci izleyen ışık */
-    + '.tile::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,90,31,.13),transparent 60%);z-index:1}'
+    + '.tile::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--mark) 13%,transparent),transparent 60%);z-index:1}'
     + '.tile:hover::after{opacity:1}'
     /* logo glitch */
     + '.fx .sig img:hover{animation:glitch .5s steps(2,end) 2}'

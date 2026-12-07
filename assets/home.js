@@ -2,7 +2,7 @@
 (function () {
   if (window.top !== window.self) return; // iframe içinde gösterme
   var css = '#ew-home{position:fixed;left:14px;bottom:14px;z-index:25;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border-radius:20px;background:#0a0e15;color:#eaf0f8;font:600 14px/1 "Atkinson Hyperlegible",system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.18);opacity:.92;transition:opacity .15s}'
-    + '#ew-home:hover{opacity:1}#ew-home:focus-visible{outline:3px solid #ff5a1f;outline-offset:2px}'
+    + '#ew-home:hover{opacity:1}#ew-home:focus-visible{outline:3px solid var(--mark,#ff5a1f);outline-offset:2px}'
     + '#ew-home svg{width:18px;height:18px;flex:none}'
     + '@media(max-width:600px){#ew-home{height:44px;width:44px;padding:0;justify-content:center}#ew-home span{display:none}}'
     + '@media print{#ew-home{display:none}}';

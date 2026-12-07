@@ -323,8 +323,39 @@
     var w = innerWidth, ref = document.querySelector('main.wrap') || document.querySelector('.wrap'), gl, gr;
     if (ref) { var r = ref.getBoundingClientRect(), c2 = getComputedStyle(ref); gl = r.left + parseFloat(c2.paddingLeft) - 16; gr = w - (r.right - parseFloat(c2.paddingRight)) - 16; }
     else { gl = gr = Math.max(0, (w - Math.min(w, 1200)) / 2) + Math.max(.04 * w, 18) - 16; }
-    if (!enabled) gl = gr = 0;
+    var room = Math.max(gl, gr) >= 130;
+    if (!enabled || !sides) gl = gr = 0;
     L.resize(gl); R.resize(gr);
+    toggleUi(room && enabled);
+  }
+  /* yalnızca yandaki savaş animasyonunu açıp kapatan düğme (sağ altta); seçim bu cihazda hatırlanır */
+  var sides = true; try { sides = localStorage.getItem('ew-sides') !== 'off'; } catch (e) { /* yok */ }
+  var tb = null;
+  function toggleUi(show) {
+    if (!tb) {
+      var st = document.createElement('style');
+      st.textContent = '.sky-t{position:fixed;right:16px;bottom:16px;z-index:60;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;border:1px solid var(--rule);border-radius:4px;background:color-mix(in srgb,var(--sheet) 92%,transparent);color:var(--ink);font:700 13px Manrope,sans-serif;cursor:pointer;box-shadow:0 12px 28px -14px rgba(0,0,0,.7)}'
+        + '.sky-t[hidden]{display:none}.sky-t:hover{border-color:var(--ink)}.sky-t:focus-visible{outline:3px solid var(--mark);outline-offset:2px}'
+        + '.sky-t i{position:relative;width:28px;height:16px;border-radius:9px;background:var(--rule);transition:background .2s}.sky-t i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--ink);transition:transform .2s}'
+        + '.sky-t[aria-checked=true] i{background:var(--mark)}.sky-t[aria-checked=true] i::after{transform:translateX(12px)}';
+      document.head.appendChild(st);
+      tb = document.createElement('button'); tb.type = 'button'; tb.className = 'sky-t'; tb.setAttribute('role', 'switch');
+      tb.innerHTML = '<i aria-hidden="true"></i><span></span>';
+      tb.addEventListener('click', function () {
+        sides = !sides; try { localStorage.setItem('ew-sides', sides ? 'on' : 'off'); } catch (e) { /* yok */ }
+        if (window.ewTrack) window.ewTrack('yan animasyon: ' + (sides ? 'açık' : 'kapalı'));
+        layout();
+      });
+      document.addEventListener('ew-lang', label);
+      document.body.appendChild(tb);
+    }
+    tb.hidden = !show; label();
+  }
+  function label() {
+    if (!tb) return;
+    var en = document.documentElement.lang === 'en';
+    tb.setAttribute('aria-checked', sides); tb.lastChild.textContent = en ? 'Side battle' : 'Yan savaş';
+    tb.title = en ? (sides ? 'Turn off the side animations' : 'Turn on the side animations') : (sides ? 'Yandaki animasyonları kapat' : 'Yandaki animasyonları aç');
   }
   document.addEventListener('ew-motion', function (e) { enabled = !!e.detail; layout(); });
   layout(); addEventListener('resize', layout);
@@ -337,7 +368,7 @@
   window.__skies = { L: L, R: R };
   /* sayfadaki tıklama koordinatını iki şeride gönder */
   window.ewSkyHit = function (cx, cy) {
-    if (!enabled) return 0;
+    if (!enabled || !sides) return 0;
     var a = L.hit(cx, cy), wr = R.width ? R.width() : 0, b = R.hit(cx - (innerWidth - wr), cy);
     return a + b;
   };

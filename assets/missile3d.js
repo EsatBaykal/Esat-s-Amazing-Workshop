@@ -24,7 +24,7 @@ export async function run() {
   wrap.innerHTML = '<canvas></canvas><div class="m3-lb"></div><div class="m3-hud"><span class="m3-t"></span><b class="m3-cd"></b></div><button type="button" class="m3-x">' + T('Geç', 'Skip') + ' ✕</button>';
   const st = document.createElement('style');
   st.textContent = `
-  .m3d{position:fixed;inset:0;z-index:2147482900;background:radial-gradient(120% 90% at 50% 40%,#121a26,#06080c);opacity:0;transition:opacity .45s}
+  .m3d{position:fixed;inset:0;z-index:2147482900;background:radial-gradient(110% 85% at 50% 45%,rgba(10,14,21,.18),rgba(6,8,12,.6));backdrop-filter:blur(1.5px) saturate(.9);-webkit-backdrop-filter:blur(1.5px) saturate(.9);opacity:0;transition:opacity .45s}
   .m3d.on{opacity:1}.m3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .m3-lb{position:absolute;inset:0;pointer-events:none}
   .m3-lb span{position:absolute;transform:translate(-50%,-100%);padding:4px 9px;border:1px solid rgba(234,240,248,.25);border-left:3px solid var(--mark);border-radius:3px;background:rgba(10,14,21,.72);color:#eaf0f8;font:700 13px Manrope,sans-serif;white-space:nowrap;transition:opacity .25s}
@@ -46,7 +46,6 @@ export async function run() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x070a10, 26, 70);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
   const camera = new THREE.PerspectiveCamera(38, 1, .1, 200);
@@ -58,9 +57,10 @@ export async function run() {
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 40 }); scene.add(sun);
   const rim = new THREE.DirectionalLight(0xff8a3d, .8); rim.position.set(8, 3, -6); scene.add(rim);
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x0b1018, roughness: .95, metalness: 0 }));
+  /* zemin görünmez: sadece gölgeyi gösterir, arkada web sitesi görünür */
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: .42 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -2.2; ground.receiveShadow = true; scene.add(ground);
-  const grid = new THREE.GridHelper(120, 120, 0x2a3a55, 0x172033); grid.position.y = -2.19; grid.material.transparent = true; grid.material.opacity = .55; scene.add(grid);
+  const grid = new THREE.GridHelper(40, 40, 0x5a7090, 0x2a3a55); grid.position.y = -2.19; grid.material.transparent = true; grid.material.opacity = .28; grid.material.depthWrite = false; scene.add(grid);
 
   /* ---- malzemeler ---- */
   const mark = new THREE.Color(MARK());
@@ -127,8 +127,8 @@ export async function run() {
     const w = new THREE.Mesh(wingG, M.fin); w.position.y = R - .02; const fold = new THREE.Group(); fold.add(w); hinge.add(fold);
     const dir = new THREE.Vector3(0, Math.cos(a), Math.sin(a)).multiplyScalar(1.5);
     add('w' + i, hinge, -.95, dir, i === 0 ? T('Katlanır kanatlar', 'Folding wings') : null); wings.push(fold);
-    const th = new THREE.Group(); th.rotation.x = a; const t = new THREE.Mesh(tailG, M.fin); t.position.y = R - .02; th.add(t);
-    add('t' + i, th, 3.0, dir.clone().multiplyScalar(1.1).add(new THREE.Vector3(.6, 0, 0)), i === 0 ? T('Kuyruk kanatçıkları', 'Tail fins') : null); tails.push(th);
+    const th = new THREE.Group(); th.rotation.x = a; const t = new THREE.Mesh(tailG, M.fin); t.position.y = R - .02; const tfold = new THREE.Group(); tfold.add(t); th.add(tfold);
+    add('t' + i, th, 3.0, dir.clone().multiplyScalar(1.1).add(new THREE.Vector3(.6, 0, 0)), i === 0 ? T('Kuyruk kanatçıkları', 'Tail fins') : null); tails.push(tfold);
   });
 
   /* ---- fırlatıcı: 2x2 kanister, çerçeve, ayaklar ---- */
@@ -187,6 +187,10 @@ export async function run() {
     o.getWorldPosition(v3); v3.y += .65; v3.project(camera);
     e.style.left = ((v3.x + 1) / 2 * innerWidth) + 'px'; e.style.top = ((1 - v3.y) / 2 * innerHeight) + 'px';
   });
+
+  /* kanatları gövdeye doğru katla (k=1) ya da aç (k=0) */
+  const FOLD = -Math.PI / 2 + .12;
+  const setFold = (k) => { wings.forEach((f) => { f.rotation.x = FOLD * k; }); tails.forEach((f) => { f.rotation.x = FOLD * .92 * k; }); };
 
   /* ---- zaman çizelgesi yardımcıları ---- */
   let alive = true, now = 0, last = performance.now();
@@ -274,7 +278,11 @@ export async function run() {
     const behind = tubePos.clone().add(new THREE.Vector3(TL + 1, 0, 0));
     const m0 = missile.position.clone();
     await tween(.9, (e) => missile.position.lerpVectors(m0, behind, e), ease.io);
-    await tween(1.0, (e) => missile.position.lerpVectors(behind, tubePos, e), ease.out);
+    /* kanistere girerken kanatlar ve kuyruk kanatçıkları içeri katlanır */
+    hudT.textContent = T('KANATLAR KATLANIYOR', 'FOLDING WINGS');
+    await tween(.8, (e) => setFold(e), ease.io);
+    hudT.textContent = '';
+    await tween(1.1, (e) => missile.position.lerpVectors(behind, tubePos, e), ease.out);
     pack.attach(missile);
     check();
     strut.visible = true;
@@ -312,14 +320,16 @@ export async function run() {
     /* uçuş */
     scene.attach(missile);
     const start = missile.position.clone();
-    let tf = 0, sep = false, prevTail = null, booster = null, bVel = new THREE.Vector3(), bSpin = new THREE.Vector3();
+    let tf = 0, sep = false, prevTail = null, booster = null, opened = false, bVel = new THREE.Vector3(), bSpin = new THREE.Vector3();
     follow = () => missile.position.clone().multiplyScalar(.55).add(new THREE.Vector3(-1, .5, 0));
     camState.orbit = 0;
-    tween(2.6, (e) => { camState.r = 20 + 6 * e; camState.phi = .34 + .1 * e; camState.theta += (-.95 - camState.theta) * .02; }, ease.out);
+    tween(2.6, (e) => { camState.r = 19 + 4 * e; camState.phi = .34 + .1 * e; camState.theta += (-.95 - camState.theta) * .02; }, ease.out);
     onFrame = (dt) => {
       tf += dt;
-      const s = 3 * tf + 14 * tf * tf;
+      const s = 3.2 * tf + (tf < 1.1 ? 5 * tf * tf : 6.05 + 11 * (tf * tf - 1.21));
       missile.position.copy(start).addScaledVector(axis, s);
+      /* kanisterden tamamen çıkınca kanatlar dışarı açılır */
+      if (!opened && s > TL / 2 + 5) { opened = true; tween(.55, (e) => setFold(1 - e), ease.back); hudT.textContent = T('KANATLAR AÇILDI', 'WINGS DEPLOYED'); }
       flame.scale.set(1 + Math.random() * .25, 1 + Math.random() * .15, 1 + Math.random() * .15);
       fireLight.intensity = 40 + Math.random() * 30;
       /* iz: önceki ve şimdiki kuyruk konumu arasına eşit aralıkla duman ve kor bırak (kare hızından bağımsız) */
@@ -332,7 +342,7 @@ export async function run() {
         if (j % 2 === 0) puff(q.clone(), axis.clone().multiplyScalar(-2.5), .42, .28, 0xffb070, true, .75);
       }
       prevTail.copy(tail);
-      if (!sep && tf > 1.15) {
+      if (!sep && tf > 1.6) {
         sep = true; booster = P.boost; scene.attach(booster);
         bVel.copy(axis).multiplyScalar(s * .0 + 9).add(new THREE.Vector3(0, -1, 1.5)); bSpin.set(2, 1.4, 3);
         flame.position.x = 3.4; flame.scale.multiplyScalar(.6); fl1.scale.set(.6, .6, .6);

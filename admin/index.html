@@ -85,31 +85,57 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="4" fill="#ff5a1f"/><circle cx="16" cy="16" r="8" fill="none" stroke="#0a0e15" stroke-width="3"/><path d="M8 16h16" stroke="#0a0e15" stroke-width="2"/></svg>Esat'ın Atölyesi<small>Panel</small></a>
     <div>
       <a class="btn" id="gcLink" href="#" target="_blank" rel="noopener" hidden>GoatCounter paneli</a>
-      <button class="btn" id="logout" type="button" hidden>Çıkış</button>
+      <button class="btn" id="rekey" type="button" hidden>Şifreyi değiştir</button>
+      <button class="btn" id="logout" type="button" hidden>Kilitle</button>
     </div>
   </div>
 </header>
 
 <section class="wrap" id="loginView">
-  <form class="login" id="loginForm" autocomplete="off">
-    <h1>Ziyaret paneli</h1>
-    <p class="lead">Sitenin ziyaret istatistiklerini görmek için GoatCounter bilgilerini gir. Anahtar siteye kaydedilmez, yalnızca bu tarayıcıda tutulur.</p>
-    <label for="code">Site kodu</label>
-    <div class="suffix"><input id="code" type="text" required spellcheck="false" placeholder="esatbaykal"><span>.goatcounter.com</span></div>
-    <label for="key">API anahtarı</label>
-    <input id="key" type="password" required spellcheck="false" placeholder="GoatCounter API anahtarı">
-    <label class="check"><input id="remember" type="checkbox" checked> Bu cihazda hatırla</label>
-    <button class="btn pri" type="submit">Paneli aç</button>
+  <form class="login" id="lockForm" autocomplete="off" hidden>
+    <h1>Panel kilitli</h1>
+    <p class="lead">Ziyaret istatistiklerini görmek için şifreni gir.</p>
+    <label for="pw">Şifre</label>
+    <input id="pw" type="password" required autocomplete="current-password" spellcheck="false">
+    <label class="check"><input id="stay" type="checkbox"> Bu cihazda açık kalsın</label>
+    <button class="btn pri" type="submit" id="unlockBtn">Kilidi aç</button>
     <p class="err" id="err" role="alert" hidden></p>
+  </form>
+
+  <form class="login" id="setupForm" autocomplete="off" hidden>
+    <h1 id="setupTitle">Kasa oluştur</h1>
+    <p class="lead" id="setupLead">GoatCounter anahtarın, belirlediğin şifreyle bu tarayıcıda şifrelenir. Ortaya çıkan kasa siteye konur. Panele girmek için bundan sonra yalnızca şifren gerekir.</p>
+    <div id="credFields">
+      <label for="code">Site kodu</label>
+      <div class="suffix"><input id="code" type="text" spellcheck="false" placeholder="esatbaykal"><span>.goatcounter.com</span></div>
+      <label for="key">API anahtarı <small style="font-weight:500;color:var(--mute)">(yalnızca "Read statistics" izinli)</small></label>
+      <input id="key" type="password" spellcheck="false" autocomplete="off">
+    </div>
+    <label for="pw1">Panel şifresi <small style="font-weight:500;color:var(--mute)">(en az 12 karakter)</small></label>
+    <input id="pw1" type="password" autocomplete="new-password" spellcheck="false">
+    <label for="pw2">Şifre tekrar</label>
+    <input id="pw2" type="password" autocomplete="new-password" spellcheck="false">
+    <p style="margin:12px 0 16px;color:var(--mute);font-size:14px">Şifre hiçbir yerde saklanmaz ve unutulursa geri getirilemez. O durumda yeni bir kasa oluşturman gerekir. Kasa herkese açık bir dosya olduğu için uzun ve tahmin edilemez bir şifre seç, örneğin dört rastgele kelime ve bir sayı.</p>
+    <button class="btn pri" type="submit" id="setupBtn">Kasayı oluştur</button>
+    <button class="btn" type="button" id="setupCancel" hidden>Vazgeç</button>
+    <p class="err" id="err2" role="alert" hidden></p>
+    <div id="vaultOut" hidden>
+      <label for="vaultTxt">Kasa (şifrelenmiş, paylaşması güvenli)</label>
+      <textarea id="vaultTxt" readonly rows="5" style="width:100%;padding:10px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);color:var(--ink);font:12.5px/1.4 'JetBrains Mono',monospace"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn pri" type="button" id="copyVault">Kopyala</button>
+        <a class="btn" id="dlVault" download="vault.json" href="#">vault.json indir</a>
+        <button class="btn" type="button" id="openNow">Paneli şimdi aç</button>
+      </div>
+      <p style="color:var(--mute);font-size:14px;margin:12px 0 0">Bu metni Claude'a gönder ya da GitHub'da <code>admin/vault.json</code> olarak yükle. İçinde anahtarın şifrelenmiş hali var, şifren yok.</p>
+    </div>
     <details>
       <summary>API anahtarını nereden alırım?</summary>
       <ol>
         <li>GoatCounter paneline gir.</li>
         <li>Sağ üstte kullanıcı adına tıkla, <b>API</b> sayfasını aç.</li>
-        <li>Yeni anahtar oluştururken yalnızca <b>Read statistics</b> (istatistik okuma) iznini işaretle.</li>
-        <li>Oluşan anahtarı buraya yapıştır.</li>
+        <li>Yeni anahtar oluştururken yalnızca <b>Read statistics</b> iznini işaretle.</li>
       </ol>
-      <p>Bu anahtar yalnızca okuma yapabilir. Biri ele geçirse bile istatistik görmekten başka bir şey yapamaz. Yine de paylaşma.</p>
     </details>
   </form>
 </section>
@@ -284,27 +310,92 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     } finally { busy = false; $('dash').classList.remove('loading'); }
   }
 
-  function showErr(t) { $('err').textContent = t; $('err').hidden = !t; }
+  /* ---- kasa: AES-GCM 256, anahtar PBKDF2-SHA256 ile şifreden türetilir ---- */
+  var ITER = 600000, enc = new TextEncoder(), dec = new TextDecoder();
+  var b64 = function (u) { var s = ''; u = new Uint8Array(u); for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); };
+  var unb64 = function (t) { var s = atob(t), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+  async function derive(pw, salt, iter) {
+    var base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function seal(obj, pw) {
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    var k = await derive(pw, salt, ITER), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, enc.encode(JSON.stringify(obj)));
+    return { v: 1, alg: 'AES-GCM-256/PBKDF2-SHA256', iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+  }
+  async function open(vault, pw) {
+    var k = await derive(pw, unb64(vault.salt), vault.iter || ITER);
+    var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(vault.iv) }, k, unb64(vault.ct));
+    return JSON.parse(dec.decode(pt));
+  }
+
+  var vault = null;
+  function showErr(t, id) { var e = $(id || 'err'); e.textContent = t; e.hidden = !t; }
+  function view(which) {
+    $('loginView').hidden = which === 'dash'; $('dash').hidden = which !== 'dash';
+    $('lockForm').hidden = which !== 'lock'; $('setupForm').hidden = which !== 'setup';
+    $('logout').hidden = $('rekey').hidden = $('gcLink').hidden = which !== 'dash';
+  }
   function enter() {
-    $('loginView').hidden = true; $('dash').hidden = false; $('logout').hidden = false;
-    $('gcLink').hidden = false; $('gcLink').href = 'https://' + cred.code + '.goatcounter.com/';
+    view('dash');
+    $('gcLink').href = 'https://' + cred.code + '.goatcounter.com/';
     $('sub').textContent = cred.code + '.goatcounter.com · anonim ziyaret istatistikleri';
     load();
   }
   function logout() {
     cred = null; try { localStorage.removeItem('ew-admin'); sessionStorage.removeItem('ew-admin'); } catch (e) { /* yok */ }
-    $('dash').hidden = true; $('loginView').hidden = false; $('logout').hidden = true; $('gcLink').hidden = true; $('key').value = '';
+    $('pw').value = ''; view(vault ? 'lock' : 'setup'); if (vault) $('pw').focus();
+  }
+  function setup(rekey) {
+    view('setup'); showErr('', 'err2'); $('vaultOut').hidden = true;
+    $('credFields').hidden = !!rekey; $('setupCancel').hidden = !rekey;
+    $('setupTitle').textContent = rekey ? 'Şifreyi değiştir' : 'Kasa oluştur';
+    $('setupBtn').textContent = rekey ? 'Yeni kasayı oluştur' : 'Kasayı oluştur';
+    $('pw1').value = $('pw2').value = '';
   }
 
-  $('loginForm').addEventListener('submit', function (e) {
-    e.preventDefault(); showErr('');
-    var code = $('code').value.trim().toLowerCase().replace(/\.goatcounter\.com.*$/, '').replace(/^https?:\/\//, '');
-    if (!/^[a-z0-9-]{2,50}$/.test(code)) { showErr('Site kodu yalnızca harf, rakam ve tire içerebilir.'); return; }
-    cred = { code: code, key: $('key').value.trim() };
-    try { (($('remember').checked) ? localStorage : sessionStorage).setItem('ew-admin', JSON.stringify(cred)); } catch (er) { /* yok */ }
-    enter();
+  $('lockForm').addEventListener('submit', async function (e) {
+    e.preventDefault(); showErr(''); var btn = $('unlockBtn'); btn.disabled = true; btn.textContent = 'Açılıyor…';
+    try {
+      cred = await open(vault, $('pw').value);
+      try { if ($('stay').checked) localStorage.setItem('ew-admin', JSON.stringify(cred)); else sessionStorage.setItem('ew-admin', JSON.stringify(cred)); } catch (er) { /* yok */ }
+      $('pw').value = ''; enter();
+    } catch (er) { await wait(600); showErr('Şifre yanlış.'); $('pw').select(); }
+    finally { btn.disabled = false; btn.textContent = 'Kilidi aç'; }
   });
+
+  var made = null;
+  $('setupForm').addEventListener('submit', async function (e) {
+    e.preventDefault(); showErr('', 'err2');
+    var p1 = $('pw1').value, p2 = $('pw2').value, c = cred;
+    if (!$('credFields').hidden) {
+      var code = $('code').value.trim().toLowerCase().replace(/\.goatcounter\.com.*$/, '').replace(/^https?:\/\//, ''), key = $('key').value.trim();
+      if (!/^[a-z0-9-]{2,50}$/.test(code)) return showErr('Site kodu yalnızca harf, rakam ve tire içerebilir.', 'err2');
+      if (key.length < 20) return showErr('API anahtarı eksik görünüyor.', 'err2');
+      c = { code: code, key: key };
+    }
+    if (p1.length < 12) return showErr('Şifre en az 12 karakter olmalı.', 'err2');
+    if (p1 !== p2) return showErr('Şifreler aynı değil.', 'err2');
+    var btn = $('setupBtn'); btn.disabled = true; btn.textContent = 'Anahtar deneniyor…';
+    try {
+      var keep = cred; cred = c;
+      try { await api('stats/total', {}); } catch (er) { cred = keep; throw er; }
+      btn.textContent = 'Şifreleniyor…';
+      var v = await seal(c, p1); made = c;
+      var txt = JSON.stringify(v);
+      $('vaultTxt').value = txt; $('dlVault').href = 'data:application/json;charset=utf-8,' + encodeURIComponent(txt);
+      $('vaultOut').hidden = false; $('key').value = $('pw1').value = $('pw2').value = '';
+    } catch (er) { showErr(er.message || 'Kasa oluşturulamadı.', 'err2'); }
+    finally { btn.disabled = false; btn.textContent = $('credFields').hidden ? 'Yeni kasayı oluştur' : 'Kasayı oluştur'; }
+  });
+  $('copyVault').addEventListener('click', function () {
+    var t = $('vaultTxt'); t.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(function () { $('copyVault').textContent = 'Kopyalandı'; }, function () { document.execCommand('copy'); $('copyVault').textContent = 'Kopyalandı'; });
+  });
+  $('openNow').addEventListener('click', function () { if (made) { cred = made; try { sessionStorage.setItem('ew-admin', JSON.stringify(cred)); } catch (er) { /* yok */ } enter(); } });
+  $('setupCancel').addEventListener('click', function () { cred ? enter() : view(vault ? 'lock' : 'setup'); });
   $('logout').addEventListener('click', logout);
+  $('rekey').addEventListener('click', function () { setup(true); });
   $('refresh').addEventListener('click', load);
   document.querySelector('.filters').addEventListener('click', function (e) {
     var b = e.target.closest('.chip'); if (!b || busy) return;
@@ -312,7 +403,12 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     days = +b.dataset.d; load();
   });
   var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if ($('chart')._data) chart($('chart')._data); }, 150); });
-  if (cred && cred.code && cred.key) enter();
+
+  if (!window.crypto || !crypto.subtle) { view('lock'); showErr('Bu tarayıcı şifrelemeyi desteklemiyor. Güncel bir tarayıcı kullan.'); return; }
+  fetch('vault.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (v) {
+    if (!v || !v.ct) throw 0; vault = v;
+    if (cred && cred.code && cred.key) enter(); else { view('lock'); $('pw').focus(); }
+  }).catch(function () { if (cred && cred.code && cred.key) enter(); else setup(false); });
 })();
 </script>
 </body>

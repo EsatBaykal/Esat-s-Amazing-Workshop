@@ -40,8 +40,8 @@
         + '<img src="https://i.ytimg.com/vi/' + ytId(it.id) + '/hqdefault.jpg" alt="" loading="lazy">'
         + '<span class="g-play">' + PLAY + '</span>' + (c ? '<span class="g-cap">' + c + '</span>' : '') + '</button>';
     }
-    return '<button type="button" class="g-item rv" data-i="' + i + '" aria-label="' + label + '">'
-      + '<img src="' + esc(it.src) + '" alt="' + c + '" loading="lazy">'
+    return '<button type="button" class="g-item" data-i="' + i + '" aria-label="' + label + '">'
+      + '<img src="' + esc(it.src) + '" alt="' + c + '"' + (it.w && it.h ? ' width="' + (+it.w) + '" height="' + (+it.h) + '"' : '') + ' loading="lazy" draggable="false">'
       + (c ? '<span class="g-cap">' + c + '</span>' : '') + '</button>';
   }
 
@@ -65,6 +65,37 @@
     return { frame: function () { return k; }, stop: function () { clearTimeout(timer); } };
   }
 
+  /* kayan şerit: yavaşça yana ilerler, üzerine gelince durur, sürüklenebilir */
+  var rows = [];
+  function Marquee(row, dir) {
+    var rail = row.firstElementChild, x = 0, half = 1, hover = false, vis = true, drag = null, last = 0, speed = 26, raf = 0;
+    function measure() { half = rail.scrollWidth / 2 || 1; }
+    function loop(t) {
+      var dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
+      if (!hover && !drag && vis && !document.hidden) x += dir * speed * dt;
+      if (x <= -half) x += half; if (x > 0) x -= half;
+      rail.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+      raf = requestAnimationFrame(loop);
+    }
+    row.addEventListener('mouseenter', function () { hover = true; });
+    row.addEventListener('mouseleave', function () { hover = false; });
+    row.addEventListener('focusin', function () { hover = true; });
+    row.addEventListener('focusout', function () { hover = false; });
+    row.addEventListener('pointerdown', function (e) { if (e.button) return; drag = { x0: e.clientX, s: x, moved: false, id: e.pointerId }; row.dataset.moved = ''; });
+    row.addEventListener('pointermove', function (e) {
+      if (!drag) return; var dx = e.clientX - drag.x0;
+      if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; row.dataset.moved = '1'; try { row.setPointerCapture(drag.id); } catch (er) { /* yok */ } row.classList.add('dragging'); }
+      if (drag.moved) x = drag.s + dx;
+    });
+    var end = function () { drag = null; row.classList.remove('dragging'); };
+    row.addEventListener('pointerup', end); row.addEventListener('pointercancel', end);
+    [].forEach.call(rail.querySelectorAll('img'), function (m) { m.addEventListener('load', measure); });
+    addEventListener('resize', measure);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { vis = e[0].isIntersecting; }).observe(row);
+    measure(); raf = requestAnimationFrame(loop);
+    return { stop: function () { cancelAnimationFrame(raf); } };
+  }
+
   /* ekrana girince açılma */
   var io = ('IntersectionObserver' in window && !still) ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in-v'); io.unobserve(e.target); } });
@@ -75,7 +106,13 @@
     var wide = [], pics = [];
     items.forEach(function (it, i) { (it.type === 'photo' ? pics : wide).push(card(it, i)); });
     top.innerHTML = wide.join(''); top.hidden = !wide.length;
-    grid.innerHTML = pics.join(''); grid.hidden = !pics.length;
+    rows.forEach(function (r) { r.stop(); }); rows = [];
+    var A = pics.filter(function (_, k) { return k % 2 === 0; }), B = pics.filter(function (_, k) { return k % 2 === 1; });
+    if (!B.length) { B = A; A = []; }
+    var clone = function (arr) { return arr.join('').replace(/<button /g, '<button tabindex="-1" aria-hidden="true" '); };
+    var row = function (arr, dir) { return arr.length ? '<div class="g-row rv" data-dir="' + dir + '"><div class="g-rail">' + arr.join('') + (still ? '' : clone(arr)) + '</div></div>' : ''; };
+    grid.innerHTML = row(A, -1) + row(B, 1); grid.hidden = !pics.length;
+    if (!still) [].forEach.call(grid.querySelectorAll('.g-row'), function (r) { rows.push(Marquee(r, +r.dataset.dir)); });
     sec.hidden = !items.length;
     [].forEach.call(top.querySelectorAll('.g-seq'), function (el) { var s = Seq(el, items[+el.dataset.i].frames.length); el._seq = s; seqs.push(s); });
     [].forEach.call(top.querySelectorAll('video'), function (v) {
@@ -109,6 +146,7 @@
   function close() { stage.innerHTML = ''; if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
   sec.addEventListener('click', function (e) {
     var m = e.target.closest('.seq-main'); if (m) { var el = m.closest('.g-seq'); open(+el.dataset.i, el._seq.frame()); return; }
+    var r = e.target.closest('.g-row'); if (r && r.dataset.moved) { r.dataset.moved = ''; return; }
     var b = e.target.closest('.g-item'); if (b) open(+b.dataset.i);
   });
   dlg.addEventListener('click', function (e) {

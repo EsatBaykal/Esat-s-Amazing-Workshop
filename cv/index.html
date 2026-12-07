@@ -45,6 +45,7 @@ a{color:var(--cobalt)}
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
 .photo{width:210px;height:auto;aspect-ratio:520/687;object-fit:cover;border-radius:3px;filter:grayscale(.15) contrast(1.05);border:1px solid var(--rule);display:block;background:var(--sheet)}
 h1{margin:0;font:800 clamp(40px,7vw,88px)/.95 Unbounded,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
+h1>span{display:block}
 .role{margin:16px 0 0;font-size:clamp(16px,1.8vw,19px);font-weight:700;color:var(--mark)}
 .where{margin:4px 0 0;color:var(--mute)}
 .contact{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
@@ -140,7 +141,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
   <div class="id">
     <img class="photo" src="img/esat-baykal.jpg" width="520" height="687" alt="Esat Baykal">
     <div>
-      <h1>Esat<br>Baykal</h1>
+      <h1><span>Esat</span><span>Baykal</span></h1>
       <p class="role"><span lang="tr">Makine Mühendisliği Öğrencisi · Eklemeli İmalat ve Jet Motoru Tasarımı</span><span lang="en">Mechanical Engineering Student · Additive Manufacturing &amp; Jet Engine Design</span></p>
       <p class="where">Eskişehir, <span lang="tr">Türkiye</span><span lang="en">Türkiye</span></p>
       <div class="contact">
@@ -357,5 +358,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
 })();
 </script>
 <script src="../assets/fx.js"></script>
+<script src="../assets/skies.js"></script>
 </body>
 </html>

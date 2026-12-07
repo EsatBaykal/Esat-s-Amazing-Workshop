@@ -109,6 +109,23 @@ main{flex:1;padding-bottom:56px}
   h1 .l2{-webkit-text-stroke-width:1.5px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.right{display:flex;align-items:center;gap:8px}
+.navl{font:700 14px "Atkinson Hyperlegible",sans-serif;color:var(--ink);text-decoration:none;min-height:38px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--rule);border-radius:20px;background:var(--sheet)}
+.navl:hover{border-color:var(--ink)}
+/* hakkımda */
+.about{margin-top:64px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:start;scroll-margin-top:20px}
+.about img{width:200px;height:auto;aspect-ratio:520/687;object-fit:cover;border-radius:14px;border:1px solid var(--rule);display:block}
+.about h2{margin:0;font:800 clamp(30px,4vw,44px)/1 Archivo,sans-serif;font-stretch:112%;letter-spacing:-.02em}
+.about .role{margin:10px 0 0;font-weight:700;font-size:18px}
+.about .bio{margin:12px 0 0;color:var(--mute);max-width:62ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.facts li{padding:7px 14px;border:1px solid var(--rule);border-radius:20px;background:var(--sheet);font-size:15px}
+.facts b{font-family:Archivo,sans-serif;font-stretch:112%}
+.about .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.about .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;font-weight:700;font-size:15.5px;text-decoration:none;background:var(--cobalt);color:var(--onc)}
+.about .btn.ghost{background:var(--sheet);color:var(--ink);border:1px solid var(--rule);font-weight:400}
+.about .btn.ghost:hover{border-color:var(--ink)}
+@media(max-width:640px){.about{grid-template-columns:minmax(0,1fr)}.about img{width:140px}.navl{padding:0 10px}}
 footer{border-top:1px solid var(--rule);background:var(--paper);padding:20px 0 32px;color:var(--mute);font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
 </style>
@@ -120,9 +137,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><circle cx="16" cy="16" r="8" fill="none" stroke="#ffc21a" stroke-width="3"/><path d="M8 16h16" stroke="var(--paper)" stroke-width="2"/></svg>
       <span data-en="Esat's Workshop">Esat'ın Atölyesi</span>
     </a>
+    <div class="right">
+    <a class="navl" href="#hakkimda" data-en="About me">Hakkımda</a>
     <div class="lang" role="group" aria-label="Dil / Language">
       <button type="button" data-lang="tr" aria-pressed="true" lang="tr">TR</button>
       <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+    </div>
     </div>
   </div>
   <div class="hero">
@@ -254,6 +274,26 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
 
   </div>
   <p class="hint" id="hint" data-en="Hover over a box for details." data-en-touch="Tap a box to see details." data-tr-touch="Ayrıntılar için bir kutuya dokun.">Ayrıntılar için bir kutunun üzerine gel.</p>
+
+  <section class="about" id="hakkimda" aria-labelledby="ab-h">
+    <img src="cv/img/esat-baykal.jpg" width="520" height="687" alt="Esat Baykal" loading="lazy">
+    <div>
+      <h2 id="ab-h">Esat Baykal</h2>
+      <p class="role" data-en="Mechanical Engineering Student · Additive Manufacturing & Jet Engine Design">Makine Mühendisliği Öğrencisi · Eklemeli İmalat ve Jet Motoru Tasarımı</p>
+      <p class="bio" data-en="I'm a final-year mechanical engineering student at Eskişehir Osmangazi University, focused on aerospace propulsion, 3D design and manufacturing. I interned at ROKETSAN and TEI, lead a TÜBİTAK 2209 project designing a 70 lb-thrust jet engine, and captain the Günaltay rocket team, which placed 3rd in Türkiye at TEKNOFEST 2025. The tools on this site grew out of that work.">Eskişehir Osmangazi Üniversitesi'nde makine mühendisliği 4. sınıf öğrencisiyim; havacılık itki sistemleri, 3B tasarım ve imalat üzerine çalışıyorum. ROKETSAN ve TEİ'de staj yaptım, TÜBİTAK 2209 kapsamında 70 lb itkili bir jet motoru tasarım projesini yürütüyorum ve TEKNOFEST 2025'te Türkiye 3.'sü olan Günaltay roket takımının kaptanıyım. Bu sitedeki araçlar o çalışmalardan doğdu.</p>
+      <ul class="facts">
+        <li><b>5+</b> <span data-en="industry internships">sektör stajı</span></li>
+        <li><b>TEKNOFEST 2025</b> <span data-en="3rd in Türkiye">Türkiye 3.'sü</span></li>
+        <li><b>TÜBİTAK 2209</b> <span data-en="principal investigator">proje yürütücüsü</span></li>
+        <li><b>C1</b> <span data-en="English">İngilizce</span></li>
+      </ul>
+      <div class="acts">
+        <a class="btn" href="cv/" data-en="View full CV">CV'nin tamamını gör</a>
+        <a class="btn ghost" href="mailto:esatbaykal00@gmail.com">esatbaykal00@gmail.com</a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/esat-baykal" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>

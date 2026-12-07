@@ -260,6 +260,19 @@
     if (window.ewTrack) window.ewTrack('füze fırlatıldı');
     busy = false; return true;
   }
-  window.ewMissile = function () { if (!busy) run(); return true; };
+  /* gerçek 3B sürüm (three.js) varsa o oynar; WebGL yoksa ya da yüklenemezse bu 2B sürüm */
+  var SRC = document.currentScript ? document.currentScript.src : '';
+  var gl = (function () { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+  window.ewMissile = function () {
+    if (busy || root.classList.contains('still') || reduce.matches) return true;
+    if (gl && SRC) {
+      busy = true;
+      import(new URL('missile3d.js', SRC).href).then(function (m) { return m.run(); })
+        .catch(function () { busy = false; return run(); })
+        .then(function () { busy = false; }, function () { busy = false; });
+      return true;
+    }
+    run(); return true;
+  };
   window.ewMissileBusy = function () { return busy; };
 })();

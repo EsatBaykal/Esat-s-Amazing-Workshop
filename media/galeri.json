@@ -1,0 +1,32 @@
+[
+  {
+    "type": "photo",
+    "src": "cv/img/teknofest-2025-atis.jpg",
+    "tr": "TEKNOFEST 2025 · atış anı",
+    "en": "TEKNOFEST 2025 · lift-off"
+  },
+  {
+    "type": "photo",
+    "src": "cv/img/teknofest-2025-takim.jpg",
+    "tr": "Günaltay takımı, TEKNOFEST 2025 atış alanı",
+    "en": "Team Günaltay at the TEKNOFEST 2025 launch site"
+  },
+  {
+    "type": "photo",
+    "src": "cv/img/teknofest-2025-roket.jpg",
+    "tr": "Roketle atış alanında",
+    "en": "With the rocket at the launch site"
+  },
+  {
+    "type": "photo",
+    "src": "cv/img/tei-staji.jpg",
+    "tr": "TEİ stajı",
+    "en": "TEI internship"
+  },
+  {
+    "type": "photo",
+    "src": "cv/img/roketsan-staji.jpg",
+    "tr": "ROKETSAN stajı",
+    "en": "ROKETSAN internship"
+  }
+]

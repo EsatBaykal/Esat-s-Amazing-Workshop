@@ -33,3 +33,21 @@ tools/kam-tasarimi/              Kam Tasarım Atölyesi
 - PDF, PNG ve ZIP indirmeleri normal tarayıcı indirmesi olarak çalışır.
 - Turbojet atölyesi iki yardımcı aracını yeni pencerede açar. Pencereler aynı sitede olduğu için değerler aralarında senkron kalır.
 - Yeni bir araç eklemek için `tools/yeni-arac/index.html` oluştur, `</body>` öncesine `<script src="../../assets/home.js" defer></script>` ekle ve `index.html` içine bir kart ekle.
+
+## Galeriye fotoğraf ve video ekleme
+
+Ana sayfadaki **Galeri** bölümü `media/galeri.json` listesinden beslenir. Videolar en üstte geniş olarak, fotoğraflar altta görünür. Listedeki sıra sitede de aynen korunur.
+
+1. Dosyayı `media/` klasörüne yükle. GitHub'da **Add file → Upload files** ile yapabilirsin.
+2. `media/galeri.json` dosyasını aç (✏️ simgesi), listeye bir satır ekle ve **Commit changes** de.
+
+```json
+{ "type": "photo",   "src": "media/foto.jpg",       "tr": "Türkçe açıklama", "en": "English caption" },
+{ "type": "video",   "src": "media/firlatma.mp4",   "poster": "media/firlatma.jpg", "tr": "Fırlatma", "en": "Launch" },
+{ "type": "youtube", "id": "dQw4w9WgXcQ",           "tr": "Fırlatma", "en": "Launch" }
+```
+
+- Satırların arasına virgül koy, son satırdan sonra virgül olmasın.
+- `poster`, video oynamadan önce görünen kapak resmidir ve isteğe bağlıdır.
+- **Video boyutu:** GitHub 100 MB'tan büyük dosyaları kabul etmez. Sitenin hızlı açılması için videoyu 1080p ve 20–30 MB altında tutmanı öneririm. Uzun ya da büyük videoları YouTube'a "Liste dışı" olarak yükleyip `youtube` türüyle ekle. `id`, linkteki `v=` kısmından sonra gelen koddur.
+- **Fotoğraflar:** Uzun kenarı 1600–2000 piksel olan JPG'ler yeterli.

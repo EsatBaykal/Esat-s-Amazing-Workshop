@@ -142,8 +142,39 @@ main{flex:1;padding-bottom:56px}
 .about .btn.ghost{background:var(--sheet);color:var(--ink);border:1px solid var(--rule);font-weight:400}
 .about .btn.ghost:hover{border-color:var(--ink)}
 @media(max-width:640px){.about{grid-template-columns:minmax(0,1fr)}.about img{width:140px}.navl{padding:0 10px}}
+/* galeri */
+.gal{margin-top:96px;padding-top:44px;border-top:1px solid var(--rule);scroll-margin-top:20px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 22px}
+.sec-h h2{margin:0;font:700 clamp(26px,3.2vw,38px)/1.05 Unbounded,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
+.sec-h p{margin:0;color:var(--mute);max-width:46ch}
+.g-videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px;margin-bottom:14px}
+.g-grid{columns:3 280px;column-gap:14px}
+.g-item{position:relative;display:block;width:100%;padding:0;margin:0 0 14px;border:1px solid var(--rule);border-radius:3px;background:var(--sheet);overflow:hidden;cursor:zoom-in;break-inside:avoid;color:var(--ink);font:inherit;text-align:left}
+.g-item img,.g-item video{display:block;width:100%;height:auto;transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .3s;filter:saturate(.92)}
+.g-vid{aspect-ratio:16/9;margin:0;cursor:pointer}
+.g-vid img,.g-vid video{height:100%;object-fit:cover}
+.g-item:hover img,.g-item:hover video{transform:scale(1.035);filter:none}
+.g-item:hover{border-color:var(--mark)}
+.g-cap{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 11px;font-size:14px;font-weight:600;background:linear-gradient(transparent,rgba(5,8,13,.88));opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+.g-item:hover .g-cap,.g-item:focus-visible .g-cap,.g-vid .g-cap{opacity:1;transform:none}
+.g-play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;display:grid;place-items:center;border-radius:50%;background:var(--mark);color:var(--onc);box-shadow:0 0 0 8px rgba(255,90,31,.22);transition:transform .2s}
+.g-play svg{width:28px;height:28px;margin-left:3px}
+.g-vid:hover .g-play{transform:scale(1.08)}
+@media(hover:none){.g-cap{opacity:1;transform:none}}
+#g-dlg{padding:0;border:0;background:transparent;max-width:min(94vw,1400px);max-height:92vh;color:var(--ink)}
+#g-dlg::backdrop{background:rgba(4,6,10,.92)}
+.g-stage{display:grid;place-items:center}
+.g-stage img,.g-stage video{display:block;max-width:min(94vw,1400px);max-height:80vh;width:auto;height:auto;border:1px solid var(--rule)}
+.g-stage iframe{width:min(94vw,1280px);aspect-ratio:16/9;height:auto;border:0}
+.g-bar{display:flex;align-items:center;gap:8px;margin-top:10px}
+.g-dcap{flex:1;color:var(--mute);font-size:14.5px}
+.g-bar button{min-width:44px;min-height:44px;border:1px solid var(--rule);border-radius:3px;background:var(--sheet);color:var(--ink);font:700 18px Manrope,sans-serif;cursor:pointer}
+.g-bar button:hover{border-color:var(--mark)}
+.sig{display:flex;align-items:center;gap:20px}
+.sig img{height:40px;width:auto;opacity:.82;transition:opacity .2s}
+.sig img:hover{opacity:1}
 footer{border-top:1px solid var(--rule);background:var(--paper);padding:20px 0 32px;color:var(--mute);font-size:15px}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px}
 </style>
 </head>
 <body>
@@ -154,6 +185,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
       <span data-en="Esat's Workshop">Esat'ın Atölyesi</span>
     </a>
     <div class="right">
+    <a class="navl" href="#galeri" data-en="Gallery">Galeri</a>
     <a class="navl" href="#hakkimda" data-en="About me">Hakkımda</a>
     <div class="lang" role="group" aria-label="Dil / Language">
       <button type="button" data-lang="tr" aria-pressed="true" lang="tr">TR</button>
@@ -309,6 +341,24 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
   </div>
   <p class="hint" id="hint" data-en="Hover over a box for details." data-en-touch="Tap a box to see details." data-tr-touch="Ayrıntılar için bir kutuya dokun.">Ayrıntılar için bir kutunun üzerine gel.</p>
 
+  <section class="gal" id="galeri" aria-labelledby="g-h" hidden>
+    <div class="sec-h">
+      <h2 id="g-h" data-en="Gallery">Galeri</h2>
+      <p data-en="Launches, test days and life in the workshop.">Atışlar, test günleri ve atölyeden kareler.</p>
+    </div>
+    <div class="g-videos" hidden></div>
+    <div class="g-grid" hidden></div>
+  </section>
+  <dialog id="g-dlg" aria-label="Galeri / Gallery">
+    <div class="g-stage"></div>
+    <div class="g-bar">
+      <span class="g-dcap"></span>
+      <button type="button" class="g-prev" aria-label="Önceki / Previous">‹</button>
+      <button type="button" class="g-next" aria-label="Sonraki / Next">›</button>
+      <button type="button" class="g-x" aria-label="Kapat / Close">✕</button>
+    </div>
+  </dialog>
+
   <section class="about" id="hakkimda" aria-labelledby="ab-h">
     <img src="cv/img/esat-baykal.jpg" width="520" height="687" alt="Esat Baykal" loading="lazy">
     <div>
@@ -334,7 +384,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
 <footer>
   <div class="wrap">
     <span data-en="Calculations run in your browser; no data is sent to a server.">Hesaplar senin tarayıcında yapılır, sunucuya veri gönderilmez.</span>
-    <a href="https://github.com/EsatBaykal/Esat-s-Amazing-Workshop" data-en="Source on GitHub">GitHub'da kaynak kodu</a>
+    <div class="sig"><a href="https://github.com/EsatBaykal/Esat-s-Amazing-Workshop" data-en="Source on GitHub">GitHub'da kaynak kodu</a><img src="assets/logo.png" width="480" height="327" alt="Logo"></div>
   </div>
 </footer>
 
@@ -353,6 +403,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
     var d=document.getElementById('cvdl');if(d)d.href=l==='en'?'cv/Esat_Baykal_Resume_EN.pdf':'cv/Esat_Baykal_CV_TR.pdf';
     [].forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.setAttribute('aria-pressed',b.dataset.lang===l)});
     try{localStorage.setItem('ew-lang',l)}catch(_){}
+    document.dispatchEvent(new CustomEvent('ew-lang',{detail:l}));
   }
   var saved=null;try{saved=localStorage.getItem('ew-lang')}catch(_){}
   setLang(saved||((navigator.language||'tr').slice(0,2)==='tr'?'tr':'en'));
@@ -371,5 +422,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
   document.addEventListener('keydown',function(e){if(e.key==='Escape')open(null)});
 })();
 </script>
+<script src="assets/gallery.js"></script>
 </body>
 </html>

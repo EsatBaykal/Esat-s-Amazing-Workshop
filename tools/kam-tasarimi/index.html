@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kam Tasarım Atölyesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise engineering instrument, calm, numbers first
+   IDEA: a cam test bench — the rotating cam drives the follower, the SVAJ traces are its oscilloscope
+   PICTURE: large live cam + roller follower animation with pressure-angle line, beside readouts
+   COLOUR and TYPE: aluminium ground, black ink, one orange pointer; Geist + Geist Mono for figures
+   LAYOUT: control column left, bench + readouts top right, analysis tabs below; stacks on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#ececee);
+--mute:light-dark(#5d6168,#9a9ea6);--line:light-dark(#cfd1d5,#33363b);--grid:light-dark(#dcdee2,#2a2d31);
+--band:light-dark(rgba(0,0,0,.045),rgba(255,255,255,.04));--acc:#ff4f00;
+--cs:light-dark(#111214,#ececee);--cv:light-dark(#1f5fd1,#6ea2ff);--ca:#ff4f00;--cj:light-dark(#7a3fd1,#b48cff);--cf:light-dark(#0f7a55,#3fcf98);
+--ok:light-dark(#0f7a55,#3fcf98);--bad:light-dark(#c4161c,#ff6b6b);--warn:light-dark(#a86400,#ffb547);
+--metal1:light-dark(#d4d6da,#4a4e55);--metal2:light-dark(#9da1a8,#2c2f34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+.mono,.num{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header{padding:18px max(3vw,16px) 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute)}
+.app{display:grid;grid-template-columns:380px minmax(0,1fr);gap:16px;padding:10px max(3vw,16px) 40px;align-items:start}
+@media(max-width:980px){.app{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px 14px}
+@media(min-width:981px){.panel{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}}
+.panel section{border-bottom:1px solid var(--line);padding:12px 0}.panel section:last-child{border:0}
+h2{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--mute)}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:40px}
+select{width:100%}input[type=number]{width:100%;font-family:"Geist Mono",monospace;font-size:15px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min-height:32px}
+input[type=checkbox]{min-height:auto;width:18px;height:18px;accent-color:var(--acc)}
+button{cursor:pointer;font-size:14px;font-weight:500}button:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.row button{flex:1;white-space:nowrap;font-size:13px;padding:7px 6px}
+.seg{display:grid;grid-template-columns:66px 56px 60px minmax(0,1fr) 32px;gap:5px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.seg:first-child{border:0}.seg select,.seg input{padding:5px 6px;min-height:36px;font-size:14px}
+.seg .x{padding:0;min-height:36px;color:var(--mute)}
+.seg .sub{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute)}
+.seg .sub input{width:70px}
+.seghead{display:grid;grid-template-columns:66px 56px 60px minmax(0,1fr) 32px;gap:5px;font-size:11px;color:var(--mute)}
+.note{font-size:12.5px;color:var(--mute);margin:6px 0 0}
+.bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+@media(max-width:720px){.bench{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.camfig{position:relative;height:clamp(320px,46vh,480px)}.camfig canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.ctrl input[type=range]{flex:1;min-width:120px}
+#play{min-width:96px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.live{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin-top:8px}
+.live div{background:var(--bg);border-radius:8px;padding:5px 8px}.live b{display:block;font-size:11px;color:var(--mute);font-weight:500}
+.live span{font-family:"Geist Mono",monospace;font-size:13.5px;white-space:nowrap}
+.kpi{display:grid;gap:0}.kpi .k{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.kpi .k:last-child{border:0}.kpi .k>span:first-child{color:var(--mute);font-size:13.5px}
+.kpi .k>span:last-child{font-family:"Geist Mono",monospace;text-align:right;white-space:nowrap}
+.verdict{border-radius:10px;padding:10px 12px;margin-bottom:8px;font-weight:500}
+.verdict small{display:block;font-weight:400;color:var(--mute);margin-top:2px}
+.vok{background:color-mix(in srgb,var(--ok) 14%,transparent)}.vbad{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:16px 0 10px;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--mute);padding:8px 12px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+[hidden]{display:none!important}
+.charts{display:grid;gap:8px}.ch{position:relative;height:170px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.ch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.cmpg{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:720px){.cmpg{grid-template-columns:1fr}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:10px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:12.5px}td.n,th.n{text-align:right;font-family:"Geist Mono",monospace;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 8px}.legend label{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}
+.sw{width:14px;height:3px;border-radius:2px;display:inline-block}
+.theory{max-width:820px}.theory h3{font-size:18px;margin:22px 0 6px}.theory p,.theory li{color:var(--ink)}
+.theory .eq{font-family:"Geist Mono",monospace;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:nowrap}
+h4{margin:16px 0 4px;font-size:15px}
+.learn{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
+#lnav{display:grid;gap:2px}@media(min-width:721px){#lnav{position:sticky;top:10px}}
+#lnav button{display:flex;gap:8px;align-items:baseline;text-align:left;border:0;background:none;border-radius:8px;padding:7px 8px;font-size:13.5px;min-height:36px;color:var(--mute)}
+#lnav button[aria-current=true]{background:var(--card);color:var(--ink);box-shadow:inset 2px 0 var(--acc)}
+#lnav .ln{font-family:"Geist Mono",monospace;font-size:12px;width:18px;flex:none}
+.prog{font-size:12.5px;color:var(--mute);margin-bottom:6px}.prog i{display:block;height:4px;background:var(--acc);border-radius:2px;margin-top:5px}
+#lbody{max-width:760px}#lbody h3{font-size:26px;line-height:1.1;margin:2px 0 10px}#lbody p,#lbody li{font-size:15.5px}
+.eq{font-family:"Geist Mono",monospace;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;overflow-x:auto;white-space:nowrap;margin:10px 0}
+.tryrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.tryrow span{font-size:13px;font-weight:500;margin-right:4px}.tryrow button{border-color:var(--acc)}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.ex p{margin:0 0 8px}.qn{font-family:"Geist Mono",monospace;font-size:12px;color:var(--acc);margin-right:4px}
+.exrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.exrow input{width:160px;font-family:"Geist Mono",monospace}
+.opts{display:grid;gap:4px;margin:4px 0}.opts label{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:15px;min-height:32px}
+.opts input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
+.fb{min-height:1.2em;font-weight:500}details summary{cursor:pointer;color:var(--mute);font-size:13.5px}details p{margin-top:6px!important}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:720px){.learn{grid-template-columns:minmax(0,1fr)}#lnav{display:flex;overflow-x:auto;gap:4px}#lnav button{flex:none}.prog{flex:none;align-self:center;margin:0 8px 0 0}}
+@media(max-width:600px){table{font-size:12.5px}.live{grid-template-columns:repeat(2,minmax(0,1fr))}.learn{grid-template-columns:minmax(0,1fr)!important}.ch{height:150px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kam Tasarım Atölyesi</h1>
+  <p>Hareket programı → SVAJ → profil, basınç açısı, eğrilik ve takipçi kuvveti. MechD 10 (Kam Tasarımı I) slaytlarına dayanır.</p>
+</header>
+<main class="app">
+<aside class="panel" aria-label="Tasarım girdileri">
+  <section>
+    <h2>Ön ayar (slayt örnekleri)</h2>
+    <select id="preset" aria-label="Ön ayar"></select>
+  </section>
+  <section>
+    <h2>Hareket programı</h2>
+    <div class="seghead"><span>Bölüm</span><span>β (°)</span><span>h (mm)</span><span>Yasa</span><span></span></div>
+    <div id="segs"></div>
+    <div class="row"><button data-add="Y">+ Yükselme</button><button data-add="B">+ Bekleme</button><button data-add="İ">+ İniş</button></div>
+    <p class="note" id="sumdeg"></p>
+  </section>
+  <section>
+    <h2>Çalışma</h2>
+    <div class="g2">
+      <label>Kam hızı (dev/dak)<input type="number" id="rpm" min="1" step="1"></label>
+      <label>Birimler<select id="mode"><option value="time">Zaman (m/s, m/s², m/s³)</option><option value="angle">Açı (mm/rad…)</option></select></label>
+    </div>
+    <p class="note" id="omega"></p>
+  </section>
+  <section>
+    <h2>Takipçi ve geometri</h2>
+    <label>Takipçi tipi<select id="fol"><option value="roller">Öteleme — makaralı</option><option value="flat">Öteleme — düz tablalı</option><option value="osc">Salınımlı — makaralı</option></select></label>
+    <div class="g3" style="margin-top:8px">
+      <label><span>R<sub>b</sub> taban (mm)</span><input type="number" id="Rb" min="1" step="1"></label>
+      <label><span>R<sub>f</sub> makara (mm)</span><input type="number" id="Rf" min="0" step="0.5"></label>
+      <label id="eIn">Kaçıklık ε (mm)<input type="number" id="e" step="0.5"></label>
+    </div>
+    <div class="g2" id="oscIn" style="margin-top:8px" hidden>
+      <label>Pivot mesafesi C (mm)<input type="number" id="C" min="1" step="1"></label>
+      <label>Kol boyu L (mm)<input type="number" id="L" min="1" step="1"></label>
+    </div>
+    <div class="row"><button id="autoRb">R<sub>b</sub>'yi öneriye ayarla</button></div>
+    <p class="note" id="rbnote"></p>
+  </section>
+  <section>
+    <h2>Dinamik (kuvvet kapalı, yay)</h2>
+    <div class="g3">
+      <label>Kütle m (kg)<input type="number" id="m" min="0" step="0.1"></label>
+      <label>Yay k (N/mm)<input type="number" id="k" min="0" step="0.5"></label>
+      <label>Ön yük F₀ (N)<input type="number" id="F0" min="0" step="1"></label>
+    </div>
+    <p class="note">F = m·A + F₀ + k·s. Rijit takipçi, sönüm ve yerçekimi ihmal. F &lt; 0 ⇒ takipçi kamdan ayrılır (sıçrama).</p>
+  </section>
+</aside>
+
+<div class="work">
+  <div class="bench">
+    <div class="card">
+      <div class="camfig"><canvas id="cam" aria-label="Dönen kam ve takipçi animasyonu"></canvas></div>
+      <div class="ctrl">
+        <button id="play">Duraklat</button>
+        <input type="range" id="th" min="0" max="360" step="0.5" aria-label="Kam açısı θ">
+        <label style="flex-direction:row;align-items:center;gap:6px">Hız<input type="range" id="spd" min="0.02" max="1" step="0.02" style="width:90px" aria-label="Animasyon hızı"></label>
+      </div>
+      <div class="live" id="live"></div>
+    </div>
+    <div class="card">
+      <div id="verdict"></div>
+      <div class="kpi" id="kpi"></div>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-t="learn">Sıfırdan öğren + pratik</button>
+    <button role="tab" data-t="svaj">SVAJ diyagramları</button>
+    <button role="tab" data-t="geo">Geometri</button>
+    <button role="tab" data-t="dyn">Dinamik</button>
+    <button role="tab" data-t="cmp">Yasaları karşılaştır</button>
+    <button role="tab" data-t="th">Slayt özeti</button>
+  </nav>
+  <button id="backL" class="pri" hidden style="margin-bottom:10px">← Derse dön</button>
+
+  <div class="tab" id="t-learn" hidden>
+    <div class="learn"><nav id="lnav" aria-label="Dersler"></nav><article id="lbody"></article></div>
+  </div>
+
+  <div class="tab" id="t-svaj" hidden>
+    <div class="charts">
+      <div class="ch"><canvas id="c-s"></canvas></div>
+      <div class="ch"><canvas id="c-v"></canvas></div>
+      <div class="ch"><canvas id="c-a"></canvas></div>
+      <div class="ch"><canvas id="c-j"></canvas></div>
+    </div>
+    <p class="note">Gri bantlar beklemelerdir. Turuncu oklar sonsuz (Dirac) darbeleri gösterir: hızdaki sıçrama ivmede, ivmedeki sıçrama sarsıntıda darbe üretir. Grafiğin üzerinde gezinerek θ seçebilirsiniz.</p>
+    <h4>Geçiş (birleşim) süreklilik kontrolü</h4>
+    <div class="scroll"><table id="junc"></table></div>
+    <h4>Bölüm tepe değerleri</h4>
+    <div class="scroll"><table id="segtab"></table></div>
+  </div>
+
+  <div class="tab" id="t-geo" hidden>
+    <div class="charts">
+      <div class="ch"><canvas id="c-phi"></canvas></div>
+      <div class="ch"><canvas id="c-rho"></canvas></div>
+    </div>
+    <p class="note" id="geonote"></p>
+  </div>
+
+  <div class="tab" id="t-dyn" hidden>
+    <div class="charts"><div class="ch" style="height:220px"><canvas id="c-F"></canvas></div></div>
+    <p class="note" id="dynnote"></p>
+  </div>
+
+  <div class="tab" id="t-cmp" hidden>
+    <p class="note">x = θ/β, y = s/h. Aynı h ve β için normalize edilmiş eğriler; katsayılar bu sayfada sayısal olarak hesaplanır (slayt 10.25 tablosuyla karşılaştırın).</p>
+    <div class="legend" id="lawchk"></div>
+    <div class="g2" style="max-width:420px">
+      <label>SCCA b<input type="range" id="sb" min="0" max="1" step="0.05"></label>
+      <label>SCCA c<input type="range" id="sc" min="0" max="1" step="0.05"></label>
+    </div>
+    <p class="note mono" id="sccanote"></p>
+    <div class="cmpg">
+      <div class="ch"><canvas id="n0"></canvas></div><div class="ch"><canvas id="n1"></canvas></div>
+      <div class="ch"><canvas id="n2"></canvas></div><div class="ch"><canvas id="n3"></canvas></div>
+    </div>
+    <div class="scroll"><table id="lawtab"></table></div>
+  </div>
+
+  <div class="tab theory" id="t-th" hidden>
+    <h3>Slaytların özeti</h3>
+    <p>Sunum (Prof. Dr. Naci Zafer, Mekanizma Tasarımı, Bölüm 10, 31 slayt) kam tasarımını “önce geometri” yerine “önce dinamik” yaklaşımıyla anlatıyor. Ana fikir: bir hareket yasası yalnızca yer değiştirmeye bakılarak seçilemez; hız, ivme ve sarsıntının bölüm sınırlarında nasıl birleştiği belirleyicidir.</p>
+    <h4>10.1 — Terminoloji ve kısıtlar</h4>
+    <ul>
+      <li>Kam–takipçi, bağlantı kolu boyu sürekli değişen dejenere bir dört çubuk olarak düşünülebilir.</li>
+      <li>Sınıflandırma: takipçi hareketi (salınımlı / ötelemeli), kapanma (kuvvet kapalı — yay; şekil kapalı — kanal, konjuge, desmodromik), takipçi tipi (makaralı, mantar, düz tablalı), kam tipi (radyal, eksenel, 3B).</li>
+      <li>Kısıtlar: CEP (yalnızca uç konumlar ve zamanlama verilir) ve CPM (yol veya türevleri bir aralıkta verilir).</li>
+      <li>Hareket programı: Yükselme / Bekleme / İniş bölümleri; RF, RFD, RDFD yapıları.</li>
+    </ul>
+    <h4>Temel kam yasası</h4>
+    <p>s, v ve a tüm 0–360° çevrimde sürekli, j sonlu olmalı. İvmede sıçrama → sonsuz sarsıntı → titreşim, gürültü, aşınma ve takipçi sıçraması. Çift beklemede 6 sınır koşulu (iki uçta s, v, a) en az 5. derece polinom gerektirir.</p>
+    <div class="eq">V = ω·ds/dθ &nbsp; A = ω²·d²s/dθ² &nbsp; J = ω³·d³s/dθ³ &nbsp;&nbsp; v = (h/β)y′ &nbsp; a = (h/β²)y″ &nbsp; j = (h/β³)y‴</div>
+    <h4>10.2 — Kötü, yine kötü, kabul edilebilir</h4>
+    <ul>
+      <li><b>Doğrusal (naif):</b> yükselme içinde a = 0 görünür ama beklemelerle birleşimde hız sıçrar → ivmede Dirac darbeleri. “Naif kam” ön ayarıyla görebilirsiniz.</li>
+      <li><b>Basit harmonik:</b> hız sürekli (tepe 159,6 mm/s) ama uçlarda a = ±2,0055 m/s² → beklemeye bağlanınca sonsuz sarsıntı. Tek istisna 180°/180° beklemesiz RF hareketi, yani düz tablalı takipçili eksantrik kam.</li>
+      <li><b>Sikloidal:</b> sinüs ivmeden türetilir; uçlarda v = a = 0, j sonlu. Örnekte tepe A = 2,5535 m/s², J = 64,176 m/s³, V = 0,2032 m/s — bu uygulama aynı değerleri verir.</li>
+    </ul>
+    <h4>10.3 — Sekiz yaygın yasa</h4>
+    <p>Tepe ivme dinamik kuvveti (F = mA), tepe hız kinetik enerjiyi (½mV²) belirler. Sonlu sarsıntılı yasalar arasında modifiye trapez en düşük tepe ivmeyi, modifiye sinüs en düşük tepe hızı, sikloidal en düşük tepe sarsıntıyı verir; 4-5-6-7 polinomu uçta j = 0 ile C³ sağlar.</p>
+    <h4>10.4 — SCCA ailesi</h4>
+    <p>Sinüs–Sabit–Kosinüs–İvme: b + c + d = 1 kesirleriyle beş bölgeli tek bir ivme şablonu. (b, c, d) = (0,1,0) sabit ivme; (0,0,1) BHH; (0,25, 0,5, 0,25) modifiye trapez; (0,25, 0, 0,75) modifiye sinüs; (0,5, 0, 0,5) sikloidal.</p>
+    <div class="eq">C<sub>a</sub> = 4π² / [(π²−8)(b²−d²) − 2π(π−2)b + π²] &nbsp;&nbsp; C<sub>j</sub> = C<sub>a</sub>·π/b</div>
+    <h4>Bu uygulamada slaytların ötesinde eklenenler</h4>
+    <p>Slaytlar geometrik ve dinamik analizi yalnızca başlık olarak anıyor. Uygulama bunları standart (Norton) bağıntılarıyla hesaplar: makaralı takipçide basınç açısı φ = atan((v − ε)/(d + s)), d = √(R<sub>p</sub>² − ε²); hatve eğrisinin eğrilik yarıçapı ve alt kesme (ρ<sub>hatve</sub> &lt; R<sub>f</sub>); düz tablalı takipçide ρ = R<sub>b</sub> + s + a &gt; 0 şartı ve gerekli tabla genişliği; yay kuvvetli kapanmada temas kuvveti ve sıçrama. Öneri sınırları (φ ≤ 30°, ρ ≥ 2–3 R<sub>f</sub>) genel tasarım kurallarıdır.</p>
+  </div>
+</div>
+</main>
+
+<script>
+{
+const PI=Math.PI,TAU=2*PI,D2R=PI/180;
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- motion laws: ev(x) -> [f, f', f'', f'''] on 0..1 ---------- */
+function tableLaw(gh,gph){
+  const g=x=>x<=.5?gh(x):-gh(1-x), gp=x=>x<=.5?gph(x):gph(1-x);
+  const N=4000,F=new Float64Array(N+1),F1=new Float64Array(N+1);
+  let prev=g(0);
+  for(let i=1;i<=N;i++){const cur=g(i/N);F1[i]=F1[i-1]+(prev+cur)/(2*N);F[i]=F[i-1]+(F1[i-1]+F1[i])/(2*N);prev=cur;}
+  const k=1/F[N];
+  return x=>{x=Math.min(1,Math.max(0,x));const t=x*N,i=Math.min(N-1,Math.floor(t)),u=t-i;
+    return [k*(F[i]+(F[i+1]-F[i])*u),k*(F1[i]+(F1[i+1]-F1[i])*u),k*g(x),k*gp(x)];};
+}
+function sccaShape(b,c){
+  const d=Math.max(0,1-b-c);
+  const gh=x=>{if(b>0&&x<b/2)return Math.sin(PI*x/b);if(d<=0||x<(1-d)/2)return 1;return Math.cos(PI/d*(x-(1-d)/2));};
+  const gph=x=>{if(b>0&&x<b/2)return PI/b*Math.cos(PI*x/b);if(d<=0||x<(1-d)/2)return 0;return -PI/d*Math.sin(PI/d*(x-(1-d)/2));};
+  return tableLaw(gh,gph);
+}
+const sccaCache={};
+function scca(b,c){b=+(+b).toFixed(3);c=+Math.min(+c,1-b).toFixed(3);const key=b+','+c;return sccaCache[key]||(sccaCache[key]=sccaShape(b,c));}
+
+const LAWS={
+  lin:{n:'Doğrusal (naif)',ev:x=>[x,1,0,0]},
+  ca:{n:'Sabit ivme',ev:x=>x<.5?[2*x*x,4*x,4,0]:[1-2*(1-x)**2,4*(1-x),-4,0],mid:true},
+  shm:{n:'Basit harmonik',ev:x=>[(1-Math.cos(PI*x))/2,PI/2*Math.sin(PI*x),PI*PI/2*Math.cos(PI*x),-(PI**3)/2*Math.sin(PI*x)]},
+  cyc:{n:'Sikloidal',ev:x=>[x-Math.sin(TAU*x)/TAU,1-Math.cos(TAU*x),TAU*Math.sin(TAU*x),TAU*TAU*Math.cos(TAU*x)]},
+  trap:{n:'Trapez ivme',ev:tableLaw(x=>x<1/8?8*x:x<3/8?1:4-8*x,x=>x<1/8?8:x<3/8?0:-8)},
+  mtrap:{n:'Modifiye trapez',ev:tableLaw(x=>x<1/8?Math.sin(4*PI*x):x<3/8?1:Math.cos(4*PI*(x-3/8)),x=>x<1/8?4*PI*Math.cos(4*PI*x):x<3/8?0:-4*PI*Math.sin(4*PI*(x-3/8)))},
+  msin:{n:'Modifiye sinüs',ev:tableLaw(x=>x<1/8?Math.sin(4*PI*x):Math.cos(4*PI/3*(x-1/8)),x=>x<1/8?4*PI*Math.cos(4*PI*x):-(4*PI/3)*Math.sin(4*PI/3*(x-1/8)))},
+  p345:{n:'3-4-5 polinom',ev:x=>[10*x**3-15*x**4+6*x**5,30*x*x-60*x**3+30*x**4,60*x-180*x*x+120*x**3,60-360*x+360*x*x]},
+  p4567:{n:'4-5-6-7 polinom',ev:x=>[35*x**4-84*x**5+70*x**6-20*x**7,140*x**3-420*x**4+420*x**5-140*x**6,420*x*x-1680*x**3+2100*x**4-840*x**5,840*x-5040*x*x+8400*x**3-4200*x**4]},
+  scca:{n:'SCCA (b, c, d)'}
+};
+const lawEv=g=>g.law==='scca'?scca(g.b??.25,g.c??.5):LAWS[g.law].ev;
+const lawMid=g=>g.law==='ca'||(g.law==='scca'&&1-(g.b??0)-(g.c??0)<=1e-9);
+
+/* ---------- presets ---------- */
+const sg=(type,beta,h,law,b,c)=>({type,beta,h:h||0,law:law||'cyc',b:b??.25,c:c??.5});
+const DD=law=>[sg('B',90),sg('Y',90,25.4,law),sg('B',90),sg('İ',90,25.4,law)];
+const PRESETS=[
+  {n:'Çift bekleme — sikloidal (10.17, kabul edilebilir)',segs:DD('cyc'),rpm:60},
+  {n:'Naif kam — doğrusal (10.11, kötü)',segs:DD('lin'),rpm:60},
+  {n:'Beklemeli BHH (10.14, yine kötü)',segs:DD('shm'),rpm:60},
+  {n:'Eksantrik — BHH 180°/180°, beklemesiz (10.15)',segs:[sg('Y',180,12.7,'shm'),sg('İ',180,12.7,'shm')],rpm:60,fol:'flat'},
+  {n:'Çift bekleme — modifiye trapez',segs:DD('mtrap'),rpm:60},
+  {n:'Çift bekleme — 4-5-6-7 polinom (C³)',segs:DD('p4567'),rpm:60},
+  {n:'Slayt 10.22 programı (h = 10 mm)',segs:[sg('B',30),sg('Y',120,10,'mtrap'),sg('B',60),sg('İ',120,10,'mtrap'),sg('B',30)],rpm:60},
+  {n:'Salınımlı takipçi — çift bekleme sikloidal',segs:DD('cyc'),rpm:60,fol:'osc'},
+  {n:'Dört beklemeli RDFDRDFD (10.8)',segs:[sg('Y',60,20,'cyc'),sg('B',30),sg('İ',60,10,'msin'),sg('B',30),sg('Y',60,15,'mtrap'),sg('B',30),sg('İ',60,25,'shm'),sg('B',30)],rpm:60}
+];
+
+/* ---------- state ---------- */
+const S={segs:PRESETS[0].segs.map(o=>({...o})),rpm:60,mode:'time',fol:'roller',Rb:40,Rf:10,e:0,C:80,L:60,m:1,k:5,F0:30,theta:0,prog:{},lesson:0,playing:!matchMedia('(prefers-reduced-motion: reduce)').matches,speed:.25,tab:'learn',sb:.25,sc:.5,cmp:{ca:1,shm:1,cyc:1,mtrap:1,msin:1,p345:1,p4567:1,trap:0,scca:1}};
+try{const sv=JSON.parse(localStorage.getItem('camws2')||'null');if(sv&&Array.isArray(sv.segs))Object.assign(S,sv,{theta:0});}catch(_){}
+const save=()=>{try{const {theta,playing,...r}=S;localStorage.setItem('camws2',JSON.stringify(r));}catch(_){}};
+
+/* ---------- units ---------- */
+const om=()=>S.rpm*TAU/60;
+function U(q){const w=om();if(S.mode==='angle')return {v:[1,'mm/rad'],a:[1,'mm/rad²'],j:[1,'mm/rad³']}[q];
+  return {v:[w/1000,'m/s'],a:[w*w/1000,'m/s²'],j:[w**3/1000,'m/s³']}[q];}
+const fmt=(x,d=3)=>{if(!isFinite(x))return '∞';if(Math.abs(x)<1e-9)x=0;const a=Math.abs(x);if(a!==0&&(a>=1e5||a<1e-3))return x.toExponential(2);return x.toFixed(a>=100?1:a>=10?2:d);};
+
+/* ---------- core computation ---------- */
+let P=null;
+function evalAt(I,x){if(!I.sg)return [I.s0,0,0,0];const [f,f1,f2,f3]=I.ev(x);const h=I.g.h*I.sg,B=I.B;return [I.s0+h*f,h*f1/B,h*f2/B/B,h*f3/B**3];}
+function oscBase(){const Rp=S.Rb+S.Rf,c0=(S.C*S.C+S.L*S.L-Rp*Rp)/(2*S.C*S.L);return Math.abs(c0)<1?Math.acos(c0):NaN;}
+function geoAt(s,v,a){
+  if(S.fol==='osc'){const p0=oscBase(),L=S.L,ps=p0+s/L,w1=v/L,w2=a/L,cp=Math.cos(ps),sp=Math.sin(ps);
+    const Rx=S.C-L*cp,Ry=L*sp,R1x=L*w1*sp,R1y=L*w1*cp,R2x=L*(w2*sp+w1*w1*cp),R2y=L*(w2*cp-w1*w1*sp);
+    const Tx=Ry+R1x,Ty=-Rx+R1y,Qx=-Rx+2*R1y+R2x,Qy=-Ry-2*R1x+R2y,Tn=Math.hypot(Tx,Ty),cr=Tx*Qy-Ty*Qx,nx=-Ty/Tn,ny=Tx/Tn;
+    return {phi:Math.atan2(sp*ny-cp*nx,sp*nx+cp*ny)/D2R,rho:-(Tn**3)/cr,cx:Rx-S.Rf*nx,cy:Ry-S.Rf*ny,px:Rx,py:Ry,psi:ps};}
+  if(S.fol==='flat')return {phi:0,rho:S.Rb+s+a,cx:v,cy:S.Rb+s};
+  const Rp=S.Rb+S.Rf,e=S.e,d=Math.sqrt(Math.max(Rp*Rp-e*e,1e-9)),Y=d+s,Tx=Y,Ty=v-e,Qx=2*v-e,Qy=a-Y;
+  const Tn=Math.hypot(Tx,Ty),cr=Tx*Qy-Ty*Qx;
+  return {phi:Math.atan(Ty/Tx)/D2R,rho:-(Tn**3)/cr,cx:e-S.Rf*(e-v)/Tn,cy:Y-S.Rf*Y/Tn,px:e,py:Y,d};
+}
+function compute(){
+  const info=[];let lvl=0,th0=0;
+  for(const g of S.segs){const B=Math.max(g.beta,.5)*D2R,sgn=g.type==='Y'?1:g.type==='İ'?-1:0;
+    info.push({g,th0,B,sg:sgn,ev:sgn?lawEv(g):null,s0:lvl});lvl+=sgn*g.h;th0+=Math.max(g.beta,.5);}
+  const total=th0||360,th=[],s=[],v=[],a=[],j=[];
+  info.forEach(I=>{const n=Math.max(12,Math.round(I.g.beta*4));for(let i=0;i<=n;i++){const x=i/n,r=evalAt(I,x);th.push(I.th0+x*I.g.beta);s.push(r[0]);v.push(r[1]);a.push(r[2]);j.push(r[3]);}});
+  const pk=arr=>arr.reduce((m,x)=>Math.max(m,Math.abs(x)),0);
+  const vpk=pk(v),apk=pk(a),jpk=pk(j),smin=Math.min(...s),smax=Math.max(...s);
+  // junctions
+  const jn=[],aImp=[],jImp=[];
+  info.forEach((I,k)=>{const N=info[(k+1)%info.length],ea=evalAt(I,1),eb=evalAt(N,0);
+    const dif=[eb[0]-ea[0],eb[1]-ea[1],eb[2]-ea[2],eb[3]-ea[3]];
+    const tol=[1e-6*(smax-smin+1),1e-3*vpk+1e-9,1e-3*apk+1e-9,1e-3*jpk+1e-9];
+    const jump=dif.map((d,i)=>Math.abs(d)>tol[i]);
+    const cls=jump[0]?-1:jump[1]?0:jump[2]?1:jump[3]?2:3;
+    const at=I.th0+I.g.beta;jn.push({at,from:k,to:(k+1)%info.length,dif,cls});
+    const xs=k===info.length-1?[at,0]:[at];
+    if(jump[1])xs.forEach(x=>aImp.push({x,sg:Math.sign(dif[1])}));
+    if(jump[2])xs.forEach(x=>jImp.push({x,sg:Math.sign(dif[2])}));});
+  info.forEach(I=>{if(I.sg&&lawMid(I.g))jImp.push({x:I.th0+I.g.beta/2,sg:-I.sg});});
+  // geometry + dynamics
+  const w2=om()**2/1000,phi=[],rho=[],F=[],prof=[],pitch=[];
+  for(let i=0;i<th.length;i++){const G=geoAt(s[i],v[i],a[i]),t=th[i]*D2R,c=Math.cos(t),sn=Math.sin(t);
+    phi.push(G.phi);rho.push(G.rho);F.push(S.m*a[i]*w2+S.F0+S.k*s[i]);
+    prof.push([G.cx*c+G.cy*sn,-G.cx*sn+G.cy*c]);if(G.px!==undefined)pitch.push([G.px*c+G.py*sn,-G.px*sn+G.py*c]);}
+  let geoBad='';if(S.fol==='osc'){const p0=oscBase();if(!isFinite(p0))geoBad='Geçersiz geometri: |C − L| < R_b + R_f < C + L olmalı';
+    else if(p0+smin/S.L<=0.02||p0+smax/S.L>=PI-.02)geoBad='Kol açısı 0°–180° dışına çıkıyor: L veya C değerini değiştirin';}
+  else if(S.fol==='roller'&&S.Rb+S.Rf<=Math.abs(S.e))geoBad='Kaçıklık |ε| < R_b + R_f olmalı';
+  if(!geoBad&&prof.some(p=>!isFinite(p[0])))geoBad='Profil hesaplanamadı: geometriyi kontrol edin';
+  const fund=jn.every(x=>x.cls>=2)&&!info.some(I=>I.sg&&lawMid(I.g));
+  P={info,total,end:lvl,th,s,v,a,j,vpk,apk,jpk,smin,smax,jn,aImp,jImp,phi,rho,F,prof,pitch,fund,geoBad};
+}
+function stateAt(t){
+  t=((t%P.total)+P.total)%P.total;
+  let I=P.info.find(I=>t>=I.th0&&t<I.th0+I.g.beta)||P.info[P.info.length-1];
+  const r=evalAt(I,(t-I.th0)/I.g.beta),G=geoAt(r[0],r[1],r[2]);
+  return {t,s:r[0],v:r[1],a:r[2],j:r[3],G,F:S.m*r[2]*om()**2/1000+S.F0+S.k*r[0]};
+}
+function phiMaxFor(Rb){const o=S.Rb;S.Rb=Rb;let m=0;
+  if(S.fol==='roller'&&Rb+S.Rf<=Math.abs(S.e))m=90;else if(S.fol==='osc'&&!isFinite(oscBase()))m=90;
+  else for(let i=0;i<P.th.length;i++){const ph=geoAt(P.s[i],P.v[i],P.a[i]).phi;m=Math.max(m,isFinite(ph)?Math.abs(ph):90);}
+  S.Rb=o;return m;}
+function suggestRb(){
+  if(S.fol==='flat'){let m=-Infinity;for(let i=0;i<P.th.length;i++)m=Math.max(m,-(P.s[i]+P.a[i]));return Math.max(1,Math.ceil(m+5));}
+  let lo=Math.max(Math.abs(S.e)-S.Rf,0)+.01,hi=5000;if(S.fol==='osc'){lo=Math.max(Math.abs(S.C-S.L)-S.Rf,0)+.01;hi=S.C+S.L-S.Rf-.01;if(hi<=lo)return NaN;}if(phiMaxFor(hi)>30)return NaN;
+  for(let i=0;i<50;i++){const md=(lo+hi)/2;phiMaxFor(md)>30?lo=md:hi=md;}return Math.ceil(hi);
+}
+
+/* ---------- drawing helpers ---------- */
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=()=>{const g=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color;};
+  return {ink:g('--ink'),mute:g('--mute'),grid:g('--grid'),band:g('--band'),acc:g('--acc'),line:g('--line'),card:g('--card'),
+    s:g('--cs'),v:g('--cv'),a:g('--ca'),j:g('--cj'),f:g('--cf'),bad:g('--bad'),ok:g('--ok'),m1:g('--metal1'),m2:g('--metal2')};};
+function setup(cv){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1,W=Math.max(1,r.width),H=Math.max(1,r.height);
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);return [c,W,H];}
+function ticks(lo,hi,n){const span=hi-lo,st0=span/n,mag=10**Math.floor(Math.log10(st0)),st=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=st0)||mag*10;
+  const out=[];for(let t=Math.ceil(lo/st)*st;t<=hi+1e-9;t+=st)out.push(Math.abs(t)<st*1e-6?0:t);return out;}
+function chart(cv,o){
+  const [c,W,H]=setup(cv),C=o.C,L=W<520?44:58,R=10,T=22,B=20,pw=W-L-R,ph=H-T-B;
+  const X0=o.x0??0,X1=o.x1??P.total;let lo=Infinity,hi=-Infinity;
+  for(const sr of o.series)for(const y of sr.y)if(isFinite(y)){lo=Math.min(lo,y);hi=Math.max(hi,y);}
+  if(o.refs)for(const r of o.refs){lo=Math.min(lo,r.y);hi=Math.max(hi,r.y);}
+  if(!isFinite(lo)){lo=-1;hi=1;}if(hi-lo<1e-12){hi+=1;lo-=1;}const pd=(hi-lo)*.1;lo-=pd;hi+=pd;
+  if(o.clip){lo=Math.max(lo,o.clip[0]);hi=Math.min(hi,o.clip[1]);}
+  const sx=x=>L+(x-X0)/(X1-X0)*pw,sy=y=>T+(hi-y)/(hi-lo)*ph;
+  c.font='11px Geist, sans-serif';
+  if(o.segs)P.info.forEach(I=>{const a=sx(I.th0),b=sx(I.th0+I.g.beta);if(!I.sg){c.fillStyle=C.band;c.fillRect(a,T,b-a,ph);}
+    c.fillStyle=C.mute;c.textAlign='center';if(b-a>14)c.fillText(I.g.type,(a+b)/2,T+11);});
+  c.strokeStyle=C.grid;c.lineWidth=1;c.fillStyle=C.mute;c.textAlign='right';c.textBaseline='middle';
+  for(const t of ticks(lo,hi,4)){const y=sy(t);c.beginPath();c.moveTo(L,y);c.lineTo(L+pw,y);c.stroke();c.fillText(fmt(t,2),L-5,y);}
+  c.textAlign='center';c.textBaseline='top';
+  const xt=o.x1===1?[0,.25,.5,.75,1]:ticks(X0,X1,W<520?4:8);
+  for(const t of xt){const x=sx(t);c.beginPath();c.moveTo(x,T);c.lineTo(x,T+ph);c.stroke();c.fillText(o.x1===1?t:t+'°',x,T+ph+4);}
+  if(lo<0&&hi>0){c.strokeStyle=C.mute;c.beginPath();c.moveTo(L,sy(0));c.lineTo(L+pw,sy(0));c.stroke();}
+  if(o.refs)for(const r of o.refs){c.strokeStyle=r.color;c.setLineDash([5,4]);c.beginPath();c.moveTo(L,sy(r.y));c.lineTo(L+pw,sy(r.y));c.stroke();c.setLineDash([]);
+    c.fillStyle=r.color;c.textAlign='right';c.textBaseline='bottom';c.fillText(r.label,L+pw-4,sy(r.y)-2);}
+  c.save();c.beginPath();c.rect(L,T,pw,ph);c.clip();
+  for(const sr of o.series){c.strokeStyle=sr.color;c.lineWidth=sr.w||1.8;c.beginPath();let pen=false;
+    for(let i=0;i<sr.y.length;i++){const y=sr.y[i];if(!isFinite(y)){pen=false;continue;}const X=sx(sr.x?sr.x[i]:P.th[i]),Y=sy(y);pen?c.lineTo(X,Y):c.moveTo(X,Y);pen=true;}c.stroke();}
+  c.restore();
+  if(o.imps)for(const m of o.imps){const x=sx(m.x),y0=sy(0),y1=m.sg>0?T+6:T+ph-6;c.strokeStyle=C.acc;c.fillStyle=C.acc;c.lineWidth=2;
+    c.beginPath();c.moveTo(x,y0);c.lineTo(x,y1);c.stroke();c.beginPath();c.moveTo(x,y1);c.lineTo(x-4,y1+6*m.sg);c.lineTo(x+4,y1+6*m.sg);c.fill();
+    c.textAlign='left';c.textBaseline='middle';c.fillText('∞',x+5,y1+8*m.sg);}
+  if(o.cursor!=null){const x=sx(o.cursor);c.strokeStyle=C.acc;c.lineWidth=1.2;c.beginPath();c.moveTo(x,T);c.lineTo(x,T+ph);c.stroke();}
+  c.fillStyle=C.ink;c.textAlign='left';c.textBaseline='top';c.font='500 12px Geist, sans-serif';c.fillText(o.title,L,4);
+  cv._map={L,pw,X0,X1};
+}
+
+/* ---------- cam bench ---------- */
+function drawCam(C){
+  const cv=$('cam'),[c,W,H]=setup(cv);
+  if(P.geoBad){c.fillStyle=C.bad;c.font='500 14px Geist, sans-serif';c.textAlign='center';c.fillText(P.geoBad,W/2,H/2);return;}
+  const st=stateAt(S.theta),t=st.t*D2R,G=st.G,mode=S.fol,flat=mode==='flat',osc=mode==='osc';
+  let Rprof=0;for(const p of P.prof)Rprof=Math.max(Rprof,Math.hypot(p[0],p[1]));
+  const vmax=Math.max(...P.v.map(Math.abs)),Lst=Math.max(Rprof*.55,20);let x0,x1,y0,y1;
+  if(osc){const p0=oscBase(),pa=p0+P.smin/S.L,pb=p0+P.smax/S.L,ys=[pa,pb].map(q=>S.L*Math.sin(q));if(pa<PI/2&&pb>PI/2)ys.push(S.L);
+    x0=Math.min(-Rprof,S.C-S.L-S.Rf);x1=S.C+20;y0=-Rprof;y1=Math.max(Rprof,Math.max(...ys)+S.Rf+34);}
+  else{const top=(flat?S.Rb:G.d)+P.smax+(flat?4:S.Rf)+Lst,hw=Math.max(Rprof,Math.abs(S.e)+S.Rf+14,flat?vmax+8:0);x0=-hw;x1=hw;y0=-Rprof;y1=top;}
+  const sc=Math.min(W*.92/(x1-x0),H*.9/(y1-y0)),cx=W/2-(x0+x1)/2*sc,cy=H/2+(y0+y1)/2*sc;
+  const tw=(x,y)=>[cx+(x*Math.cos(t)-y*Math.sin(t))*sc,cy-(x*Math.sin(t)+y*Math.cos(t))*sc],fw=(x,y)=>[cx+x*sc,cy-y*sc];
+  const gr=c.createRadialGradient(cx-Rprof*sc*.35,cy-Rprof*sc*.35,Rprof*sc*.1,cx,cy,Rprof*sc*1.1);gr.addColorStop(0,C.m1);gr.addColorStop(1,C.m2);
+  c.beginPath();P.prof.forEach((p,i)=>{const [X,Y]=tw(p[0],p[1]);i?c.lineTo(X,Y):c.moveTo(X,Y);});c.closePath();
+  c.fillStyle=gr;c.fill();c.strokeStyle=C.ink;c.lineWidth=1.4;c.stroke();
+  c.setLineDash([3,4]);c.strokeStyle=C.mute;c.lineWidth=1;c.beginPath();c.arc(cx,cy,S.Rb*sc,0,TAU);c.stroke();
+  if(!flat&&P.pitch.length){c.strokeStyle=C.acc;c.globalAlpha=.55;c.beginPath();P.pitch.forEach((p,i)=>{const [X,Y]=tw(p[0],p[1]);i?c.lineTo(X,Y):c.moveTo(X,Y);});c.closePath();c.stroke();c.globalAlpha=1;}
+  c.setLineDash([]);
+  c.fillStyle=C.card;c.beginPath();c.arc(cx,cy,Math.max(5,S.Rb*.18*sc),0,TAU);c.fill();c.stroke();
+  const [kx,ky]=tw(0,S.Rb*.8);c.strokeStyle=C.ink;c.beginPath();c.moveTo(cx,cy);c.lineTo(kx,ky);c.stroke();
+  const spring=(x,ya,yb)=>{c.strokeStyle=C.mute;c.lineWidth=1.3;c.beginPath();c.moveTo(x,ya);for(let i=1;i<=8;i++)c.lineTo(x+(i%2?9:-9),ya+(yb-ya)*i/8);c.lineTo(x,yb);c.stroke();c.fillStyle=C.mute;c.fillRect(x-22,ya-3,44,3);};
+  const roller=(X,Y)=>{c.fillStyle=C.card;c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();c.arc(X,Y,S.Rf*sc,0,TAU);c.fill();c.stroke();c.fillStyle=C.ink;c.beginPath();c.arc(X,Y,2.5,0,TAU);c.fill();};
+  let rx,ry,wx=0,wy=1;
+  if(osc){[rx,ry]=fw(G.px,G.py);const [qx,qy]=fw(S.C,0);
+    c.fillStyle=C.line;c.beginPath();c.moveTo(qx,qy);c.lineTo(qx-11,qy+16);c.lineTo(qx+11,qy+16);c.closePath();c.fill();c.fillRect(qx-18,qy+16,36,3);
+    c.strokeStyle=C.ink;c.lineWidth=Math.max(6,Math.min(12,S.Rf*sc*.5));c.lineCap='round';c.beginPath();c.moveTo(qx,qy);c.lineTo(rx,ry);c.stroke();c.lineCap='butt';
+    c.fillStyle=C.card;c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();c.arc(qx,qy,5,0,TAU);c.fill();c.stroke();
+    const mx=(qx+rx)/2,my=(qy+ry)/2;spring(mx,Math.max(6,my-48),my);
+    roller(rx,ry);const ps=G.psi;wx=Math.sin(ps);wy=Math.cos(ps);
+    c.fillStyle=C.mute;c.font='11px Geist, sans-serif';c.textAlign='left';c.fillText('ψ = '+(ps/D2R).toFixed(1)+'°',qx-60,qy+34);}
+  else{const fx=flat?0:S.e,yC=flat?S.Rb+st.s:G.d+st.s,yTop=yC+(flat?4:S.Rf)+Lst;
+    const [gx,gy]=fw(fx,yTop-Lst*.35);c.fillStyle=C.line;c.fillRect(gx-12,gy-10,6,20);c.fillRect(gx+6,gy-10,6,20);
+    const stemW=Math.max(6,Math.min(16,S.Rf*sc*.6));const [sx0,sy0]=fw(fx,yC),[,sy1]=fw(fx,yTop);
+    c.fillStyle=C.ink;c.fillRect(sx0-stemW/2,sy1,stemW,sy0-sy1);spring(sx0,Math.max(4,sy1-28),sy1);
+    if(flat){const fwid=vmax+6;const [ax,ay]=fw(-fwid,yC),[bx]=fw(fwid,yC);c.fillStyle=C.ink;c.fillRect(ax,ay-5,bx-ax,6);}else roller(sx0,sy0);
+    rx=sx0;ry=sy0;}
+  const [px,py]=fw(G.cx,G.cy);
+  if(!flat){const nx=rx-px,ny=ry-py,nl=Math.hypot(nx,ny)||1,Ln=Math.max(50,S.Rf*sc*3.2);
+    c.strokeStyle=C.acc;c.lineWidth=1.5;c.beginPath();c.moveTo(px-nx/nl*10,py-ny/nl*10);c.lineTo(px+nx/nl*Ln,py+ny/nl*Ln);c.stroke();
+    c.setLineDash([4,4]);c.strokeStyle=C.mute;c.beginPath();c.moveTo(rx,ry);c.lineTo(rx+wx*(Ln-S.Rf*sc),ry-wy*(Ln-S.Rf*sc));c.stroke();c.setLineDash([]);
+    c.fillStyle=C.acc;c.font='600 13px Geist, sans-serif';c.textAlign='left';c.fillText('φ = '+G.phi.toFixed(1)+'°',rx+S.Rf*sc+8,ry-S.Rf*sc-6);}
+  c.fillStyle=C.acc;c.beginPath();c.arc(px,py,4,0,TAU);c.fill();
+  c.fillStyle=C.mute;c.font='11px Geist, sans-serif';c.textAlign='left';c.fillText('θ = '+st.t.toFixed(1)+'°  ·  kam saat yönünün tersine döner'+(flat?'':'  ·  kesikli: takipçi hız yönü'),8,H-8);
+}
+function live(st){
+  const uv=U('v'),ua=U('a'),uj=U('j');
+  const items=[['θ',st.t.toFixed(1)+'°'],['s',fmt(st.s)+' mm'],['v / V',fmt(st.v*uv[0])+' '+uv[1]],['a / A',fmt(st.a*ua[0])+' '+ua[1]],
+    ['j / J',fmt(st.j*uj[0])+' '+uj[1]],['φ',st.G.phi.toFixed(2)+'°'],['ρ',(Math.abs(st.G.rho)>1e5?'∞':fmt(st.G.rho,1))+' mm'],['F',fmt(st.F,1)+' N']];
+  if(S.fol==='osc'&&isFinite(st.G.psi))items.splice(2,0,['ψ (kol)',(st.G.psi/D2R).toFixed(2)+'°']);
+  $('live').innerHTML=items.map(([k,v])=>`<div><b>${k}</b><span>${esc(v)}</span></div>`).join('');
+}
+
+/* ---------- analysis panels ---------- */
+const CLS=['C⁰ — hız sıçrıyor','C¹ — ivme sıçrıyor','C² — sonlu sarsıntı adımı','C³ — tam pürüzsüz'];
+function renderStatic(){
+  const uv=U('v'),ua=U('a'),uj=U('j'),flat=S.fol==='flat',osc=S.fol==='osc';
+  let convex=Infinity,minRho=Infinity;P.rho.forEach(r=>{if(r>0)convex=Math.min(convex,r);minRho=Math.min(minRho,r);});
+  const phiMax=Math.max(...P.phi.map(Math.abs)),Fmin=Math.min(...P.F),Fmax=Math.max(...P.F);
+  const cosF=P.F.map((f,i)=>f/Math.cos(P.phi[i]*D2R)),Fn=Math.max(...cosF),rbS=suggestRb();
+  const under=flat?minRho<=0:convex<S.Rf;
+  const bad=[];P.jn.forEach(x=>{if(x.cls<2)bad.push(`${(x.at%360).toFixed(0)}°: ${x.cls<0?'konum sıçraması':CLS[x.cls]}`);});
+  P.info.forEach(I=>{if(I.sg&&lawMid(I.g))bad.push(`${(I.th0+I.g.beta/2).toFixed(0)}°: ${I.g.law==='ca'?'sabit ivme':'SCCA d=0'} orta noktada ivme sıçraması`);});
+  $('verdict').innerHTML=P.fund?`<div class="verdict vok">✓ Temel kam yasası sağlanıyor<small>Tüm geçişlerde s, v, a sürekli; sarsıntı sonlu.</small></div>`
+    :`<div class="verdict vbad">✗ Temel kam yasası ihlal ediliyor<small>${bad.map(esc).join('<br>')}</small></div>`;
+  const tot=Math.abs(P.total-360)<1e-6,closed=Math.abs(P.end)<1e-6;
+  const rows=[
+    ['Tepe hız',fmt(P.vpk*uv[0])+' '+uv[1]],['Tepe ivme',P.aImp.length?'∞ (darbe)':fmt(P.apk*ua[0])+' '+ua[1]],['Tepe sarsıntı',P.jImp.length?'∞ (darbe)':fmt(P.jpk*uj[0])+' '+uj[1]],
+    ['Maks. basınç açısı',flat?'0° (düz tabla)':`<span class="${phiMax>30?'bad':'ok'}">${phiMax.toFixed(1)}°</span>`],
+    [flat?'Min. ρ (kam yüzeyi)':'Min. ρ hatve (dışbükey)',`<span class="${under?'bad':(!flat&&convex<2*S.Rf)?'warn':'ok'}">${fmt(flat?minRho:convex,1)} mm</span>`],
+    [flat?'R_b önerisi (ρ > 5 mm)':'R_b önerisi (φ ≤ 30°)',isFinite(rbS)?rbS+' mm':(osc?'yok — C/L değiştirin':'—')],
+    ['Temas kuvveti min / maks',`<span class="${Fmin<0?'bad':'ok'}">${fmt(Fmin,1)}</span> / ${fmt(flat?Fmax:Fn,1)} N`],
+    ...(osc&&!P.geoBad?[['Kol açısı ψ',`${(oscBase()/D2R+P.smin/S.L/D2R).toFixed(1)}° … ${(oscBase()/D2R+P.smax/S.L/D2R).toFixed(1)}°`],
+      ['Tepe açısal hız / ivme',S.mode==='time'?`${fmt(P.vpk*om()/S.L)} rad/s · ${fmt(P.apk*om()**2/S.L)} rad/s²`:`${fmt(P.vpk/S.L)} · ${fmt(P.apk/S.L)} (rad/rad, rad/rad²)`]]:[]),
+    ['Program',`<span class="${tot&&closed?'ok':'bad'}">${P.total.toFixed(0)}° · kapanış ${fmt(P.end,2)} mm</span>`]];
+  $('kpi').innerHTML=rows.map(([k,v])=>`<div class="k"><span>${k}</span><span>${v}</span></div>`).join('');
+  $('sumdeg').innerHTML=(tot?'':'<span class="bad">Bölüm açılarının toplamı 360° olmalı. </span>')+(closed?'':'<span class="bad">Son seviye 0 değil: çevrim kapanmıyor. </span>')+`Toplam ${P.total.toFixed(1)}°.`;
+  $('omega').textContent=`ω = ${om().toFixed(4)} rad/s · bir devir ${(60/S.rpm).toFixed(3)} s`;
+  $('rbnote').innerHTML=flat?`Düz tablada gerekli tabla genişliği ≈ ${fmt(2*Math.max(...P.v.map(Math.abs)),1)} mm (|v|maks ×2, mm/rad). Kaçıklık ve R<sub>f</sub> kullanılmaz.`
+    :P.geoBad?`<span class="bad">${esc(P.geoBad)}</span>`:`${osc?`Salınımlıda s, makara merkezinin yay boyudur: ψ = ψ₀ + s/L, ψ₀ = ${(oscBase()/D2R).toFixed(2)}°. `:''}R<sub>p</sub> = R<sub>b</sub> + R<sub>f</sub> = ${S.Rb+S.Rf} mm. ${under?'<span class="bad">Alt kesme: ρ<sub>hatve</sub> &lt; R<sub>f</sub> — sivri uç oluşur.</span>':convex<2*S.Rf?'<span class="warn">ρ<sub>hatve</sub> &lt; 2R<sub>f</sub>: makarayı küçültün veya R<sub>b</sub>yi büyütün.</span>':''}`;
+  $('geonote').innerHTML=flat?`Düz tablalı takipçide basınç açısı sıfırdır; kısıt ρ = R<sub>b</sub> + s + a &gt; 0 (mm, a mm/rad²). Min ρ = ${fmt(minRho,1)} mm.`
+    :osc?`Salınımlı takipçide φ, temas normali ile makara merkezinin hız yönü (kola dik) arasındaki açıdır; kesikli çizgiyle gösterilir. Hatve eğrisi eğrilik yarıçapı sayısal-analitik olarak hesaplanır; alt kesmeyi önlemek için dışbükey ρ<sub>hatve</sub> &gt; R<sub>f</sub>.`
+    :`φ = atan((v − ε)/(d + s)), d = √(R<sub>p</sub>² − ε²). Hatve eğrisi eğrilik yarıçapı; negatif değerler içbükey bölgelerdir. Alt kesmeyi önlemek için dışbükey ρ<sub>hatve</sub> &gt; R<sub>f</sub> (tercihen 2–3 R<sub>f</sub>).`;
+  $('dynnote').innerHTML=Fmin<0?`<span class="bad">Takipçi ${fmt(Fmin,1)} N ile kamdan ayrılıyor (sıçrama).</span> Yay sabitini veya ön yükü artırın, hızı düşürün ya da tepe ivmesi daha düşük bir yasa seçin.`
+    :`Temas korunuyor. Makaralı takipçide normal kuvvet F/cos φ, maks ≈ ${fmt(Fn,1)} N.`;
+  // junction table
+  $('junc').innerHTML='<tr><th>Açı</th><th>Geçiş</th><th class="n">Δs (mm)</th><th class="n">Δv</th><th class="n">Δa</th><th class="n">Δj</th><th>Süreklilik</th></tr>'+
+    P.jn.map(x=>{const A=P.info[x.from].g,B=P.info[x.to].g,nm=g=>g.type+(g.type==='B'?'':' '+(g.law==='scca'?'SCCA':LAWS[g.law].n));
+      return `<tr><td class="n">${(x.at%360).toFixed(0)}°</td><td>${esc(nm(A))} → ${esc(nm(B))}</td><td class="n">${fmt(x.dif[0])}</td><td class="n">${fmt(x.dif[1]*uv[0])}</td><td class="n">${fmt(x.dif[2]*ua[0])}</td><td class="n">${fmt(x.dif[3]*uj[0])}</td><td class="${x.cls<2?'bad':x.cls===2?'':'ok'}">${x.cls<0?'Konum sıçraması':CLS[x.cls]}</td></tr>`;}).join('');
+  $('segtab').innerHTML=`<tr><th>#</th><th>Bölüm</th><th>Aralık</th><th class="n">h</th><th class="n">Tepe v (${uv[1]})</th><th class="n">Tepe a (${ua[1]})</th><th class="n">Tepe j (${uj[1]})</th></tr>`+
+    P.info.map((I,k)=>{let mv=0,ma=0,mj=0;for(let i=0;i<=400;i++){const r=evalAt(I,i/400);mv=Math.max(mv,Math.abs(r[1]));ma=Math.max(ma,Math.abs(r[2]));mj=Math.max(mj,Math.abs(r[3]));}
+      return `<tr><td>${k+1}</td><td>${I.g.type==='B'?'Bekleme':(I.g.type==='Y'?'Yükselme':'İniş')+' · '+esc(I.g.law==='scca'?`SCCA(${I.g.b},${I.g.c})`:LAWS[I.g.law].n)}</td><td class="n">${I.th0.toFixed(0)}–${(I.th0+I.g.beta).toFixed(0)}°</td><td class="n">${I.sg?I.g.h:'—'}</td><td class="n">${fmt(mv*uv[0])}</td><td class="n">${fmt(ma*ua[0])}</td><td class="n">${fmt(mj*uj[0])}</td></tr>`;}).join('');
+  document.querySelectorAll('.lvl').forEach(el=>{const I=P.info[+el.dataset.i];if(I)el.textContent=`seviye ${fmt(I.s0,2)} → ${fmt(I.s0+I.sg*I.g.h,2)} mm`;});
+}
+function drawCharts(C){
+  const uv=U('v'),ua=U('a'),uj=U('j'),cur=((S.theta%P.total)+P.total)%P.total,sc=(arr,f)=>arr.map(x=>x*f);
+  if(S.tab==='svaj'){
+    chart($('c-s'),{C,title:'s — yer değiştirme (mm)',series:[{y:P.s,color:C.s}],segs:1,cursor:cur});
+    chart($('c-v'),{C,title:`${S.mode==='time'?'V':'v'} — hız (${uv[1]})`,series:[{y:sc(P.v,uv[0]),color:C.v}],segs:1,cursor:cur});
+    chart($('c-a'),{C,title:`${S.mode==='time'?'A':'a'} — ivme (${ua[1]})`,series:[{y:sc(P.a,ua[0]),color:C.a}],segs:1,cursor:cur,imps:P.aImp});
+    chart($('c-j'),{C,title:`${S.mode==='time'?'J':'j'} — sarsıntı (${uj[1]})`,series:[{y:sc(P.j,uj[0]),color:C.j}],segs:1,cursor:cur,imps:P.jImp});
+  }else if(S.tab==='geo'){
+    const flat=S.fol==='flat';
+    chart($('c-phi'),{C,title:'φ — basınç açısı (°)',series:[{y:P.phi,color:C.a}],segs:1,cursor:cur,refs:flat?[]:[{y:30,color:C.bad,label:'+30°'},{y:-30,color:C.bad,label:'−30°'}]});
+    const lim=Math.max(4*(S.Rb+S.Rf+P.smax),50);
+    chart($('c-rho'),{C,title:flat?'ρ — kam yüzeyi eğrilik yarıçapı (mm)':'ρ — hatve eğrisi eğrilik yarıçapı (mm, kırpılmış)',series:[{y:P.rho.map(r=>Math.abs(r)>lim?NaN:r),color:C.v}],segs:1,cursor:cur,
+      refs:flat?[{y:0,color:C.bad,label:'ρ = 0'}]:[{y:S.Rf,color:C.bad,label:'R_f (alt kesme)'}]});
+  }else if(S.tab==='dyn'){
+    const w2=om()**2/1000;
+    chart($('c-F'),{C,title:'Takipçi kuvvetleri (N)',series:[{y:P.F,color:C.f,w:2.2},{y:P.s.map(s=>S.F0+S.k*s),color:C.mute,w:1.2},{y:P.a.map(a=>S.m*a*w2),color:C.a,w:1.2}],segs:1,cursor:cur,refs:[{y:0,color:C.bad,label:'temas sınırı'}]});
+    const c=$('c-F').getContext('2d');c.font='11px Geist, sans-serif';c.textAlign='right';c.textBaseline='top';const W=$('c-F').getBoundingClientRect().width;
+    [['temas F',C.f],['yay F₀+ks',C.mute],['atalet mA',C.a]].forEach(([t,col],i)=>{c.fillStyle=col;c.fillText(t,W-12-i*84,5);});
+  }
+}
+
+/* ---------- comparison tab ---------- */
+const LC={ca:'#8a8f98',shm:'#1f9bd1',cyc:'#ff4f00',trap:'#b08900',mtrap:'#0f7a55',msin:'#7a3fd1',p345:'#d1417a',p4567:'#3b5bdb',scca:'#111214'};
+function lawStats(ev,mid){let v=0,a=0,j=0;for(let i=0;i<=4000;i++){const r=ev(i/4000);v=Math.max(v,Math.abs(r[1]));a=Math.max(a,Math.abs(r[2]));j=Math.max(j,Math.abs(r[3]));}
+  const e0=ev(0),e1=ev(1),z=k=>Math.abs(e0[k])<1e-6&&Math.abs(e1[k])<1e-6;
+  let cls=!z(1)?0:!z(2)?1:!z(3)?2:3;if(mid)cls=Math.min(cls,1);return {v,a,j,cls};}
+function renderCmp(C){
+  const keys=Object.keys(LAWS).filter(k=>k!=='lin'),sel=keys.filter(k=>S.cmp[k]);
+  const evs=k=>k==='scca'?scca(S.sb,S.sc):LAWS[k].ev,X=Array.from({length:401},(_,i)=>i/400);
+  const col=k=>k==='scca'?C.ink:LC[k];
+  const ttl=['y = s/h','y′ (hız katsayısı)','y″ (ivme katsayısı)','y‴ (sarsıntı katsayısı)'];
+  for(let q=0;q<4;q++)chart($('n'+q),{C,title:ttl[q],x0:0,x1:1,series:sel.map(k=>({x:X,y:X.map(x=>evs(k)(x)[q]),color:col(k),w:1.6})),clip:q===3?[-400,400]:null});
+  const b=S.sb,c=Math.min(S.sc,1-b),d=Math.max(0,1-b-c),den=(PI*PI-8)*(b*b-d*d)-2*PI*(PI-2)*b+PI*PI;
+  $('sccanote').textContent=`b = ${b.toFixed(2)}, c = ${c.toFixed(2)}, d = ${d.toFixed(2)}  ·  slayt formülü Ca = 4π²/[…] = ${(4*PI*PI/den).toFixed(4)}`+(b>0&&b<=d+1e-9?`, Cj = Ca·π/b = ${(4*PI*PI/den*PI/b).toFixed(3)}`:'');
+  $('lawtab').innerHTML='<tr><th>Yasa</th><th class="n">C<sub>v</sub></th><th class="n">C<sub>a</sub></th><th class="n">C<sub>j</sub></th><th>Bekleme sürekliliği</th></tr>'+
+    keys.map(k=>{const mid=k==='ca'||(k==='scca'&&d<=1e-9),st=lawStats(evs(k),mid),imp=st.cls<2;
+      return `<tr><td><span class="sw" style="background:${col(k)}"></span> ${esc(k==='scca'?`SCCA (${b.toFixed(2)}, ${c.toFixed(2)}, ${d.toFixed(2)})`:LAWS[k].n)}</td><td class="n">${st.v.toFixed(4)}</td><td class="n">${st.a.toFixed(4)}</td><td class="n">${imp?'İmpulsif':st.j.toFixed(3)}</td><td class="${imp?'bad':st.cls===3?'ok':''}">C${['⁰','¹','²','³'][st.cls]}</td></tr>`;}).join('');
+}
+
+/* ---------- inputs ---------- */
+const lawOpts=Object.entries(LAWS).map(([k,o])=>`<option value="${k}">${esc(o.n)}</option>`).join('');
+function renderSegs(){
+  $('segs').innerHTML=S.segs.map((g,i)=>`<div class="seg" data-i="${i}">
+    <select data-f="type" aria-label="Bölüm ${i+1} tipi"><option value="Y"${g.type==='Y'?' selected':''}>Yüks.</option><option value="B"${g.type==='B'?' selected':''}>Bekl.</option><option value="İ"${g.type==='İ'?' selected':''}>İniş</option></select>
+    <input type="number" data-f="beta" min="1" step="1" value="${g.beta}" aria-label="β">
+    <input type="number" data-f="h" min="0" step="0.1" value="${g.h}" ${g.type==='B'?'disabled':''} aria-label="h">
+    <select data-f="law" ${g.type==='B'?'disabled':''} aria-label="Yasa">${lawOpts.replace(`value="${g.law}"`,`value="${g.law}" selected`)}</select>
+    <button class="x" data-del="${i}" aria-label="Bölümü sil">×</button>
+    <div class="sub">${g.law==='scca'&&g.type!=='B'?`b <input type="number" data-f="b" min="0" max="1" step="0.05" value="${g.b}"> c <input type="number" data-f="c" min="0" max="1" step="0.05" value="${g.c}"> `:''}<span class="lvl" data-i="${i}"></span></div></div>`).join('');
+}
+function syncInputs(){for(const id of ['rpm','mode','fol','Rb','Rf','e','C','L','m','k','F0'])$(id).value=S[id];$('oscIn').hidden=S.fol!=='osc';$('eIn').hidden=S.fol==='osc';$('spd').value=S.speed;$('sb').value=S.sb;$('sc').value=S.sc;
+  $('th').max=P?P.total:360;$('play').textContent=S.playing?'Duraklat':'Oynat';}
+let dirty=true;
+function update(rerender){if(rerender)renderSegs();compute();renderStatic();syncInputs();dirty=true;save();}
+
+$('preset').innerHTML='<option value="">— Ön ayar seçin —</option>'+PRESETS.map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join('');
+$('preset').addEventListener('change',e=>{const p=PRESETS[+e.target.value];if(!p)return;S.segs=p.segs.map(o=>({...o}));S.rpm=p.rpm;S.fol=p.fol||'roller';S.theta=0;update(true);});
+$('segs').addEventListener('input',e=>{const el=e.target,row=el.closest('.seg');if(!row||!el.dataset.f)return;const g=S.segs[+row.dataset.i],f=el.dataset.f;
+  if(f==='type'||f==='law'){g[f]=el.value;if(f==='type'&&el.value!=='B'&&!g.h)g.h=10;update(true);return;}
+  const v=parseFloat(el.value);if(!isFinite(v))return;g[f]=f==='beta'?Math.max(1,v):f==='b'||f==='c'?Math.min(1,Math.max(0,v)):Math.max(0,v);update(false);});
+$('segs').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b||S.segs.length<2)return;S.segs.splice(+b.dataset.del,1);update(true);});
+document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{S.segs.push(sg(b.dataset.add,60,b.dataset.add==='B'?0:10,'cyc'));update(true);}));
+for(const id of ['rpm','Rb','Rf','e','C','L','m','k','F0'])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isFinite(v))return;S[id]=id==='rpm'?Math.max(.1,v):id==='e'?v:Math.max(id==='Rb'?1:0,v);update(false);});
+for(const id of ['mode','fol'])$(id).addEventListener('change',e=>{S[id]=e.target.value;update(false);});
+$('autoRb').addEventListener('click',()=>{const r=suggestRb();if(isFinite(r)){S.Rb=r;update(false);}});
+$('play').addEventListener('click',()=>{S.playing=!S.playing;syncInputs();});
+$('th').addEventListener('input',e=>{S.theta=+e.target.value;S.playing=false;syncInputs();dirty=true;});
+$('spd').addEventListener('input',e=>{S.speed=+e.target.value;save();});
+$('sb').addEventListener('input',e=>{S.sb=+e.target.value;if(S.sc>1-S.sb)S.sc=+(1-S.sb).toFixed(2);syncInputs();dirty=true;save();});
+$('sc').addEventListener('input',e=>{S.sc=Math.min(+e.target.value,1-S.sb);syncInputs();dirty=true;save();});
+$('lawchk').innerHTML=Object.keys(LAWS).filter(k=>k!=='lin').map(k=>`<label><input type="checkbox" data-law="${k}" ${S.cmp[k]?'checked':''}><span class="sw" style="background:${k==='scca'?'var(--ink)':LC[k]}"></span>${esc(k==='scca'?'SCCA (kaydırıcılar)':LAWS[k].n)}</label>`).join('');
+$('lawchk').addEventListener('change',e=>{const k=e.target.dataset.law;if(k){S.cmp[k]=e.target.checked?1:0;dirty=true;save();}});
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.t)));
+document.querySelectorAll('.ch canvas').forEach(cv=>{const h=e=>{const m=cv._map;if(!m||m.X1===1)return;const r=cv.getBoundingClientRect();
+  const t=m.X0+(e.clientX-r.left-m.L)/m.pw*(m.X1-m.X0);if(t<m.X0||t>m.X1)return;S.theta=t;S.playing=false;syncInputs();dirty=true;};
+  cv.addEventListener('pointermove',h);cv.addEventListener('pointerdown',h);});
+const ro=new ResizeObserver(()=>{dirty=true;});ro.observe(document.body);
+const mo=new MutationObserver(()=>{dirty=true;});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- lessons + practice ---------- */
+const RN=a=>a[Math.floor(Math.random()*a.length)],f2=(x,d=3)=>(+x.toFixed(d)).toString();
+const W_=N=>N*TAU/60;
+const LESSONS=[
+{t:'Kam–takipçi nedir?',b:`<p><b>Kam</b>, döndürüldüğünde kendisine temas eden <b>takipçiye</b> önceden belirlenmiş bir hareket yaptıran profilli bir parçadır. Kam döndükçe temas noktasının merkeze uzaklığı değişir; takipçi de ileri itilir ya da geri çekilir. Tezgâhta turuncu nokta temas noktası, kesikli turuncu eğri ise makara merkezinin izlediği <b>hatve eğrisidir</b>.</p>
+<p>Kam–takipçi çifti, kol boyu sürekli değişen bir dört çubuk mekanizması gibi düşünülebilir. Sabit boylu bir mekanizmanın üretemeyeceği keyfi hareketler bu sayede mümkün olur.</p>
+<ul><li><b>Takipçi hareketi:</b> ötelemeli (doğrusal kayar) ya da salınımlı (bir pivot etrafında döner).</li>
+<li><b>Kapanma:</b> kuvvet kapalı (teması bir yay sağlar) ya da şekil kapalı (kanallı kam, konjuge kam, desmodromik sistem).</li>
+<li><b>Takipçi ucu:</b> makaralı, mantar ya da düz tablalı.</li>
+<li><b>Kam tipi:</b> radyal, eksenel ya da üç boyutlu.</li></ul>`,
+ tr:[['Makaralı öteleme',{p:0}],['Düz tablalı öteleme',{p:0,fol:'flat'}],['Salınımlı',{p:7}]],
+ ex:[{mc:1,q:'Takipçiyi kama bir yay bastırıyorsa sistem hangi kapanma türündedir?',o:['Şekil kapalı','Kuvvet kapalı','Desmodromik','Konjuge'],k:1,s:'Teması dış bir kuvvet (yay) sağladığı için sistem kuvvet kapalıdır. Kanallı, konjuge ve desmodromik sistemlerde ise teması geometri sağlar; bunlar şekil kapalıdır.'},
+     {mc:1,q:'Kaçıklığı sıfır olan düz tablalı öteleme takipçisinde basınç açısı kaç derecedir?',o:['0°','Her zaman 30°','v ile değişir','90°'],k:0,s:'Tablanın normali her zaman takipçinin hareket yönündedir, dolayısıyla φ = 0° olur. Bunun karşılığında tablanın yeterince geniş olması gerekir.'}]},
+{t:'Hareket programı ve zamanlama',b:`<p>Önce makinenin yapacağı iş kamın bir turuna yayılır. Örneğin bir tüp besleyicide sıra şöyledir: <b>alt bekleme</b> (tüp yerleşir), <b>yükselme</b> (dolum istasyonuna gider), <b>üst bekleme</b> (dolum yapılır), <b>iniş</b> (geri çekilir). Bölümlere Y, B ve İ deriz. Hareket yapısı ise RF, RFD ya da RDFD gibi kısaltmalarla adlandırılır.</p>
+<p><b>CEP</b> (kritik uç konum) problemlerinde yalnızca uç konumlar ve zamanlama verilir; aradaki eğriyi tasarımcı seçer. <b>CPM</b> (kritik yol hareketi) problemlerinde ise yol ya da türevleri belirli bir aralıkta önceden belirlenmiştir.</p>
+<p>Bölüm açılarının toplamı 360° olmalı ve çevrim başladığı seviyede kapanmalıdır.</p>
+<div class="eq">ω = 2πN/60 rad/s &nbsp;&nbsp; T<sub>bölüm</sub> = β/ω = β° / (6·N) s</div>`,
+ tr:[['Çift bekleme (RDFD)',{p:0}],['Dört bekleme (RDFDRDFD)',{p:8}]],
+ ex:[{g:()=>{const N=RN([30,60,90,120,150,200,240,300]),b=RN([30,45,60,90,120,150]);return {q:`Kam ${N} dev/dak ile dönüyor. β = ${b}° süren bir yükselme kaç milisaniye sürer?`,a:b/(6*N)*1000,u:'ms',s:`T = β°/(6N) = ${b}/(6·${N}) = ${f2(b/(6*N),5)} s = <b>${f2(b/(6*N)*1000,2)} ms</b>`};}},
+     {g:()=>{const a=RN([30,60,90]),b=RN([60,90,120]),c=RN([30,60,90]);return {q:`Program: B ${a}°, Y ${b}°, B ${c}°, İ ?°. İnişe kaç derece kalır?`,a:360-a-b-c,u:'°',s:`360 − ${a} − ${b} − ${c} = <b>${360-a-b-c}°</b>`};}}]},
+{t:'Açıdan zamana: SVAJ',b:`<p>Kamı düzleme “açıp” takipçinin yer değiştirmesini kam açısına göre <b>s(θ)</b> olarak çizeriz. Türevleri açıya göre alınır: v = ds/dθ (mm/rad), a = d²s/dθ² (mm/rad²), j = d³s/dθ³ (mm/rad³).</p>
+<p>Kam hızı ω sabitse zamana geçmek için her türev ω'nın ilgili kuvvetiyle çarpılır. Her bölümü 0–1 aralığına <b>normalize</b> edersek tüm yasalar tek bir şablonla yazılabilir.</p>
+<div class="eq">V = ω·v &nbsp; A = ω²·a &nbsp; J = ω³·j &nbsp;&nbsp;|&nbsp;&nbsp; x = θ/β, y = s/h: &nbsp; v = (h/β)y′ &nbsp; a = (h/β²)y″ &nbsp; j = (h/β³)y‴</div>
+<p>SVAJ diyagramı bu dört eğriyi 360° boyunca alt alta gösterir. Tezgâhın altındaki birim seçimini “Açı” ve “Zaman” arasında değiştirip karşılaştırabilirsiniz.</p>`,
+ tr:[['Açı birimleriyle SVAJ',{p:0,mode:'angle',tab:'svaj'}],['Zaman birimleriyle SVAJ',{p:0,mode:'time',tab:'svaj'}]],
+ ex:[{g:()=>{const v=RN([10,16.17,24,32.34]),N=RN([60,120,180,300]);return {q:`Bir noktada v = ${v} mm/rad. Kam ${N} dev/dak ile dönüyor. V kaç mm/s'dir?`,a:v*W_(N),u:'mm/s',s:`ω = 2π·${N}/60 = ${f2(W_(N),4)} rad/s → V = ω·v = <b>${f2(v*W_(N),2)} mm/s</b>`};}},
+     {g:()=>{const a=RN([20,40,64.68,100]),N=RN([60,90,120,240]);return {q:`Bir noktada a = ${a} mm/rad², kam ${N} dev/dak. A kaç m/s²'dir?`,a:a*W_(N)**2/1000,u:'m/s²',s:`A = ω²·a = ${f2(W_(N),4)}² · ${a} mm/s² = <b>${f2(a*W_(N)**2/1000,4)} m/s²</b>`};}}]},
+{t:'Temel kam yasası',b:`<p>Gerçekleştirilebilir bir kamda <b>s, v ve a</b> tüm çevrim boyunca sürekli, <b>j</b> ise sonlu olmalıdır. Nedeni basittir: F = m·A. İvme sıçrarsa sarsıntı sonsuz olur (Dirac darbesi). Bu da titreşim, gürültü, aşınma ve takipçinin kamdan ayrılması demektir. Hız sıçrarsa ivmenin kendisi sonsuzdur.</p>
+<p>Bekleme bölümünde v = a = j = 0 olduğundan, beklemeye bağlanan her bölümün ucunda da <b>v = 0 ve a = 0</b> olmalıdır. Süreklilik dereceleri şöyledir: C⁰ (yalnız s sürekli), C¹ (+v), C² (+a), C³ (+j).</p>
+<p>Çift beklemeli bir yükselmede iki uçta s, v ve a için toplam 6 koşul vardır. Bu yüzden polinom en az <b>5. derece</b> olmalıdır (3-4-5 polinomu).</p>
+<p><b>Naif kam</b> denemesine bakın: doğrusal yükselmenin içinde a = 0 görünür, ama birleşimlerde hız sıçrar ve ivmede sonsuz darbeler (turuncu oklar) oluşur.</p>`,
+ tr:[['Naif doğrusal kam',{p:1,tab:'svaj'}],['3-4-5 ile düzelt',{p:0,tab:'svaj',_law:'p345'}]],
+ ex:[{mc:1,q:'Doğrusal bir yükselme beklemeye bağlandığında hangi büyüklük sıçrar?',o:['Konum','Hız','Yalnızca sarsıntı','Hiçbiri'],k:1,s:'Bekleme bölümünde v = 0, doğrusal yükselmede ise v = h/β. Birleşimde hız sıçrar; bu da ivmede Dirac, sarsıntıda ise dublet darbesi üretir.'},
+     {mc:1,q:'Çift beklemeli bir yükselmede iki uçta da s, v ve a koşulu sağlanacaksa en düşük polinom derecesi kaçtır?',o:['3','4','5','7'],k:2,s:'6 koşul, 6 katsayı gerektirir; bu da 5. derece polinom demektir (3-4-5). Uçta j = 0 da istenirse koşul sayısı 8 olur ve 7. derece gerekir (4-5-6-7).'},
+     {mc:1,q:'Beklemelerle birleştirilen sabit ivme yasasının süreklilik derecesi nedir?',o:['C⁰','C¹','C²','C³'],k:1,s:'Uçlarda v = 0 olduğu için hız süreklidir. Ancak ivme 0\'dan ±4h/β²\'ye sıçrar; yasa C¹ düzeyinde kalır ve sarsıntı impulsif olur.'}]},
+{t:'Basit harmonik hareket — neden yine kötü?',b:`<p>BHH, kosinüsün yarım periyodudur. Türevleri sonsuza kadar harmonik kalır, yani bölümün <i>içinde</i> kusursuz pürüzsüzdür.</p>
+<div class="eq">s = (h/2)(1 − cos πx) &nbsp; v = (πh/2β) sin πx &nbsp; a = (π²h/2β²) cos πx</div>
+<p>Sorun sınırlardadır: a(0) = π²h/(2β²) ≠ 0. Beklemeye bağlandığında ivme sıçrar ve sarsıntı sonsuz olur. Örnekte (h = 25,4 mm, β = 90°, 60 dev/dak) uç ivme ±2,0055 m/s²'dir.</p>
+<p>Tek istisna, beklemesiz <b>180°/180° RF</b> hareketidir. Bu durumda hareket tek bir sürekli fonksiyon olur ve düz tablalı takipçili <b>eksantrik kam</b> elde edilir.</p>
+<p>Ders: bir bölümün içinin pürüzsüz olması yetmez; kabul edilebilirliği <b>sınırlardaki uyum</b> belirler.</p>`,
+ tr:[['Beklemeli BHH',{p:2,tab:'svaj'}],['Eksantrik kam',{p:3,tab:'svaj'}]],
+ ex:[{g:()=>{const h=RN([10,20,25.4,30]),b=RN([60,90,120]),N=RN([60,120,180]),B=b*D2R,A=PI*PI*h/(2*B*B)*W_(N)**2/1000;return {q:`BHH yükselme: h = ${h} mm, β = ${b}°, ${N} dev/dak. Beklemeyle birleşimdeki ivme sıçramasının büyüklüğü |A(0)| kaç m/s²'dir?`,a:A,u:'m/s²',s:`|A| = π²h/(2β²)·ω² = π²·${h}/(2·${f2(B,4)}²)·${f2(W_(N),4)}² /1000 = <b>${f2(A,4)} m/s²</b>`};}}]},
+{t:'Sikloidal hareket',b:`<p>Bu kez <b>ivmeyi baştan seçeriz</b>: uçlarda sıfır olan tam periyot bir sinüs, a = C sin 2πx. İki kez integral alıp v(0) = v(β) = 0, s(0) = 0 ve s(β) = h koşullarını uygularız.</p>
+<div class="eq">s = h(x − sin 2πx / 2π) &nbsp; v = (h/β)(1 − cos 2πx) &nbsp; a = (2πh/β²) sin 2πx &nbsp; j = (4π²h/β³) cos 2πx</div>
+<p>Uçlarda v = a = 0 olur; sarsıntı sonlu bir adımla değişir ve bu kabul edilebilir. Tepe değerler: v = 2h/β, a = 2πh/β², j = 4π²h/β³. Örnekte V = 0,2032 m/s, A = 2,5535 m/s², J = 64,18 m/s³ çıkar.</p>
+<p>Tek dezavantajı, tepe ivme ve tepe hızının görece yüksek olmasıdır.</p>`,
+ tr:[['Sikloidal çift bekleme',{p:0,tab:'svaj'}]],
+ ex:[{g:()=>{const h=RN([10,20,25.4,40]),b=RN([60,90,120,150]),N=RN([60,120,200]),B=b*D2R,V=2*h/B*W_(N)/1000;return {q:`Sikloidal: h = ${h} mm, β = ${b}°, ${N} dev/dak. Tepe hız V kaç m/s'dir?`,a:V,u:'m/s',s:`V = 2hω/β = 2·${h}·${f2(W_(N),4)}/${f2(B,4)} mm/s = <b>${f2(V,4)} m/s</b>`};}},
+     {g:()=>{const h=RN([10,20,25.4,40]),b=RN([60,90,120,150]),N=RN([60,120,200]),B=b*D2R,A=TAU*h/(B*B)*W_(N)**2/1000;return {q:`Sikloidal: h = ${h} mm, β = ${b}°, ${N} dev/dak. Tepe ivme A kaç m/s²'dir?`,a:A,u:'m/s²',s:`A = 2πh·ω²/β² = 2π·${h}·${f2(W_(N),4)}²/${f2(B,4)}² /1000 = <b>${f2(A,4)} m/s²</b>`};}}]},
+{t:'Yasa seçimi: Cv, Ca, Cj',b:`<p>Tepe ivme atalet kuvvetini (F = mA), tepe hız ise kinetik enerjiyi (½mV²) belirler. Her yasanın tepe değeri bir katsayı ile yazılır:</p>
+<div class="eq">v<sub>maks</sub> = C<sub>v</sub>·h/β &nbsp; a<sub>maks</sub> = C<sub>a</sub>·h/β² &nbsp; j<sub>maks</sub> = C<sub>j</sub>·h/β³</div>
+<ul><li>Sarsıntısı sonlu yasalar arasında <b>modifiye trapez</b> en düşük tepe ivmeyi verir (C<sub>a</sub> = 4,888).</li><li><b>Modifiye sinüs</b> en düşük tepe hızı verir (C<sub>v</sub> = 1,760); bu yüzden büyük kütleler için tercih edilir.</li><li><b>Sikloidal</b> en düşük tepe sarsıntıyı verir (C<sub>j</sub> = 39,48).</li><li><b>4-5-6-7 polinomu</b> uçta j = 0 olduğu için C³ sağlar, ama tepe ivmesi en yüksek olanıdır.</li></ul>
+<p>“Yasaları karşılaştır” sekmesi bu katsayıları canlı olarak hesaplar.</p>`,
+ tr:[['Karşılaştırmayı aç',{p:0,tab:'cmp'}],['Modifiye trapez kam',{p:4,tab:'svaj'}]],
+ ex:[{mc:1,q:'Takipçi kütlesi çok büyük ve kinetik enerji en aza indirilmek isteniyor. Sarsıntısı sonlu yasalar arasında hangisi seçilmeli?',o:['Sikloidal','Modifiye trapez','Modifiye sinüs','4-5-6-7'],k:2,s:'Kinetik enerji V² ile orantılıdır. Modifiye sinüsün C<sub>v</sub> değeri 1,7596 ile en düşüktür (sikloidal ve modifiye trapezde 2).'},
+     {g:()=>{const h=RN([10,15,20,25.4]),b=RN([60,90,120]),N=RN([60,120,240]),B=b*D2R,A=4.8881*h/(B*B)*W_(N)**2/1000;return {q:`Modifiye trapez: h = ${h} mm, β = ${b}°, ${N} dev/dak. Tepe ivme kaç m/s²'dir? (C<sub>a</sub> = 4,8881)`,a:A,u:'m/s²',s:`A = C<sub>a</sub>·h·ω²/β² = 4,8881·${h}·${f2(W_(N),4)}²/${f2(B,4)}² /1000 = <b>${f2(A,4)} m/s²</b>`};}}]},
+{t:'SCCA ailesi',b:`<p>SCCA (Sinüs–Sabit–Kosinüs–İvme), tek bir ivme şablonunu beş bölgeye ayırır. b uç geçişlerin, c sabit ivme platolarının, d ise ortadaki kosinüs dönüşünün toplam genişliğidir ve <b>b + c + d = 1</b> olmalıdır.</p>
+<div class="eq">C<sub>a</sub> = 4π² / [(π²−8)(b²−d²) − 2π(π−2)b + π²] &nbsp;&nbsp; C<sub>j</sub> = C<sub>a</sub>·π/b</div>
+<ul><li>(0, 1, 0) → sabit ivme</li><li>(0, 0, 1) → BHH</li><li>(0,25, 0,5, 0,25) → modifiye trapez</li><li>(0,25, 0, 0,75) → modifiye sinüs</li><li>(0,5, 0, 0,5) → sikloidal</li></ul>
+<p>b = 0 olursa uç geçişler kaybolur ve uçlarda ivme sıfırdan farklı olur. Karşılaştırma sekmesindeki kaydırıcılarla aileyi gezebilirsiniz.</p>`,
+ tr:[['SCCA kaydırıcıları',{p:0,tab:'cmp'}]],
+ ex:[{g:()=>{const [b,d]=RN([[.25,.25],[.25,.75],[.5,.5],[.2,.4],[.1,.6],[.3,.3],[.4,.2]]),den=(PI*PI-8)*(b*b-d*d)-2*PI*(PI-2)*b+PI*PI,Ca=4*PI*PI/den;return {q:`SCCA: b = ${b}, c = ${f2(1-b-d,2)}, d = ${d}. C<sub>a</sub> kaçtır?`,a:Ca,u:'',s:`Payda = (π²−8)(${b}²−${d}²) − 2π(π−2)·${b} + π² = ${f2(den,4)} → C<sub>a</sub> = 4π²/${f2(den,4)} = <b>${f2(Ca,4)}</b>`};}},
+     {mc:1,q:'(b, c, d) = (0, 0, 1) hangi yasayı verir?',o:['Sikloidal','Basit harmonik','Sabit ivme','Modifiye sinüs'],k:1,s:'Yalnızca kosinüs bölgesi kalır: a ∝ cos πx. Bu BHH\'dir; uçlarda ivme sıfır değildir.'}]},
+{t:'Basınç açısı ve taban dairesi',b:`<p><b>Basınç açısı φ</b>, temas normali (kamın takipçiye uyguladığı kuvvetin doğrultusu) ile takipçinin hareket yönü arasındaki açıdır. φ büyüdükçe kuvvetin yana düşen bileşeni artar; takipçi kılavuzda sıkışabilir. Ötelemeli takipçilerde genel kural <b>|φ| ≲ 30°</b>'dir.</p>
+<div class="eq">φ = atan((v − ε) / (d + s)), &nbsp; d = √(R<sub>p</sub>² − ε²), &nbsp; R<sub>p</sub> = R<sub>b</sub> + R<sub>f</sub> &nbsp; (v: mm/rad)</div>
+<p>Taban dairesini büyütmek φ'yi küçültür, ama kam da büyür. Kaçıklık ε, yükselmede φ'yi azaltırken inişte artırır. Tezgâhta turuncu çizgi temas normalini, kesikli çizgi ise hız yönünü gösterir. Paneldeki “R<sub>b</sub>'yi öneriye ayarla” düğmesi, φ ≤ 30° şartını sağlayan en küçük R<sub>b</sub> değerini bulur.</p>`,
+ tr:[['Küçük taban dairesi (φ > 30°)',{p:0,Rb:22,tab:'geo'}],['Kaçıklık ekle (ε = 10)',{p:0,Rb:30,e:10,tab:'geo'}]],
+ ex:[{g:()=>{const Rb=RN([30,40,50]),Rf=RN([8,10,12]),s=RN([5,10,12.7]),v=RN([16.17,20,25,32.34]),ph=Math.atan(v/(Rb+Rf+s))/D2R;return {q:`Makaralı öteleme takipçisi, ε = 0: R<sub>b</sub> = ${Rb}, R<sub>f</sub> = ${Rf} mm. Bir noktada s = ${s} mm ve v = ${v} mm/rad. φ kaç derecedir?`,a:ph,u:'°',s:`d = R<sub>p</sub> = ${Rb+Rf} mm → φ = atan(${v}/(${Rb+Rf}+${s})) = <b>${f2(ph,2)}°</b>`};}},
+     {g:()=>{const Rb=RN([30,40]),Rf=RN([10,12]),e=RN([5,8,10]),s=RN([8,12]),v=RN([20,28,32.34]),Rp=Rb+Rf,d=Math.sqrt(Rp*Rp-e*e),ph=Math.atan((v-e)/(d+s))/D2R;return {q:`Aynı tip takipçi, bu kez kaçıklık ε = ${e} mm: R<sub>b</sub> = ${Rb}, R<sub>f</sub> = ${Rf}, s = ${s} mm, v = ${v} mm/rad. φ kaç derecedir?`,a:ph,u:'°',s:`d = √(${Rp}² − ${e}²) = ${f2(d,3)} → φ = atan((${v}−${e})/(${f2(d,3)}+${s})) = <b>${f2(ph,2)}°</b>`};}}]},
+{t:'Eğrilik yarıçapı ve alt kesme',b:`<p><b>Makaralı takipçi:</b> kam yüzeyi, hatve eğrisinin R<sub>f</sub> kadar içeri ötelenmiş halidir. Hatve eğrisinin dışbükey bir bölgesinde eğrilik yarıçapı R<sub>f</sub>'den küçükse yüzey kendini keser. Buna <b>alt kesme</b> denir: sivri bir uç oluşur ve hareket bozulur. Pratik kural ρ<sub>min</sub> ≥ 2–3 R<sub>f</sub>'dir. İçbükey bölgelerde makara sığdığı sürece sorun yoktur.</p>
+<p><b>Düz tablalı takipçi:</b> kam yüzeyinin eğrilik yarıçapı ρ = R<sub>b</sub> + s + a'dır (a: mm/rad²). Profil ancak her yerde <b>ρ &gt; 0</b> ise oluşabilir. Ayrıca tablanın genişliği en az 2·|v|<sub>maks</sub> olmalıdır.</p>`,
+ tr:[['Düz tabla, küçük R_b (ρ < 0)',{p:0,fol:'flat',Rb:20,tab:'geo'}],['Büyük makara',{p:0,Rb:25,Rf:24,tab:'geo'}]],
+ ex:[{g:()=>{const s=RN([18,20,22.6]),a=RN([-50,-64.68,-80,-96]);return {q:`Düz tablalı takipçi. En kritik noktada s = ${s} mm, a = ${a} mm/rad². ρ > 0 için R<sub>b</sub> en az kaç mm olmalı?`,a:-(s+a),u:'mm',s:`ρ = R<sub>b</sub> + s + a > 0 → R<sub>b</sub> > −(${s} + (${a})) = <b>${f2(-(s+a),2)} mm</b> (pratikte birkaç mm pay bırakılır)`};}},
+     {mc:1,q:'Hatve eğrisinin dışbükey bölgesinde ρ = 15 mm ve makara yarıçapı R_f = 20 mm. Ne olur?',o:['Sorun yok','Alt kesme oluşur','Basınç açısı sıfırlanır','Takipçi sıçrar'],k:1,s:'ρ<sub>kam</sub> = ρ<sub>hatve</sub> − R<sub>f</sub> = −5 mm < 0 olur: yüzey kendini keser. Makarayı küçültün ya da R<sub>b</sub>\'yi büyütün.'}]},
+{t:'Dinamik: temas kuvveti ve sıçrama',b:`<p>Kuvvet kapalı bir sistemde yay takipçiyi kama bastırır. Rijit takipçi için basit model:</p>
+<div class="eq">F<sub>temas</sub> = m·A + F₀ + k·s &nbsp;&nbsp; (A: m/s², k: N/mm, s: mm)</div>
+<p>Takipçi yavaşlarken (A &lt; 0) ataleti onu kamdan uzaklaştırmaya çalışır. F &lt; 0 olursa takipçi kamdan ayrılır; buna <b>sıçrama</b> (jump) denir. A, ω² ile büyüdüğü için hızı iki katına çıkarmak atalet kuvvetini dört katına çıkarır.</p>
+<p>Çözümler: k'yı veya F₀'ı artırmak, hızı düşürmek, tepe ivmesi daha düşük bir yasa seçmek ya da şekil kapalı bir kam kullanmak.</p>`,
+ tr:[['240 dev/dak — sıçrama',{p:0,rpm:240,k:1,F0:5,tab:'dyn'}],['Ön yükü artır',{p:0,rpm:240,k:1,F0:40,tab:'dyn'}]],
+ ex:[{g:()=>{let m,A,k,s,F;do{m=RN([.5,1,1.5,2]);A=RN([-20,-30,-45,-60]);k=RN([.5,1,2]);s=RN([5,10,15]);F=-(m*A+k*s);}while(F<=1);return {q:`m = ${m} kg, kritik noktada A = ${A} m/s², s = ${s} mm, k = ${k} N/mm. Temasın korunması için gereken en küçük ön yük F₀ kaç N'dur?`,a:F,u:'N',s:`F = mA + F₀ + ks ≥ 0 → F₀ ≥ −(${m}·(${A}) + ${k}·${s}) = <b>${f2(F,2)} N</b>`};}},
+     {mc:1,q:'Kam hızı iki katına çıkarsa (yasa ve geometri aynı kalırken) atalet kuvveti kaç katına çıkar?',o:['2','4','8','Değişmez'],k:1,s:'A = ω²·a olduğundan atalet kuvveti ω² ile ölçeklenir: 2² = 4 kat.'}]},
+{t:'Salınımlı takipçi',b:`<p>Salınımlı takipçide makara, bir <b>pivot</b> etrafında dönen bir kolun ucundadır. C kam merkezi ile pivot arasındaki mesafe, L ise kol boyudur. Kolun başlangıç açısı ψ₀, makara merkezi taban (asal) daireye otururken kosinüs teoreminden bulunur:</p>
+<div class="eq">R<sub>p</sub>² = C² + L² − 2CL·cos ψ₀ &nbsp;&nbsp; ψ = ψ₀ + s/L &nbsp;&nbsp; Ω = V/L &nbsp; α = A/L</div>
+<p>Bu atölyede s, makara merkezinin <b>yay boyu</b> (mm) olarak kabul edilir; kolun açısal dönüşü Δψ = s/L'dir. Basınç açısı, temas normali ile makara merkezinin hız yönü (kola dik) arasındaki açıdır. Geometrinin geçerli olması için |C − L| &lt; R<sub>p</sub> &lt; C + L gerekir.</p>`,
+ tr:[['Salınımlı takipçi',{p:7,tab:'geo'}],['Kısa kol (L = 45)',{p:7,L:45,C:70,tab:'geo'}]],
+ ex:[{g:()=>{let C,L,Rp,c0;do{C=RN([70,80,100]);L=RN([50,60,70]);Rp=RN([40,50,60]);c0=(C*C+L*L-Rp*Rp)/(2*C*L);}while(Math.abs(c0)>=.98);const ps=Math.acos(c0)/D2R;return {q:`C = ${C} mm, L = ${L} mm, R<sub>p</sub> = ${Rp} mm. Başlangıç kol açısı ψ₀ kaç derecedir?`,a:ps,u:'°',s:`cos ψ₀ = (${C}² + ${L}² − ${Rp}²)/(2·${C}·${L}) = ${f2(c0,4)} → ψ₀ = <b>${f2(ps,2)}°</b>`};}},
+     {g:()=>{const s=RN([15,20,25.4,30]),L=RN([50,60,75]),d=s/L/D2R;return {q:`Makara merkezi ${s} mm'lik bir yay boyunca yükseliyor, kol boyu L = ${L} mm. Kol kaç derece döner?`,a:d,u:'°',s:`Δψ = s/L = ${s}/${L} = ${f2(s/L,4)} rad = <b>${f2(d,2)}°</b>`};}}]}
+];
+const inst={};let fromL=false;
+function exInst(li,ei){const k=li+'-'+ei;if(!inst[k]){const e=LESSONS[li].ex[ei];inst[k]=e.mc?e:e.g();}return inst[k];}
+function done(li){return LESSONS[li].ex.every((_,ei)=>S.prog[li+'-'+ei]);}
+function renderNav(){const n=LESSONS.filter((_,i)=>done(i)).length;
+  $('lnav').innerHTML=`<div class="prog"><span>${n} / ${LESSONS.length} ders tamamlandı</span><i style="width:${n/LESSONS.length*100}%"></i></div>`+
+    LESSONS.map((l,i)=>`<button data-l="${i}" aria-current="${i===S.lesson}"><span class="ln">${i+1}</span>${esc(l.t)}${done(i)?' <b class="ok">✓</b>':''}</button>`).join('');}
+function renderLesson(){
+  const li=S.lesson,L=LESSONS[li];
+  $('lbody').innerHTML=`<p class="note">Ders ${li+1} / ${LESSONS.length}</p><h3>${esc(L.t)}</h3>${L.b}
+  <div class="tryrow"><span>Tezgâhta dene:</span>${L.tr.map((t,i)=>`<button data-try="${i}">${esc(t[0])}</button>`).join('')}</div>
+  <h4>Pratik</h4>${L.ex.map((e,ei)=>{const x=exInst(li,ei),ok=S.prog[li+'-'+ei];
+    return `<div class="ex" data-e="${ei}"><p><span class="qn">S${ei+1}</span> ${x.q}${ok?' <b class="ok">✓</b>':''}</p>`+
+    (e.mc?`<div class="opts">${x.o.map((o,oi)=>`<label><input type="radio" name="o${ei}" value="${oi}"> ${o}</label>`).join('')}</div>`
+      :`<div class="exrow"><input type="text" inputmode="decimal" aria-label="Cevap" placeholder="Cevap"><span>${x.u}</span></div>`)+
+    `<div class="exrow"><button data-chk>Kontrol et</button>${e.mc?'':'<button data-new>Yeni soru</button>'}</div><p class="fb" aria-live="polite"></p>
+    <details><summary>Çözümü göster</summary><p>${x.s}</p></details></div>`;}).join('')}
+  <div class="exrow" style="justify-content:space-between;margin-top:18px">${li>0?'<button data-go="-1">← Önceki ders</button>':'<span></span>'}${li<LESSONS.length-1?'<button data-go="1" class="pri">Sonraki ders →</button>':''}</div>`;
+  renderNav();
+}
+const DEF={Rb:40,Rf:10,e:0,C:80,L:60,m:1,k:5,F0:30,mode:'time'};
+function tryCfg(c){Object.assign(S,DEF);const p=PRESETS[c.p];S.segs=p.segs.map(o=>({...o}));S.rpm=p.rpm;S.fol=p.fol||'roller';
+  const {p:_p,tab,_law,...rest}=c;Object.assign(S,rest);if(_law)S.segs.forEach(g=>{if(g.type!=='B')g.law=_law;});
+  S.theta=0;S.playing=true;$('preset').value='';update(true);fromL=true;if(tab)setTab(tab);document.querySelector('.bench').scrollIntoView({behavior:'smooth',block:'start'});}
+$('lnav').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;S.lesson=+b.dataset.l;renderLesson();save();$('lbody').scrollIntoView({block:'nearest'});});
+$('lbody').addEventListener('click',e=>{const t=e.target,li=S.lesson;
+  if(t.dataset.try!=null){tryCfg(LESSONS[li].tr[+t.dataset.try][1]);return;}
+  if(t.dataset.go){S.lesson=li+(+t.dataset.go);renderLesson();save();document.querySelector('.tabs').scrollIntoView({behavior:'smooth'});return;}
+  const box=t.closest('.ex');if(!box)return;const ei=+box.dataset.e,E=LESSONS[li].ex[ei],x=exInst(li,ei),fb=box.querySelector('.fb');
+  if(t.hasAttribute('data-new')){delete inst[li+'-'+ei];renderLesson();return;}
+  if(!t.hasAttribute('data-chk'))return;let ok=false;
+  if(E.mc){const r=box.querySelector('input:checked');if(!r){fb.textContent='Bir seçenek işaretleyin.';fb.className='fb warn';return;}ok=+r.value===x.k;}
+  else{const v=parseFloat(box.querySelector('input').value.replace(',','.').trim());if(!isFinite(v)){fb.textContent='Sayısal bir cevap yazın.';fb.className='fb warn';return;}
+    ok=Math.abs(v-x.a)<=Math.max(.015*Math.abs(x.a),.01);}
+  if(ok){fb.textContent='Doğru! '+(E.mc?'':'(beklenen ≈ '+f2(x.a,4)+' '+x.u+')');fb.className='fb ok';S.prog[li+'-'+ei]=1;save();renderNav();}
+  else{fb.textContent=E.mc?'Tekrar deneyin ya da çözüme bakın.':'Tam değil. Birimleri ve radyan dönüşümünü kontrol edin; çözüme bakabilirsiniz.';fb.className='fb bad';}});
+$('lbody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.ex input[type=text]')){e.target.closest('.ex').querySelector('[data-chk]').click();}});
+function setTab(t){S.tab=t;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));
+  document.querySelectorAll('.tab').forEach(x=>x.hidden=x.id!=='t-'+t);$('backL').hidden=t==='learn'||!fromL;dirty=true;save();}
+$('backL').addEventListener('click',()=>{setTab('learn');$('lbody').scrollIntoView({behavior:'smooth',block:'start'});});
+if(!LESSONS[S.lesson])S.lesson=0;
+renderLesson();
+
+update(true);
+setTab(S.tab);
+
+let last=performance.now(),cmpKey='';
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(S.playing){S.theta=(S.theta+dt*S.rpm*6*S.speed)%P.total;$('th').value=S.theta;dirty=true;}
+  if(dirty){const C=css();drawCam(C);live(stateAt(S.theta));drawCharts(C);
+    if(S.tab==='cmp'){const k=JSON.stringify([S.cmp,S.sb,S.sc,document.documentElement.dataset.theme,innerWidth]);if(k!==cmpKey||!S.playing){cmpKey=k;renderCmp(C);}}
+    dirty=false;}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

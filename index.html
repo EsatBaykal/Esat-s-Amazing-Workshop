@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mühendislik Araçları</title>
+<meta name="description" content="Tarayıcıda çalışan mühendislik araçları: FS 2027 şasi kural kontrolü, turbojet tasarımı, Mohr çemberi ve kam tasarımı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f2ee,#0e0f11);--card:light-dark(#ffffff,#17191c);--ink:light-dark(#121316,#eceae4);
+--mute:light-dark(#5f626a,#979aa2);--line:light-dark(#dcdad3,#2a2d32);--acc:#ff4f00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,18px)}
+header{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+.tag{font:500 12px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font:700 clamp(36px,6vw,68px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em;margin:12px 0 16px;max-width:14ch}
+header p{color:var(--mute);max-width:56ch;margin:0;font-size:17px}
+h2{font:600 13px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:48px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tool{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.tool:hover{border-color:var(--acc);transform:translateY(-2px)}
+.tool:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.no{font:500 12px "IBM Plex Mono",monospace;color:var(--mute)}
+.tool h3{font:600 22px/1.15 "Space Grotesk",sans-serif;margin:0}
+.tool p{margin:0;color:var(--mute);font-size:15px;flex:1}
+.go{font:500 13px "IBM Plex Mono",monospace;color:var(--acc)}
+.sub{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.sub a{font:500 12.5px "IBM Plex Mono",monospace;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 10px;text-decoration:none}
+.sub a:hover{border-color:var(--acc)}
+.tool.feat{grid-column:1/-1}
+@media(min-width:760px){.tool.feat{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:24px}.feat h3{font-size:30px}}
+footer{margin:64px 0 0;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--mute);font-size:13.5px}
+@media(prefers-reduced-motion:reduce){.tool{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="tag">Tarayıcıda çalışır · kurulum yok</div>
+  <h1>Mühendislik araçları</h1>
+  <p>Tasarım, hesap ve öğrenme için interaktif atölyeler. Hepsi doğrudan tarayıcıda çalışır, veriler yalnızca senin cihazında kalır.</p>
+</div></header>
+
+<main class="wrap">
+  <h2>Formula Student</h2>
+  <div class="grid">
+    <a class="tool feat" href="tools/sasi-kural-kontrol/">
+      <div><span class="no">01</span><h3>FS 2027 Şasi Kural Kontrolü</h3></div>
+      <div><p>OGÜ Racing şasisini FS 2027 kurallarına göre kontrol et; 3B görünüm, gerilme analizi, arşiv ve SolidWorks/CAD dışa aktarımı.</p><span class="go">Aç →</span></div>
+    </a>
+  </div>
+
+  <h2>Tahrik</h2>
+  <div class="grid">
+    <div class="tool feat">
+      <div><span class="no">02</span><h3><a href="tools/turbojet-atolyesi/" style="color:inherit;text-decoration:none">Turbojet Tasarım Atölyesi</a></h3></div>
+      <div><p>Küçük bir turbojet motorunu baştan sona tasarla. Atölyeye bağlı iki yardımcı araç da burada.</p>
+        <div class="sub"><a href="tools/turbojet-atolyesi/">Atölye →</a><a href="tools/turbojet-cevrim/">Çevrim hesaplayıcı</a><a href="tools/turbojet-3b-kesit/">3B kesit</a></div></div>
+    </div>
+  </div>
+
+  <h2>Mekanik</h2>
+  <div class="grid">
+    <a class="tool" href="tools/mohr-cemberi/">
+      <span class="no">03</span><h3>Mohr Çemberi Hesaplayıcı</h3>
+      <p>Düzlem gerilme: asal gerilmeler, maksimum kayma ve sürüklenebilir çember ile döndürülmüş eleman.</p><span class="go">Aç →</span>
+    </a>
+    <a class="tool" href="tools/kam-tasarimi/">
+      <span class="no">04</span><h3>Kam Tasarım Atölyesi</h3>
+      <p>Hareket programı, SVAJ diyagramları, basınç açısı, eğrilik ve takipçi dinamiği; dersler ve pratik soruları ile.</p><span class="go">Aç →</span>
+    </a>
+  </div>
+</main>
+
+<footer><div class="wrap">Tüm hesaplar tarayıcıda yapılır; sunucuya veri gönderilmez.</div></footer>
+</body>
+</html>

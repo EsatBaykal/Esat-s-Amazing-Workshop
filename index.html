@@ -72,7 +72,7 @@ html,body{overflow-x:clip}
 @media(max-width:860px){.hrow{grid-template-columns:minmax(0,1fr)}}
 h1{margin:0;font:800 clamp(30px,6.4vw,92px)/1 Unbounded,sans-serif;letter-spacing:-.035em}
 h1 span{display:block}
-h1 .l2{margin-top:.04em;color:transparent;background:repeating-linear-gradient(-45deg,var(--ink) 0 2.2px,transparent 2.2px 7px);-webkit-background-clip:text;background-clip:text}
+h1 .l2{margin-top:.04em;color:transparent;--hatch:repeating-linear-gradient(-45deg,var(--ink) 0 2.2px,transparent 2.2px 7px);background:var(--hatch);-webkit-background-clip:text;background-clip:text}
 .sub{margin:0;color:var(--mute);font-size:clamp(16.5px,1.5vw,19px);max-width:50ch;padding-left:16px;border-left:2px solid var(--mark)}
 
 /* seçenekler */
@@ -146,7 +146,7 @@ main{flex:1;padding-bottom:56px}
 @media(max-width:520px){
   .tile{grid-template-columns:minmax(0,1fr)}
   .fig{height:150px;min-height:0;border-right:0;border-bottom:1px solid var(--rule)}
-  h1 .l2{background:repeating-linear-gradient(-45deg,var(--ink) 0 1.9px,transparent 1.9px 3.4px);-webkit-background-clip:text;background-clip:text}
+  h1 .l2{--hatch:repeating-linear-gradient(-45deg,var(--ink) 0 1.9px,transparent 1.9px 3.4px);background:var(--hatch);-webkit-background-clip:text;background-clip:text}
   .right .navl{display:none}
   .brand{font-size:12.5px}
 }
@@ -196,6 +196,31 @@ main{flex:1;padding-bottom:56px}
 .g-dcap{flex:1;color:var(--mute);font-size:14.5px}
 .g-bar button{min-width:44px;min-height:44px;border:1px solid var(--rule);border-radius:3px;background:var(--sheet);color:var(--ink);font:700 18px Manrope,sans-serif;cursor:pointer}
 .g-bar button:hover{border-color:var(--mark)}
+/* atış sekansı */
+.g-seq{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;border:1px solid var(--rule);border-radius:3px;background:var(--sheet);overflow:hidden}
+.seq-main{position:relative;display:block;padding:0;border:0;background:#000;aspect-ratio:4/5;max-height:640px;width:100%;cursor:zoom-in;overflow:hidden}
+.seq-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.seq-main img.on{opacity:1}
+.seq-side{display:flex;flex-direction:column;gap:14px;padding:clamp(20px,3vw,40px);border-left:1px solid var(--rule);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.seq-k{margin:0;font:600 13px Manrope,sans-serif;letter-spacing:.08em;color:var(--mute)}
+.seq-k b{font:700 40px/1 Unbounded,sans-serif;color:var(--mark);letter-spacing:-.02em;margin-right:4px;vertical-align:-6px}
+.seq-side h3{margin:0;font:700 clamp(24px,2.8vw,34px)/1.05 Unbounded,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
+.seq-t{margin:0;color:var(--mute);max-width:40ch}
+.seq-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:auto}
+.seq-strip button{padding:0;border:1px solid var(--rule);border-radius:2px;background:#000;aspect-ratio:2/3;overflow:hidden;cursor:pointer;opacity:.5;transition:opacity .25s,border-color .25s,transform .25s}
+.seq-strip button img{width:100%;height:100%;object-fit:cover;display:block}
+.seq-strip button[aria-current]{opacity:1;border-color:var(--mark);transform:translateY(-4px)}
+.seq-strip button:hover{opacity:.9}
+.seq-bar{height:2px;background:var(--rule)}
+.seq-bar i{display:block;height:100%;width:20%;background:var(--mark);transition:width .35s}
+.seq-pp{align-self:flex-start;min-height:40px;padding:0 16px;border:1px solid var(--rule);border-radius:3px;background:transparent;color:var(--ink);font:700 14px Manrope,sans-serif;cursor:pointer}
+.seq-pp:hover{border-color:var(--mark)}
+@media(max-width:760px){.g-seq{grid-template-columns:minmax(0,1fr)}.seq-main{aspect-ratio:3/4;max-height:520px}.seq-side{border-left:0;border-top:1px solid var(--rule)}}
+/* galeri açılma perdesi */
+.fx .g-item.rv{opacity:1;transform:none}
+.fx .g-item.rv img{clip-path:inset(0 0 100% 0);transform:scale(1.08);transition:clip-path 1s cubic-bezier(.7,0,.2,1) var(--d,0ms),transform 1.4s cubic-bezier(.2,.7,.2,1) var(--d,0ms),filter .3s}
+.fx .g-item.rv.in-v img{clip-path:inset(0 0 0 0);transform:none}
+.fx .g-item.rv.in-v:hover img{transform:scale(1.035)}
 .sig{display:flex;align-items:center;gap:20px}
 .sig img{height:40px;width:auto;opacity:.82;transition:opacity .2s}
 .sig img:hover{opacity:1}
@@ -473,6 +498,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
 })();
 </script>
 <script src="assets/gallery.js"></script>
+<script src="assets/fx.js"></script>
 <script>
 (function(){
   var bp=document.querySelector('.bp');if(!bp)return;

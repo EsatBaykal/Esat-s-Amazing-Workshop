@@ -1,32 +1,22 @@
 [
   {
-    "type": "photo",
-    "src": "cv/img/teknofest-2025-atis.jpg",
-    "tr": "TEKNOFEST 2025 · atış anı",
-    "en": "TEKNOFEST 2025 · lift-off"
+    "type": "sequence",
+    "frames": ["media/atis-1.jpg", "media/atis-2.jpg", "media/atis-3.jpg", "media/atis-4.jpg", "media/atis-5.jpg"],
+    "tr": "Atış sekansı",
+    "en": "Launch sequence",
+    "trText": "Ateşlemeden irtifaya, art arda çekilmiş beş kare.",
+    "enText": "From ignition to altitude in five consecutive frames."
   },
-  {
-    "type": "photo",
-    "src": "cv/img/teknofest-2025-takim.jpg",
-    "tr": "Günaltay takımı, TEKNOFEST 2025 atış alanı",
-    "en": "Team Günaltay at the TEKNOFEST 2025 launch site"
-  },
-  {
-    "type": "photo",
-    "src": "cv/img/teknofest-2025-roket.jpg",
-    "tr": "Roketle atış alanında",
-    "en": "With the rocket at the launch site"
-  },
-  {
-    "type": "photo",
-    "src": "cv/img/tei-staji.jpg",
-    "tr": "TEİ stajı",
-    "en": "TEI internship"
-  },
-  {
-    "type": "photo",
-    "src": "cv/img/roketsan-staji.jpg",
-    "tr": "ROKETSAN stajı",
-    "en": "ROKETSAN internship"
-  }
+  { "type": "photo", "src": "media/rampa.jpg", "tr": "Roket rampada, TEKNOFEST 2025", "en": "Rocket on the rail, TEKNOFEST 2025" },
+  { "type": "photo", "src": "media/ateslemede-rampa.jpg", "tr": "Ateşleme anı", "en": "Ignition" },
+  { "type": "photo", "src": "media/takim-teknofest-2025.jpg", "tr": "Günaltay takımı, TEKNOFEST 2025 atış alanı", "en": "Team Günaltay at the TEKNOFEST 2025 launch site" },
+  { "type": "photo", "src": "media/bismillah.jpg", "tr": "Bismillah!", "en": "Here we go!" },
+  { "type": "photo", "src": "media/takim-selfie.jpg", "tr": "Atış alanında takımla", "en": "With the team at the launch site" },
+  { "type": "photo", "src": "media/atis-alanina-yuruyus.jpg", "tr": "Atış alanına yürüyüş, TEKNOFEST 2025", "en": "Walking out to the launch area, TEKNOFEST 2025" },
+  { "type": "photo", "src": "media/roketle.jpg", "tr": "Roketle bir kare", "en": "With the rocket" },
+  { "type": "photo", "src": "media/takim-ve-roketler.jpg", "tr": "Takım ve roketler", "en": "The team and the rockets" },
+  { "type": "photo", "src": "media/yarisma-alani.jpg", "tr": "Yarışma alanında", "en": "At the competition area" },
+  { "type": "photo", "src": "media/roketsan-tabela.jpg", "tr": "Atış alanında", "en": "At the launch site" },
+  { "type": "photo", "src": "cv/img/tei-staji.jpg", "tr": "TEİ stajı", "en": "TEI internship" },
+  { "type": "photo", "src": "cv/img/roketsan-staji.jpg", "tr": "ROKETSAN stajı", "en": "ROKETSAN internship" }
 ]

@@ -25,6 +25,7 @@
     var g = cv.getContext('2d'), W = 0, H = 0, on = false, K = 1, GY = 0, clock = 0;
     var drones = [], missiles = [], flares = [], booms = [], tracers = [], jets = [], vehicles = [], respawn = [], puffs = [], wrecks = [], sparks = [];
 
+    this.width = function () { return on ? W : 0; };
     this.resize = function (w) {
       on = w >= 130; cv.style.display = on ? 'block' : 'none'; if (!on) return;
       var dpr = Math.min(2, devicePixelRatio || 1); W = Math.floor(w); H = innerHeight;
@@ -63,6 +64,25 @@
       drones.splice(i, 1); boom(d.x, d.y, true); respawn.push(rnd(3, 6));
       wrecks.push({ x: d.x, y: d.y, vx: Math.cos(d.a) * d.v * .6, vy: -10, rot: d.a, vr: rnd(-6, 6), p: 0 });
     }
+    /* tıklanan yerdeki İHA, jet, roket ya da yer aracı patlar */
+    this.hit = function (x, y) {
+      if (!on) return false;
+      var p = { x: x, y: y }, R = 16 * K, hitAny = false;
+      drones.slice().forEach(function (d) { if (dist(p, d) < R) { kill(d); hitAny = true; } });
+      jets.forEach(function (j) {
+        if (j.off <= 0 && dist(p, j) < R) {
+          boom(j.x, j.y, true); boom(j.x + rnd(-6, 6), j.y + rnd(-6, 6), false); hitAny = true;
+          wrecks.push({ x: j.x, y: j.y, vx: Math.cos(j.a) * j.v * .35, vy: Math.sin(j.a) * j.v * .2 - 10, rot: j.a, vr: rnd(-8, 8), p: 0, jet: true });
+          j.off = rnd(3, 6);
+        }
+      });
+      for (var i = missiles.length - 1; i >= 0; i--) if (dist(p, missiles[i]) < R) { boom(missiles[i].x, missiles[i].y, false); missiles.splice(i, 1); hitAny = true; }
+      vehicles.forEach(function (V) {
+        if (V.dead > 0) return;
+        if (Math.abs(x - V.x) < 26 * K && y > GY - 34 * K && y < GY + 8) { V.dead = rnd(6, 9); boom(V.x, GY - 10 * K, true); dust(V.x, 12); hitAny = true; }
+      });
+      return hitAny;
+    };
     function nearestDrone(p) { var best = null, bd = 1e9; drones.forEach(function (d) { var k = dist(p, d); if (k < bd) { bd = k; best = d; } }); return best; }
     function muzzle(V) { var px = V.x - 6 * K * V.face, py = GY - 14 * K; return { x: px + Math.cos(V.el) * 24 * K, y: py + Math.sin(V.el) * 24 * K, px: px, py: py }; }
     function dust(x, n) { for (var q = 0; q < n; q++) puff(x + rnd(-18, 18) * K, GY - 2, rnd(2, 4), rnd(8, 14), rnd(1, 1.8), .35, '#6b7687', rnd(-14, 14), rnd(-10, -3)); }
@@ -99,6 +119,7 @@
       /* yer araçları */
       var target = drones.filter(function (d) { return d.y > 24; })[0] || null;
       vehicles.forEach(function (V) {
+        if (V.dead > 0) { V.dead -= dt; if (V.dead < 1.2 && Math.random() < .3) puff(V.x + rnd(-10, 10), GY - 6, 2, 6, 1.6, .3); return; }
         if (V.kind === 'R') { V.ph += dt * (target ? 1.2 : 2.2); V.lock = target; return; }
         V.t -= dt; V.flash = Math.max(0, V.flash - dt);
         var mz = muzzle(V), aim = target ? Math.atan2(target.y - mz.py, target.x - mz.px) : -Math.PI / 2 - .3 * V.face;
@@ -277,7 +298,7 @@
       g.globalAlpha = .25; g.setLineDash([2, 7]); line(0, GY + 5, W, GY + 5); g.setLineDash([]); g.globalAlpha = 1;
       puffs.forEach(function (u) { g.globalAlpha = u.a0 * (1 - u.t / u.life); g.fillStyle = u.col; g.beginPath(); g.arc(u.x, u.y, u.r, 0, TAU); g.fill(); });
       g.globalAlpha = 1;
-      vehicles.forEach(function (V) { if (V.kind === 'R') drawRadar(V); else drawLauncher(V); });
+      vehicles.forEach(function (V) { if (V.dead > 0) return; if (V.kind === 'R') drawRadar(V); else drawLauncher(V); });
       drones.forEach(drawDrone);
       wrecks.forEach(drawWreck);
       jets.forEach(drawJet);
@@ -313,4 +334,10 @@
     requestAnimationFrame(loop);
   })(0);
   window.__skies = { L: L, R: R };
+  /* sayfadaki tıklama koordinatını iki şeride gönder */
+  window.ewSkyHit = function (cx, cy) {
+    if (!enabled) return false;
+    var a = L.hit(cx, cy), wr = R.width ? R.width() : 0, b = R.hit(cx - (innerWidth - wr), cy);
+    return a || b;
+  };
 })();

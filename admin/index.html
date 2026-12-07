@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QrL3FWkRTMOFapUWOnFravm+/6z0n2ixqZtXJTQENVw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.goatcounter.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Panel · Esat'ın Atölyesi</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23ff5a1f'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%230a0e15' stroke-width='3'/%3E%3Cpath d='M8 16h16' stroke='%230a0e15' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
@@ -267,6 +269,8 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
 <script>
 (function () {
   'use strict';
+  /* başka bir sitenin çerçevesi içinde açılmaz (tıklama tuzağına karşı) */
+  if (window.top !== window.self) { document.documentElement.innerHTML = ''; try { window.top.location = window.self.location.href; } catch (e) { /* yok */ } return; }
   var $ = function (id) { return document.getElementById(id); };
   var store = function () { try { return JSON.parse(localStorage.getItem('ew-admin') || sessionStorage.getItem('ew-admin') || 'null'); } catch (e) { return null; } };
   var cred = store(), days = 7, busy = false;
@@ -643,6 +647,8 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       c = { code: code, key: key };
     }
     if (p1.length < 12) return showErr('Şifre en az 12 karakter olmalı.', 'err2');
+    var kinds = [/[a-zçğıöşü]/, /[A-ZÇĞİÖŞÜ]/, /[0-9]/, /[^A-Za-z0-9çğıöşüÇĞİÖŞÜ]/].filter(function (r) { return r.test(p1); }).length;
+    if (kinds < 3 || /(.)\1{3,}/.test(p1) || /1234|qwer|asdf|şifre|sifre|password|esat|baykal/i.test(p1)) return showErr('Şifre tahmin edilebilir görünüyor. Küçük harf, büyük harf, rakam ve işaretten en az üçünü kullan; adını ya da 1234 gibi dizileri kullanma.', 'err2');
     if (p1 !== p2) return showErr('Şifreler aynı değil.', 'err2');
     var btn = $('setupBtn'); btn.disabled = true; btn.textContent = 'Anahtar deneniyor…';
     try {

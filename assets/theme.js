@@ -85,7 +85,7 @@
   }
   var css = document.createElement('style');
   css.textContent = [
-    '.brand svg rect{fill:var(--mark)}',
+    '.brand svg rect,.brand svg .lg-bg{fill:var(--mark)}',
     '.thm{position:relative}',
     '.thm-b{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;border:1px solid var(--rule);border-radius:3px;background:var(--sheet);color:var(--ink);font:700 14px Manrope,sans-serif;cursor:pointer}',
     '.thm-b:hover{border-color:var(--ink)}',

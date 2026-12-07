@@ -289,6 +289,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
       </ul>
       <div class="acts">
         <a class="btn" href="cv/" data-en="View full CV">CV'nin tamamını gör</a>
+        <a class="btn ghost" id="cvdl" href="cv/Esat_Baykal_CV_TR.pdf" download data-en="Download resume (PDF)">CV'yi indir (PDF)</a>
         <a class="btn ghost" href="mailto:esatbaykal00@gmail.com">esatbaykal00@gmail.com</a>
         <a class="btn ghost" href="https://www.linkedin.com/in/esat-baykal" rel="noopener">LinkedIn</a>
       </div>
@@ -315,6 +316,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
     document.documentElement.lang=l;
     els.forEach(function(e){e.textContent=e.dataset[l]});
     document.title=titles[l];
+    var d=document.getElementById('cvdl');if(d)d.href=l==='en'?'cv/Esat_Baykal_Resume_EN.pdf':'cv/Esat_Baykal_CV_TR.pdf';
     [].forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.setAttribute('aria-pressed',b.dataset.lang===l)});
     try{localStorage.setItem('ew-lang',l)}catch(_){}
   }

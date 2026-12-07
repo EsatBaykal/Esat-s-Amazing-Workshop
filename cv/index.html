@@ -28,8 +28,15 @@ a{color:var(--cobalt)}
 .brand{display:flex;align-items:center;gap:10px;font:800 16px/1 Archivo,sans-serif;font-stretch:112%;color:var(--ink);text-decoration:none}
 .brand svg{width:30px;height:30px;flex:none}
 .tools{display:flex;align-items:center;gap:8px}
-.pbtn{font:700 14px "Atkinson Hyperlegible",sans-serif;min-height:38px;padding:0 14px;border:1px solid var(--rule);border-radius:20px;background:var(--sheet);color:var(--ink);cursor:pointer}
+.pbtn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:700 14px "Atkinson Hyperlegible",sans-serif;min-height:38px;padding:0 14px;border:1px solid var(--rule);border-radius:20px;background:var(--sheet);color:var(--ink);cursor:pointer}
 .pbtn:hover{border-color:var(--ink)}
+.pbtn svg{width:16px;height:16px}
+.dls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dls a{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:10px;border:1px dashed var(--rule);color:var(--ink);text-decoration:none;font-size:15px}
+.dls a:hover{border-color:var(--ink);border-style:solid}
+.dls svg{width:18px;height:18px}
+.dls small{color:var(--mute)}
+@media(max-width:520px){.bar .pbtn span{display:inline}}
 .lang{display:flex;border:1px solid var(--rule);border-radius:20px;background:var(--sheet);padding:3px}
 .lang button{font:700 14px "Atkinson Hyperlegible",sans-serif;min-width:46px;min-height:32px;border:0;border-radius:16px;background:none;color:var(--mute);cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
@@ -99,7 +106,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
 @media print{
   :root{color-scheme:light}
   body{background:#fff;font-size:11pt}
-  .bar,.gallery-sec,footer,#ew-home{display:none!important}
+  .bar,.dls,.gallery-sec,footer,#ew-home{display:none!important}
   .id{background:none;padding-top:0;grid-template-columns:110px minmax(0,1fr);align-items:center}
   .photo{width:110px}
   h1{font-size:40pt}
@@ -120,7 +127,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
       <span lang="tr">Esat'ın Atölyesi</span><span lang="en">Esat's Workshop</span>
     </a>
     <div class="tools">
-      <button type="button" class="pbtn" id="print"><span lang="tr">PDF olarak kaydet</span><span lang="en">Save as PDF</span></button>
+      <a class="pbtn" lang="tr" href="Esat_Baykal_CV_TR.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>CV'yi indir</a>
+      <a class="pbtn" lang="en" href="Esat_Baykal_Resume_EN.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download resume</a>
       <div class="lang" role="group" aria-label="Dil / Language">
         <button type="button" data-lang="tr" aria-pressed="true">TR</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -138,6 +146,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
         <a class="pri" href="mailto:esatbaykal00@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>esatbaykal00@gmail.com</a>
         <a href="https://www.linkedin.com/in/esat-baykal" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4v-11Z"/></svg>LinkedIn</a>
         <a href="https://github.com/EsatBaykal" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a>
+      </div>
+      <div class="dls">
+        <a href="Esat_Baykal_CV_TR.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span lang="tr">Türkçe CV</span><span lang="en">Turkish CV</span> <small>PDF · 4 <span lang="tr">sayfa</span><span lang="en">pages</span></small></a>
+        <a href="Esat_Baykal_Resume_EN.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span lang="tr">İngilizce Resume</span><span lang="en">English resume</span> <small>PDF · 2 <span lang="tr">sayfa</span><span lang="en">pages</span></small></a>
       </div>
     </div>
   </div>
@@ -341,7 +353,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
   var q=new URLSearchParams(location.search).get('lang'),saved=null;try{saved=localStorage.getItem('ew-lang')}catch(_){}
   setLang(q==='en'||q==='tr'?q:saved||((navigator.language||'tr').slice(0,2)==='tr'?'tr':'en'));
   [].forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.addEventListener('click',function(){setLang(b.dataset.lang)})});
-  document.getElementById('print').addEventListener('click',function(){window.print()});
 })();
 </script>
 </body>

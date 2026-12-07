@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B0L3C/vP0TcQmm7GfUW4nqKn2SbD1w0YP/gLMwpe98w='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.goatcounter.com https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wuzk9Nf2TR7Y4brJlqLGYLZbnq2X+h3cEok9TTEQxBc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.goatcounter.com https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Panel · Esat'ın Atölyesi</title>
 <link rel="icon" href="../assets/logo-e.svg" type="image/svg+xml">
@@ -75,6 +75,18 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
 .live .lv-p h3{margin:0 0 8px;font:600 12.5px Manrope,sans-serif;color:var(--mute)}
 .live .btn.sm{min-height:32px;padding:0 12px;font-size:13px;margin-left:auto}
 @media(max-width:760px){.live{grid-template-columns:minmax(0,1fr)}.live .lv-p{border-left:0;border-top:1px solid var(--rule)}}
+/* haftalık özet */
+.week{margin-bottom:14px}
+.wk-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:start}
+.wk-n b{display:block;font:700 40px/1 Unbounded,sans-serif}
+.wk-n span{display:block;color:var(--mute);margin-top:6px}
+.wk-n em{display:inline-block;margin-top:10px;font-style:normal;font-weight:800;font-size:14px;padding:3px 8px;border-radius:3px}
+.wk-n em.up{background:rgba(95,224,160,.15);color:#5fe0a0}.wk-n em.down{background:rgba(255,107,107,.15);color:var(--bad)}.wk-n em.flat{color:var(--mute);border:1px solid var(--rule)}
+.wk-l{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.wk-l li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;font-size:14.5px}
+.wk-l li>b{color:var(--mute);font-weight:700;font-size:13px}
+.week .btn.sm{min-height:32px;padding:0 12px;font-size:13px}
+@media(max-width:700px){.wk-grid{grid-template-columns:1fr}.wk-l li{grid-template-columns:1fr;gap:2px}}
 /* kartlar */
 .card{background:var(--sheet);border:1px solid var(--rule);border-radius:3px;padding:16px 18px;min-width:0}
 .card h2{margin:0 0 12px;font:600 14px Unbounded,sans-serif;letter-spacing:.02em;text-transform:uppercase;display:flex;justify-content:space-between;gap:10px}
@@ -212,6 +224,15 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       <div class="num"><b id="lvThree">–</b><span>Son 3 saatte</span></div>
     </div>
     <div class="lv-p"><h3>Son 3 saatte nereye baktılar</h3><ul class="list" id="lvPages"></ul></div>
+  </section>
+
+  <section class="card week" aria-labelledby="wk-h">
+    <h2 id="wk-h">Haftalık özet <small id="wkRange"></small></h2>
+    <div class="wk-grid">
+      <div class="wk-n"><b id="wkVis">–</b><span>ziyaretçi</span><em id="wkDelta"></em></div>
+      <ul class="wk-l" id="wkList"></ul>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn sm" type="button" id="wkCopy">Özeti kopyala</button></div>
   </section>
 
   <div class="kpis" id="kpis">
@@ -375,6 +396,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     if (m && m[1] === 'sertifika') return ['Sertifikalar', m[2]];
     if (m && m[1] === 'galeri') return ['Galeri', m[2]];
     if (m && m[1] === 'indirme') return CVFILE.test(m[2]) ? ['CV', 'PDF indirildi'] : ['Sertifikalar', 'PDF indirildi'];
+    if (/^(renk teması|oyun)/.test(p)) return ['Oyun ve tema', p.replace(/^renk teması: /, 'Tema: ')];
     return ['İletişim', p];
   }
   function areas(hits) {
@@ -483,6 +505,44 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     } finally { busy = false; $('dash').classList.remove('loading'); }
   }
 
+
+
+  /* ---- haftalık özet: son 7 gün ve önceki 7 gün ---- */
+  var weekText = '';
+  async function week() {
+    try {
+      var end = new Date(); end.setMinutes(0, 0, 0); end.setHours(end.getHours() + 1);
+      var s1 = new Date(end); s1.setDate(s1.getDate() - 7); var s0 = new Date(s1); s0.setDate(s0.getDate() - 7);
+      var cur = await api('stats/total', { start: iso(s1), end: iso(end) });
+      var prev = await api('stats/total', { start: iso(s0), end: iso(s1) });
+      var hits = await api('stats/hits', { start: iso(s1), end: iso(end), limit: 100 });
+      var refs = await api('stats/toprefs', { start: iso(s1), end: iso(end), limit: 3 });
+      var v1 = cur.total - (cur.total_events || 0), v0 = prev.total - (prev.total_events || 0);
+      var all = hits.hits || [], pages = all.filter(function (h) { return !h.event; }), ev = all.filter(function (h) { return h.event; });
+      var pick = function (re) { return ev.filter(function (h) { return re.test(h.path); }); };
+      var sum = function (a) { return a.reduce(function (t, h) { return t + h.count; }, 0); };
+      var ent = pick(/^(?:turbojet|araç) girişi: /).map(function (h) { return h.path.replace(/^(?:turbojet|araç) girişi: /, '') + (h.count > 1 ? ' (' + h.count + ')' : ''); });
+      var dl = pick(/^indirme: /), th = pick(/^renk teması: /).sort(function (a, b) { return b.count - a.count; });
+      var rows = [
+        ['En çok bakılan', pages.slice(0, 3).map(function (h) { return pageName(h.path) + ' (' + h.count + ')'; }).join(', ') || '–'],
+        ['Kilitli araç girişleri', ent.join(', ') || 'yok'],
+        ['İndirmeler', dl.length ? sum(dl) + ' kişi · ' + dl.slice(0, 2).map(function (h) { return h.path.replace(/^indirme: /, ''); }).join(', ') : 'yok'],
+        ['Mesaj ve kod istekleri', (sum(pick(/^iletişim formu: /)) + ' mesaj, ' + sum(pick(/^kod isteği/)) + ' kod isteği')],
+        ['Nereden geldiler', (refs.stats || []).map(function (r) { return (r.name || 'Doğrudan') + ' (' + r.count + ')'; }).join(', ') || '–'],
+        ['Sevilen renk teması', th.length ? th[0].path.replace(/^renk teması: /, '') + ' (' + th[0].count + ')' : '–']
+      ];
+      $('wkVis').textContent = fmt(v1);
+      var d = $('wkDelta'), pct = v0 ? Math.round((v1 - v0) / v0 * 100) : null;
+      d.className = pct === null ? 'flat' : pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat';
+      d.textContent = pct === null ? 'geçen hafta veri yok' : (pct > 0 ? '▲ %' + pct : pct < 0 ? '▼ %' + -pct : '= aynı') + ' geçen haftaya göre';
+      var f = function (x) { return x.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }); };
+      $('wkRange').textContent = f(s1) + ' – ' + f(new Date());
+      var ul = $('wkList'); ul.textContent = '';
+      rows.forEach(function (r) { var li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span'); b.textContent = r[0]; sp.textContent = r[1]; li.appendChild(b); li.appendChild(sp); ul.appendChild(li); });
+      weekText = 'Haftalık özet (' + $('wkRange').textContent + ')\nZiyaretçi: ' + v1 + ' (' + d.textContent + ')\n' + rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n');
+    } catch (e) { $('wkRange').textContent = e.message; }
+  }
+  $('wkCopy').addEventListener('click', function () { var b = $('wkCopy'); (navigator.clipboard ? navigator.clipboard.writeText(weekText) : Promise.reject()).then(function () { b.textContent = 'Kopyalandı'; setTimeout(function () { b.textContent = 'Özeti kopyala'; }, 1400); }, function () {}); });
 
   /* ---- canlı: GoatCounter ziyaretleri ~10 sn içinde işler; panel 30 sn'de bir sorar ---- */
   var LIVE_MS = 30000, liveOn = true, liveT = 0, liveBusy = false, ticks = 0;
@@ -810,7 +870,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     view('dash');
     $('gcLink').href = 'https://' + cred.code + '.goatcounter.com/';
     $('sub').textContent = cred.code + '.goatcounter.com · anonim ziyaret istatistikleri';
-    liveUi(); load().then(function () { liveTick(); liveSchedule(); tjInit(); });
+    liveUi(); load().then(function () { liveTick(); liveSchedule(); week(); tjInit(); });
   }
   function logout() {
     clearTimeout(liveT); cred = null; TJ.acc = TJ.cek = TJ.own = TJ.reg = null; $('tjNew').hidden = true; try { localStorage.removeItem('ew-admin'); sessionStorage.removeItem('ew-admin'); } catch (e) { /* yok */ }

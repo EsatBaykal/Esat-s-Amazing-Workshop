@@ -32,4 +32,4 @@ tools/kam-tasarimi/              Kam Tasarım Atölyesi
 - Şasi aracındaki **arşiv**, sitede tarayıcının kendi hafızasında (localStorage) tutulur. Kayıtlar yalnızca o cihazda ve o tarayıcıda görünür. Takımla paylaşmak için **JSON dışa aktar / içe aktar** özelliğini kullanın.
 - PDF, PNG ve ZIP indirmeleri normal tarayıcı indirmesi olarak çalışır.
 - Turbojet atölyesi iki yardımcı aracını yeni pencerede açar. Pencereler aynı sitede olduğu için değerler aralarında senkron kalır.
-- Yeni bir araç eklemek için `tools/yeni-arac/index.html` oluştur ve `index.html` içine bir kart ekle.
+- Yeni bir araç eklemek için `tools/yeni-arac/index.html` oluştur, `</body>` öncesine `<script src="../../assets/home.js" defer></script>` ekle ve `index.html` içine bir kart ekle.

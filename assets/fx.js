@@ -2,8 +2,8 @@
    Hareket azaltma tercihi açıksa hiçbir şey oynatılmaz. */
 (function () {
   'use strict';
-  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
+  var still = root.classList.contains('still');
   if (!still) root.classList.add('fx');
 
   var css = ''
@@ -28,7 +28,21 @@
     + '@keyframes glitch{0%{transform:none;filter:drop-shadow(0 0 0 transparent)}20%{transform:translate(-2px,1px) skewX(-8deg);filter:drop-shadow(2px 0 0 #ff2d55) drop-shadow(-2px 0 0 #2de1ff)}40%{transform:translate(2px,-1px);filter:drop-shadow(-2px 0 0 #ff2d55) drop-shadow(2px 0 0 #2de1ff)}60%{transform:translate(-1px,0) skewX(6deg)}80%{transform:translate(1px,1px)}100%{transform:none;filter:none}}'
     /* büyük görünümde açılış */
     + '.fx .g-stage .pop{animation:pop .35s cubic-bezier(.2,.8,.2,1)}'
-    + '@keyframes pop{from{opacity:0;transform:scale(.965)}to{opacity:1;transform:none}}';
+    + '@keyframes pop{from{opacity:0;transform:scale(.965)}to{opacity:1;transform:none}}'
+    /* animasyonlar kapalıyken her şey bitmiş haliyle durur */
+    + '.still *,.still *::before,.still *::after{animation:none!important}'
+    + '.still .rv{opacity:1!important;transform:none!important}'
+    + '.still h1.split .ch{opacity:1;transform:none}'
+    + '.still .bp .ln,.still .tile .draw{stroke-dashoffset:0}'
+    + '.still .bp .airflow,.still .bp .plume,.still .bp text{opacity:1}.still .bp .dim{opacity:0}.still .bp .heat{opacity:.16}'
+    + '.still .bp.gone,.still .bp.launch{transform:none;opacity:1}'
+    /* aç/kapa düğmesi */
+    + '.anim-t{display:inline-flex;align-items:center;gap:9px;min-height:38px;padding:0 12px;border:1px solid var(--rule);border-radius:3px;background:var(--sheet);color:var(--ink);font:700 14px Manrope,sans-serif;cursor:pointer}'
+    + '.anim-t:hover{border-color:var(--ink)}'
+    + '.anim-t i{position:relative;width:28px;height:16px;border-radius:8px;background:var(--rule);transition:background .2s;flex:none}'
+    + '.anim-t i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--ink);transition:transform .2s}'
+    + '.anim-t[aria-checked=true] i{background:var(--mark)}.anim-t[aria-checked=true] i::after{transform:translateX(12px);background:var(--onc,#0a0e15)}'
+    + '@media(max-width:640px){.anim-t span{display:none}.anim-t{padding:0 9px}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* --- başlığı harflere böl --- */
@@ -52,7 +66,7 @@
     h.setAttribute('aria-label', h.textContent);
   }
   if (!still) split(true);
-  document.addEventListener('ew-lang', function () { if (!still) split(false); });
+  document.addEventListener('ew-lang', function () { if (document.querySelector('h1.split')) split(false); setLabel(); });
 
   /* --- ekrana girince belirme --- */
   var targets = ['.sec-h', '.about > img', '.about > div', '.job', 'main section > h2', '.chips', '.certs li', '.gallery figure', '.stats', '.summary', '.langs'];
@@ -71,7 +85,7 @@
 
   /* --- rakamları saydır --- */
   function count(scope) {
-    if (still) return;
+    if (root.classList.contains('still')) return;
     var els = scope.matches && scope.matches('.stats, .about > div') ? scope.querySelectorAll('.stats b, .stats b span, .facts b') : [];
     [].forEach.call(els, function (el) {
       if (el.children.length || el._counted) return;
@@ -92,6 +106,29 @@
     var upd = function () { q = false; var h = root.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')'; };
     addEventListener('scroll', function () { if (!q) { q = true; requestAnimationFrame(upd); } }, { passive: true });
     upd();
+  }
+
+  /* --- animasyonları aç / kapa --- */
+  var host = document.querySelector('.bar .right') || document.querySelector('.bar .tools'), tg = null;
+  function setLabel() {
+    if (!tg) return; var on = !root.classList.contains('still'), en = root.lang === 'en';
+    tg.setAttribute('aria-checked', on);
+    tg.querySelector('span').textContent = en ? 'Animations' : 'Animasyonlar';
+    tg.title = en ? (on ? 'Turn animations off' : 'Turn animations on') : (on ? 'Animasyonları kapat' : 'Animasyonları aç');
+    tg.setAttribute('aria-label', en ? 'Animations' : 'Animasyonlar');
+  }
+  if (host) {
+    tg = document.createElement('button'); tg.type = 'button'; tg.className = 'anim-t'; tg.setAttribute('role', 'switch');
+    tg.innerHTML = '<i aria-hidden="true"></i><span></span>';
+    host.insertBefore(tg, host.querySelector('.lang'));
+    tg.addEventListener('click', function () {
+      var on = root.classList.contains('still');
+      root.classList.toggle('still', !on);
+      if (on) { root.classList.add('fx'); if (!document.querySelector('h1.split')) split(false); }
+      try { localStorage.setItem('ew-anim', on ? 'on' : 'off'); } catch (e) { /* yok */ }
+      setLabel(); document.dispatchEvent(new CustomEvent('ew-motion', { detail: on }));
+    });
+    setLabel();
   }
 
   /* --- kutularda imleci izleyen ışık --- */

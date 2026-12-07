@@ -10,7 +10,7 @@
   var sec = document.getElementById('galeri');
   if (!sec) return;
   var top = sec.querySelector('.g-videos'), grid = sec.querySelector('.g-grid');
-  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var still = document.documentElement.classList.contains('still');
   var items = [], lang = document.documentElement.lang === 'en' ? 'en' : 'tr', seqs = [];
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var cap = function (it) { return it[lang] || it.tr || it.en || ''; };
@@ -158,6 +158,7 @@
   dlg.addEventListener('close', function () { stage.innerHTML = ''; });
 
   document.addEventListener('ew-lang', function (e) { lang = e.detail === 'en' ? 'en' : 'tr'; render(); });
+  document.addEventListener('ew-motion', function (e) { still = !e.detail; render(); });
 
   fetch('media/galeri.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
     items = (Array.isArray(j) ? j : []).filter(function (it) {

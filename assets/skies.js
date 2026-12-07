@@ -6,7 +6,7 @@
    Yalnızca yanlarda yeterli boşluk varsa ve hareket azaltma kapalıysa çalışır. */
 (function () {
   'use strict';
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var enabled = !document.documentElement.classList.contains('still');
   var TAU = Math.PI * 2, rnd = function (a, b) { return a + Math.random() * (b - a); };
   var cs = getComputedStyle(document.documentElement);
   var v = function (n, d) { return (cs.getPropertyValue(n) || d).trim() || d; };
@@ -286,13 +286,15 @@
     var w = innerWidth, ref = document.querySelector('main.wrap') || document.querySelector('.wrap'), gl, gr;
     if (ref) { var r = ref.getBoundingClientRect(), c2 = getComputedStyle(ref); gl = r.left + parseFloat(c2.paddingLeft) - 16; gr = w - (r.right - parseFloat(c2.paddingRight)) - 16; }
     else { gl = gr = Math.max(0, (w - Math.min(w, 1200)) / 2) + Math.max(.04 * w, 18) - 16; }
+    if (!enabled) gl = gr = 0;
     L.resize(gl); R.resize(gr);
   }
+  document.addEventListener('ew-motion', function (e) { enabled = !!e.detail; layout(); });
   layout(); addEventListener('resize', layout);
   var last = 0;
   (function loop(t) {
     var dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
-    if (!document.hidden) { L.step(dt); R.step(dt); L.draw(); R.draw(); }
+    if (!document.hidden && enabled) { L.step(dt); R.step(dt); L.draw(); R.draw(); }
     requestAnimationFrame(loop);
   })(0);
   window.__skies = { L: L, R: R };

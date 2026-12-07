@@ -2,6 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script>try{var s=localStorage.getItem('ew-anim');if(s==='off'||(s!=='on'&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('still')}catch(e){}</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Esat Baykal · CV</title>
 <meta name="description" content="Esat Baykal — Makine mühendisliği öğrencisi, eklemeli imalat ve jet motoru tasarımı. Mechanical engineering student, additive manufacturing and jet engine design.">
@@ -90,6 +92,7 @@ h2::after{content:"";flex:1;height:1px;background:var(--rule)}
 .certs li{display:flex;gap:10px}
 .certs li::before{content:"";flex:none;width:10px;height:2px;margin-top:13px;background:var(--mark)}
 .certs li.top{font-weight:700}
+.certlink{margin:18px 0 0}.certlink a{display:inline-flex;min-height:42px;align-items:center;padding:0 14px;border:1px solid var(--mark);border-radius:3px;color:var(--ink);text-decoration:none;font-weight:700}.certlink a:hover{background:var(--mark);color:var(--onc)}
 .langs{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px}
 .langs dt{font-weight:700}.langs dd{margin:0;color:var(--mute)}
 
@@ -323,6 +326,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
       <li>Class B Amateur Radio License</li>
       <li>Driving License (B)</li>
     </ul>
+    <p class="certlink"><a href="../#sertifikalar"><span lang="tr">Sertifikaları görüntüle ve PDF olarak indir →</span><span lang="en">View certificates and download the PDFs →</span></a></p>
   </section>
 
   <section class="gallery-sec">

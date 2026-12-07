@@ -33,17 +33,42 @@ a{color:var(--cobalt)}
 /* başlık */
 .hero{position:relative;padding:clamp(28px,5vw,72px) 0 clamp(30px,4vw,48px)}
 .hrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:clamp(18px,2.5vw,30px)}
-.bp{display:block;width:100%;height:auto;color:var(--steel);pointer-events:none}
+html,body{overflow-x:clip}
+.bp{position:relative;z-index:3;display:block;width:100%;height:auto;color:var(--steel);cursor:pointer;overflow:visible;will-change:transform}
 .bp .ln{fill:none;stroke:currentColor;stroke-width:1.3;stroke-dasharray:1;stroke-dashoffset:1;animation:bpdraw 2.4s cubic-bezier(.4,.1,.2,1) forwards}
 .bp .thin{stroke-width:.8;opacity:.55}
-.bp .cl{stroke-dasharray:10 6 2 6;stroke-dashoffset:0;opacity:.45;animation:none}
+.bp .cl{stroke-dasharray:10 6 2 6;stroke-dashoffset:0;opacity:.35;animation:none}
 .bp .hot{stroke:var(--mark);stroke-width:1.6}
 .bp .heat{fill:var(--mark);opacity:0;animation:heat 1.2s 1.9s ease-out forwards}
 .bp text{fill:currentColor;font:500 11px Manrope,sans-serif;letter-spacing:.06em;opacity:0;animation:fade .8s 2s forwards}
 .bp .d2{animation-delay:.35s}.bp .d3{animation-delay:.7s}.bp .d4{animation-delay:1.05s}
+.bp .d5{animation-delay:4.3s;animation-duration:1.5s}.bp .d6{animation-delay:4.9s;animation-duration:1.3s}
+.bp .shell .ln{stroke:var(--ink);stroke-width:1.5}
+.bp .shell .thin{stroke-width:1}
+.bp .dim{animation:out .6s 3.5s forwards}
+.bp .eng{animation:lift 1.3s 3.6s cubic-bezier(.3,0,.2,1) both}
+.bp .airflow{opacity:0;animation:fadein .8s 6.1s forwards}
+.bp .af{fill:none;stroke:#9cc3ff;stroke-width:1.1;stroke-dasharray:9 15;animation:flowx .75s linear infinite}
+.bp .af.hotf{stroke:var(--mark);stroke-width:1.5;stroke-dasharray:14 10;animation-duration:.45s}
+.bp .plume{opacity:0;animation:fadein .5s 6.4s forwards}
+.bp .pf{transform-box:fill-box;transform-origin:left center;animation:flick .09s ease-in-out infinite alternate}
 @keyframes bpdraw{to{stroke-dashoffset:0}}
 @keyframes heat{to{opacity:.16}}
 @keyframes fade{to{opacity:.8}}
+@keyframes out{to{opacity:0}}
+@keyframes fadein{to{opacity:1}}
+@keyframes lift{0%{transform:translateY(0)}45%{transform:translateY(-16px)}100%{transform:translateY(0)}}
+@keyframes flowx{to{stroke-dashoffset:-24}}
+@keyframes flick{from{transform:scaleX(.82) scaleY(.96)}to{transform:scaleX(1.08) scaleY(1.03)}}
+@keyframes flickbig{from{transform:scaleX(1.7) scaleY(1.05)}to{transform:scaleX(2.3) scaleY(1.15)}}
+@keyframes fly{0%{transform:translate(0,0)}6%{transform:translate(5px,1px)}10%{transform:translate(-4px,-1px)}14%{transform:translate(4px,1px)}18%{transform:translate(-2px,0)}24%{transform:translate(0,0)}100%{transform:translate(-185vw,-10vh)}}
+@keyframes back{from{transform:translate(120vw,0);opacity:1}to{transform:translate(0,0);opacity:1}}
+.bp.launch{animation:fly 3.3s cubic-bezier(.6,0,.85,.45) forwards}
+.bp.launch .pf{animation:flickbig .06s linear infinite alternate}
+.bp.launch .af{animation-duration:.25s}
+.bp.gone{transform:translate(-185vw,-10vh);opacity:0}
+.bp.back{animation:back 1.8s cubic-bezier(.15,.7,.25,1) both}
+@media(prefers-reduced-motion:reduce){.bp .ln{stroke-dashoffset:0}.bp .airflow,.bp .plume,.bp text{opacity:1}.bp .dim{opacity:0}.bp .heat{opacity:.16}}
 @media(max-width:860px){.hrow{grid-template-columns:minmax(0,1fr)}}
 h1{margin:0;font:800 clamp(30px,6.4vw,92px)/1 Unbounded,sans-serif;letter-spacing:-.035em}
 h1 span{display:block}
@@ -121,7 +146,8 @@ main{flex:1;padding-bottom:56px}
 @media(max-width:520px){
   .tile{grid-template-columns:minmax(0,1fr)}
   .fig{height:150px;min-height:0;border-right:0;border-bottom:1px solid var(--rule)}
-  h1 .l2{background:repeating-linear-gradient(-45deg,var(--ink) 0 1.6px,transparent 1.6px 4.6px);-webkit-background-clip:text;background-clip:text}
+  h1 .l2{background:repeating-linear-gradient(-45deg,var(--ink) 0 1.9px,transparent 1.9px 3.4px);-webkit-background-clip:text;background-clip:text}
+  .navl{display:none}
   .brand{font-size:12.5px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -197,21 +223,45 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
     <h1 class="in"><span data-en="Esat's Amazing">Esat'ın Harika</span><span class="l2" data-en="Workshop">Atölyesi</span></h1>
     <div class="hrow">
     <p class="sub in" style="animation-delay:.12s" data-en="Engineering tools that run in your browser. Pick one below, enter your values and see the result instantly.">Tarayıcında çalışan mühendislik araçları. Aşağıdan birini seç, değerleri gir, sonucu anında gör.</p>
-    <svg class="bp" viewBox="0 0 760 300" aria-hidden="true">
-      <path class="ln cl" pathLength="1" d="M10 150 H750"/>
-      <path class="ln" pathLength="1" d="M66 100 C40 96 40 78 60 70 C90 60 120 58 160 60 L470 60 L560 72 L690 96"/>
-      <path class="ln" pathLength="1" d="M66 200 C40 204 40 222 60 230 C90 240 120 242 160 240 L470 240 L560 228 L690 204"/>
-      <path class="ln d2" pathLength="1" d="M150 150 Q180 118 230 120 L230 180 Q180 182 150 150 Z"/>
-      <path class="ln d2" pathLength="1" d="M230 120 C258 102 270 84 282 66 L300 66 L300 234 L282 234 C270 216 258 198 230 180"/>
-      <path class="ln thin d2" pathLength="1" d="M312 64 L330 104 M322 64 L340 104 M332 64 L350 104 M312 236 L330 196 M322 236 L340 196 M332 236 L350 196"/>
-      <rect class="heat" x="362" y="76" width="108" height="36" rx="3"/><rect class="heat" x="362" y="188" width="108" height="36" rx="3"/>
-      <path class="ln hot d3" pathLength="1" d="M362 76 H470 V112 H362 Z M362 188 H470 V224 H362 Z"/>
-      <path class="ln thin d3" pathLength="1" d="M230 142 H528 M230 158 H528"/>
-      <path class="ln d3" pathLength="1" d="M490 70 V128 M490 172 V230 M512 76 V128 M512 172 V224 M520 70 V230"/>
-      <path class="ln d4" pathLength="1" d="M528 124 L648 142 L648 158 L528 176 Z"/>
-      <path class="ln thin d4" pathLength="1" d="M722 60 V240 M714 60 H730 M714 240 H730 M60 274 H690 M60 266 V282 M690 266 V282"/>
-      <text x="728" y="154" text-anchor="start">Ø206</text>
-      <text x="375" y="294" text-anchor="middle">L ≈ 332 mm</text>
+    <svg class="bp" viewBox="-150 -14 1070 328" role="img" aria-label="Turbojet motorlu roket çizimi / Turbojet-powered rocket drawing">
+      <title>Tıkla, fırlat / Click to launch</title>
+      <path class="ln cl" pathLength="1" d="M-150 150 H910"/>
+      <g class="airflow">
+        <path class="af" d="M-150 22 H910 M-150 278 H910"/>
+        <path class="af" d="M-150 108 L-60 108 C0 108 30 104 60 104 L150 104 C200 100 240 92 270 72 L300 70 C330 72 350 90 365 94"/>
+        <path class="af" d="M-150 192 L-60 192 C0 192 30 196 60 196 L150 196 C200 200 240 208 270 228 L300 230 C330 228 350 210 365 206"/>
+        <path class="af hotf" d="M365 94 L470 94 C490 96 505 104 528 116 L648 140 L910 142"/>
+        <path class="af hotf" d="M365 206 L470 206 C490 204 505 196 528 184 L648 160 L910 158"/>
+      </g>
+      <g class="plume"><g class="pf">
+        <path d="M740 108 C805 114 865 134 905 150 C865 166 805 186 740 192 Z" fill="var(--mark)" fill-opacity=".18" stroke="var(--mark)" stroke-width="1.2"/>
+        <path d="M740 128 C790 132 832 142 864 150 C832 158 790 168 740 172 Z" fill="var(--mark)" fill-opacity=".45"/>
+        <path d="M762 150 L782 136 L802 150 L782 164 Z M814 150 L831 139 L848 150 L831 161 Z" fill="none" stroke="#ffd2bf" stroke-width="1" opacity=".8"/>
+      </g></g>
+      <g class="eng">
+        <path class="ln" pathLength="1" d="M66 100 C40 96 40 78 60 70 C90 60 120 58 160 60 L470 60 L560 72 L690 96"/>
+        <path class="ln" pathLength="1" d="M66 200 C40 204 40 222 60 230 C90 240 120 242 160 240 L470 240 L560 228 L690 204"/>
+        <path class="ln d2" pathLength="1" d="M150 150 Q180 118 230 120 L230 180 Q180 182 150 150 Z"/>
+        <path class="ln d2" pathLength="1" d="M230 120 C258 102 270 84 282 66 L300 66 L300 234 L282 234 C270 216 258 198 230 180"/>
+        <path class="ln thin d2" pathLength="1" d="M312 64 L330 104 M322 64 L340 104 M332 64 L350 104 M312 236 L330 196 M322 236 L340 196 M332 236 L350 196"/>
+        <rect class="heat" x="362" y="76" width="108" height="36" rx="3"/><rect class="heat" x="362" y="188" width="108" height="36" rx="3"/>
+        <path class="ln hot d3" pathLength="1" d="M362 76 H470 V112 H362 Z M362 188 H470 V224 H362 Z"/>
+        <path class="ln thin d3" pathLength="1" d="M230 142 H528 M230 158 H528"/>
+        <path class="ln d3" pathLength="1" d="M490 70 V128 M490 172 V230 M512 76 V128 M512 172 V224 M520 70 V230"/>
+        <path class="ln d4" pathLength="1" d="M528 124 L648 142 L648 158 L528 176 Z"/>
+      </g>
+      <g class="dim">
+        <path class="ln thin d4" pathLength="1" d="M722 60 V240 M714 60 H730 M714 240 H730 M60 274 H690 M60 266 V282 M690 266 V282"/>
+        <text x="728" y="154" text-anchor="start">Ø206</text>
+        <text x="375" y="294" text-anchor="middle">L ≈ 332 mm</text>
+      </g>
+      <g class="shell">
+        <path class="ln d5" pathLength="1" d="M10 46 L30 40 H700 L740 90 V110"/>
+        <path class="ln d5" pathLength="1" d="M10 254 L30 260 H700 L740 210 V190"/>
+        <path class="ln d6" pathLength="1" d="M-34 150 L70 114 V186 Z M70 150 H150"/>
+        <path class="ln d6" pathLength="1" d="M600 40 L668 -4 L712 -4 L700 40 M600 260 L668 304 L712 304 L700 260"/>
+        <path class="ln thin d6" pathLength="1" d="M140 40 L172 18 L192 18 L192 40 M140 260 L172 282 L192 282 L192 260"/>
+      </g>
     </svg>
     </div>
   </div>
@@ -423,5 +473,24 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
 })();
 </script>
 <script src="assets/gallery.js"></script>
+<script>
+(function(){
+  var bp=document.querySelector('.bp');if(!bp)return;
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches,vis=true,due=false,busy=false,ready=false,t=null;
+  setTimeout(function(){ready=true},6500);
+  function arm(){clearTimeout(t);t=setTimeout(function(){due=true;if(vis)launch()},120000)}
+  function launch(){
+    if(busy||still||!ready)return;busy=true;due=false;clearTimeout(t);
+    bp.classList.remove('back');void bp.getBoundingClientRect();bp.classList.add('launch');
+    setTimeout(function(){bp.classList.remove('launch');bp.classList.add('gone');
+      setTimeout(function(){bp.classList.remove('gone');bp.classList.add('back');
+        setTimeout(function(){bp.classList.remove('back');busy=false;arm()},1900)},4500)},3300);
+  }
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis&&due)launch()}).observe(bp);
+  bp.addEventListener('click',launch);
+  arm();
+})();
+</script>
+
 </body>
 </html>

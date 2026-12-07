@@ -823,20 +823,21 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
   setTimeout(function(){ready=true},6500);
   function arm(){clearTimeout(t);t=setTimeout(function(){due=true;if(vis)launch()},120000)}
   function launch(){
-    if(busy||still||!ready)return;busy=true;due=false;clearTimeout(t);
+    if(busy||still||!ready||(window.ewMissileBusy&&window.ewMissileBusy()))return;busy=true;due=false;clearTimeout(t);
     bp.classList.remove('back');void bp.getBoundingClientRect();bp.classList.add('launch');
     setTimeout(function(){bp.classList.remove('launch');bp.classList.add('gone');
       setTimeout(function(){bp.classList.remove('gone');bp.classList.add('back');
         setTimeout(function(){bp.classList.remove('back');busy=false;arm()},1900)},4500)},3300);
   }
   if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis&&due)launch()}).observe(bp);
-  bp.addEventListener('click',launch);
+  bp.addEventListener('click',function(){if(window.ewMissile&&!busy&&!still){window.ewMissile();arm()}else launch()});
   document.addEventListener('ew-motion',function(e){still=!e.detail;if(still){bp.classList.remove('launch','gone','back');busy=false}else arm()});
   arm();
 })();
 </script>
 
 <script src="assets/skies.js"></script>
+<script src="assets/missile.js"></script>
 <script src="assets/quotes.js"></script>
 <script src="assets/cursor.js"></script>
 <script src="assets/nav.js"></script>

@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Esat's Amazing Workshop · Mühendislik araçları</title>
-<meta name="description" content="Tarayıcıda çalışan mühendislik araçları: FS 2027 şasi kural kontrolü, turbojet tasarımı, Mohr çemberi ve kam tasarımı.">
-<meta property="og:title" content="Esat's Amazing Workshop">
-<meta property="og:description" content="Tarayıcıda çalışan mühendislik hesap ve tasarım araçları.">
+<title>Esat'ın Harika Atölyesi · Esat's Amazing Workshop</title>
+<meta name="description" content="Tarayıcıda çalışan mühendislik araçları / Engineering tools that run in the browser: FS 2027 chassis, turbojet, Mohr circle, cam design.">
+<meta property="og:title" content="Esat'ın Harika Atölyesi · Esat's Amazing Workshop">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d2733'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23ffc21a' stroke-width='3'/%3E%3Cpath d='M8 16h16' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700;112,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700;112,800;125,800;125,900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --paper:light-dark(#eef1f3,#11161c);--sheet:light-dark(#ffffff,#19212a);--ink:light-dark(#1d2733,#e8edf2);
@@ -18,237 +17,282 @@
 --cobalt:light-dark(#1f4fd1,#86a3ff);--onc:light-dark(#ffffff,#0d1420);--mark:#ffc21a}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;
+  background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
 a{color:var(--cobalt)}
 :focus-visible{outline:3px solid var(--mark);outline-offset:2px}
-.wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,18px)}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 max(4vw,18px)}
 
-/* üst bölüm: çizim kâğıdı */
-.top{background-color:var(--sheet);border-bottom:1px solid var(--rule);
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:24px 24px}
+/* üst çubuk */
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
-.brand{display:flex;align-items:center;gap:10px;font:800 17px/1 Archivo,sans-serif;font-stretch:112%;color:var(--ink);text-decoration:none}
+.brand{display:flex;align-items:center;gap:10px;font:800 16px/1 Archivo,sans-serif;font-stretch:112%;color:var(--ink);text-decoration:none}
 .brand svg{width:30px;height:30px;flex:none}
-.bar p{margin:0;color:var(--mute);font-size:15px}
-@media(max-width:560px){.bar p{display:none}}
-.hero{padding:clamp(28px,6vw,72px) 0 clamp(28px,4vw,44px)}
-h1{font:800 clamp(34px,6.2vw,72px)/.98 Archivo,sans-serif;font-stretch:112%;letter-spacing:-.025em;margin:0 0 14px;max-width:16ch}
-.lede{margin:0 0 26px;color:var(--mute);font-size:clamp(17px,1.6vw,19px);max-width:58ch}
-.search{position:relative;max-width:640px}
-.search svg{position:absolute;left:16px;top:50%;width:22px;height:22px;transform:translateY(-50%);color:var(--mute);pointer-events:none}
-.search input{width:100%;height:58px;padding:0 64px 0 50px;font:inherit;font-size:18px;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:12px}
-.search input::placeholder{color:var(--mute)}
-.search input:focus-visible{outline:none;box-shadow:0 0 0 4px var(--mark)}
-.search kbd{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:700 13px "Atkinson Hyperlegible",sans-serif;color:var(--mute);border:1px solid var(--rule);border-bottom-width:2px;border-radius:6px;padding:3px 8px;background:var(--sheet)}
-@media(hover:none){.search kbd{display:none}.search input{padding-right:16px}}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.chips button{font:inherit;font-size:15px;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
-.chips button:hover{border-color:var(--ink)}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.lang{display:flex;border:1px solid var(--rule);border-radius:20px;background:var(--sheet);padding:3px}
+.lang button{font:700 14px "Atkinson Hyperlegible",sans-serif;min-width:48px;min-height:36px;border:0;border-radius:16px;background:none;color:var(--mute);cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 
-/* araç listesi */
-main{padding:28px 0 64px}
-.count{margin:0 0 16px;color:var(--mute);font-size:15px}
-.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-@media(max-width:900px){.list{grid-template-columns:minmax(0,1fr)}}
-.tool{display:grid;grid-template-columns:168px minmax(0,1fr);background:var(--sheet);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
-.tool[hidden]{display:none}
-.fig{position:relative;border-right:1px solid var(--rule);color:var(--ink);
+/* başlık */
+.hero{padding:clamp(20px,4.5vw,56px) 0 clamp(26px,3.5vw,40px)}
+h1{margin:0;font:900 clamp(44px,9.2vw,124px)/.92 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.035em}
+h1 span{display:block}
+h1 .l2{-webkit-text-stroke:2px var(--ink);color:transparent}
+.sub{margin:20px 0 0;color:var(--mute);font-size:clamp(17px,1.7vw,20px);max-width:52ch}
+
+/* seçenekler */
+main{flex:1;padding-bottom:56px}
+.tiles{display:flex;gap:14px;height:500px}
+.tile{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--rule);border-radius:16px;overflow:hidden;cursor:pointer;
+  transition:flex-grow .45s cubic-bezier(.2,.7,.2,1),border-color .2s,box-shadow .3s,opacity .3s}
+.tile.on{flex-grow:2.7;border-color:var(--ink);box-shadow:0 18px 40px -18px rgba(20,30,45,.35);cursor:default}
+.tiles.has-on .tile:not(.on){opacity:.8}
+.fig{position:relative;flex:none;height:210px;border-bottom:1px solid var(--rule);color:var(--ink);overflow:hidden;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:12px 12px}
-.fig svg{position:absolute;inset:0;width:100%;height:100%}
-.fig .hl{stroke:var(--mark)}
-.body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px}
-.topic{font-size:14px;color:var(--mute);margin:0}
-.tool h2{font:800 23px/1.12 Archivo,sans-serif;font-stretch:112%;letter-spacing:-.01em;margin:0}
-.tool h2 a{color:inherit;text-decoration:none}
-.tool h2 a::after{content:"";position:absolute;inset:0} /* tüm kart tıklanır */
-.tool{position:relative}
-.desc{margin:0;color:var(--mute)}
-.does{margin:2px 0 4px;padding:0;list-style:none;display:grid;gap:5px;font-size:15.5px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hl{stroke:var(--mark)}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+.topic{margin:0;font-size:14px;color:var(--mute)}
+.tile h2{margin:0;font:800 22px/1.12 Archivo,sans-serif;font-stretch:112%;letter-spacing:-.01em}
+.desc{margin:0;color:var(--mute);font-size:15.5px}
+.more{display:flex;flex-direction:column;gap:12px;opacity:0;transform:translateY(8px);visibility:hidden;transition:opacity .2s,transform .25s,visibility 0s .25s;margin-top:4px;flex:1}
+.tile.on .more{opacity:1;transform:none;visibility:visible;transition:opacity .3s .2s,transform .35s .2s,visibility 0s}
+.does{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15.5px;min-width:320px}
 .does li{display:flex;gap:9px}
 .does li::before{content:"";flex:none;width:7px;height:7px;margin-top:8px;border-radius:2px;background:var(--mark);box-shadow:0 0 0 1px var(--ink)}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px;position:relative;z-index:1}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;font-weight:700;font-size:15.5px;text-decoration:none;background:var(--cobalt);color:var(--onc)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;font-weight:700;font-size:15.5px;text-decoration:none;background:var(--cobalt);color:var(--onc);white-space:nowrap}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule);font-weight:400}
 .btn:hover{filter:brightness(1.08)}.btn.ghost:hover{border-color:var(--ink);filter:none}
-.tool:has(h2 a:hover){border-color:var(--ink)}
-@media(max-width:560px){.tool{grid-template-columns:minmax(0,1fr)}.fig{height:132px;border-right:0;border-bottom:1px solid var(--rule)}.body{padding:18px}}
-.empty{background:var(--sheet);border:1px dashed var(--rule);border-radius:14px;padding:28px;text-align:center}
-.empty p{margin:0 0 12px}
-.empty button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--paper);cursor:pointer}
+.hint{margin:14px 0 0;color:var(--mute);font-size:14.5px}
 
-footer{border-top:1px solid var(--rule);padding:22px 0 36px;color:var(--mute);font-size:15px}
+/* çizim animasyonları: yalnızca kutu açıkken oynar */
+.draw{stroke-dasharray:1;stroke-dashoffset:0}
+.tile.on .draw{animation:draw 1.1s ease-out both}
+.tile.on .draw.d2{animation-delay:.35s}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.wheel{transform-box:fill-box;transform-origin:center}
+.tile.on .wheel{animation:spin 1.1s linear infinite}
+.tile.on .car{animation:roll 2.4s ease-in-out infinite}
+@keyframes roll{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tile.on .blades{animation:blink .16s steps(2) infinite}
+@keyframes blink{50%{transform:translateY(3px)}}
+.flow{stroke-dasharray:6 10;opacity:0;transition:opacity .3s}
+.tile.on .flow{opacity:.7;animation:flow .6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-16}}
+.flame{transform-box:fill-box;transform-origin:left center}
+.tile.on .flame{animation:flame .3s ease-in-out infinite alternate}
+@keyframes flame{from{transform:scaleX(.7)}to{transform:scaleX(1.15)}}
+.mohr{transform-origin:90px 100px}
+.tile.on .mohr{animation:spin 4s linear infinite}
+.cam{transform-origin:84px 130px}
+.tile.on .cam{animation:spin 2.4s linear infinite reverse}
+.tile.on .fol{animation:fol 2.4s linear infinite}
+@keyframes fol{0%{transform:translateY(0)}12%{transform:translateY(12px)}25%{transform:translateY(29px)}38%{transform:translateY(33px)}50%{transform:translateY(34px)}62%{transform:translateY(33px)}75%{transform:translateY(29px)}88%{transform:translateY(12px)}100%{transform:translateY(0)}}
+
+/* giriş: tek seferlik sıralı açılış */
+.in{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* tablet ve telefon: alt alta, dokununca açılır */
+@media(max-width:960px){
+  .tiles{flex-direction:column;height:auto}
+  .tile{flex:none;display:grid;grid-template-columns:150px minmax(0,1fr)}
+  .tiles.has-on .tile:not(.on){opacity:1}
+  .fig{height:auto;min-height:150px;border-bottom:0;border-right:1px solid var(--rule)}
+  .more{display:none}
+  .tile.on .more{display:flex}
+  .does{min-width:0}
+}
+@media(max-width:520px){
+  .tile{grid-template-columns:minmax(0,1fr)}
+  .fig{height:150px;min-height:0;border-right:0;border-bottom:1px solid var(--rule)}
+  h1 .l2{-webkit-text-stroke-width:1.5px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+footer{border-top:1px solid var(--rule);background:var(--paper);padding:20px 0 32px;color:var(--mute);font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <div class="bar">
-      <a class="brand" href="./" aria-label="Esat's Amazing Workshop ana sayfa">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><circle cx="16" cy="16" r="8" fill="none" stroke="#ffc21a" stroke-width="3"/><path d="M8 16h16" stroke="var(--paper)" stroke-width="2"/></svg>
-        Esat's Amazing Workshop
-      </a>
-      <p>Kurulum yok, tarayıcıda çalışır</p>
+<header class="wrap">
+  <div class="bar">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><circle cx="16" cy="16" r="8" fill="none" stroke="#ffc21a" stroke-width="3"/><path d="M8 16h16" stroke="var(--paper)" stroke-width="2"/></svg>
+      <span data-en="Esat's Workshop">Esat'ın Atölyesi</span>
+    </a>
+    <div class="lang" role="group" aria-label="Dil / Language">
+      <button type="button" data-lang="tr" aria-pressed="true" lang="tr">TR</button>
+      <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
     </div>
-    <div class="hero">
-      <h1>Hangi hesabı yapacaksın?</h1>
-      <p class="lede">Mukavemet, mekanizma, tahrik ve Formula Student için interaktif araçlar. Değerleri gir, sonucu anında gör, çizimi sürükleyerek dene.</p>
-      <div class="search" role="search">
-        <label class="vh" for="q">Araç ara</label>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
-        <input id="q" type="search" placeholder="Ara: gerilme, kam, turbojet, şasi…" autocomplete="off" aria-describedby="count">
-        <kbd aria-hidden="true">/</kbd>
-      </div>
-      <div class="chips" role="group" aria-label="Konuya göre filtrele">
-        <button type="button" data-f="" aria-pressed="true">Hepsi</button>
-        <button type="button" data-f="fs" aria-pressed="false">Formula Student</button>
-        <button type="button" data-f="tahrik" aria-pressed="false">Tahrik</button>
-        <button type="button" data-f="mukavemet" aria-pressed="false">Mukavemet</button>
-        <button type="button" data-f="mekanizma" aria-pressed="false">Mekanizma</button>
-      </div>
-    </div>
+  </div>
+  <div class="hero">
+    <h1 class="in"><span data-en="Esat's Amazing">Esat'ın Harika</span><span class="l2" data-en="Workshop">Atölyesi</span></h1>
+    <p class="sub in" style="animation-delay:.12s" data-en="Engineering tools that run in your browser. Pick one below, enter your values and see the result instantly.">Tarayıcında çalışan mühendislik araçları. Aşağıdan birini seç, değerleri gir, sonucu anında gör.</p>
   </div>
 </header>
 
 <main class="wrap">
-  <p class="count" id="count" aria-live="polite">4 araç</p>
-  <div class="list" id="list">
+  <div class="tiles" id="tiles">
 
-    <article class="tool" data-t="fs" data-k="şasi sasi chassis formula student fs 2027 kural rule ogü racing boru tube gerilme fea solidworks cad 3b">
+    <article class="tile in" style="animation-delay:.2s" tabindex="0" aria-expanded="false">
       <div class="fig" aria-hidden="true">
         <svg viewBox="0 0 168 200" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M22 118 L52 70 L96 62 L120 82 L146 100 L146 124 L22 124 Z"/>
-          <path d="M52 70 L58 124 M96 62 L92 124 M120 82 L118 124 M52 70 L92 124 M96 62 L118 124 M58 124 L96 62"/>
-          <path class="hl" stroke-width="3" d="M96 62 L104 40 L116 40 L120 82"/>
-          <circle cx="40" cy="138" r="16"/><circle cx="132" cy="138" r="16"/>
-          <circle cx="40" cy="138" r="4"/><circle cx="132" cy="138" r="4"/>
+          <g class="car">
+            <path class="draw" pathLength="1" d="M22 118 L52 70 L96 62 L120 82 L146 100 L146 124 L22 124 Z"/>
+            <path class="draw d2" pathLength="1" d="M52 70 L58 124 L96 62 L92 124 L120 82 L118 124 M52 70 L92 124 M96 62 L118 124"/>
+            <path class="hl draw d2" pathLength="1" stroke-width="3" d="M96 62 L104 40 L116 40 L120 82"/>
+            <g class="wheel"><circle cx="40" cy="138" r="16" fill="var(--sheet)"/><path d="M40 124v28M26 138h28"/></g>
+            <g class="wheel"><circle cx="132" cy="138" r="16" fill="var(--sheet)"/><path d="M132 124v28M118 138h28"/></g>
+          </g>
+          <path d="M4 156 H164" stroke-width="1.2" stroke-dasharray="3 5"/>
         </svg>
       </div>
       <div class="body">
         <p class="topic">Formula Student</p>
-        <h2><a href="tools/sasi-kural-kontrol/">FS 2027 Şasi Kural Kontrolü</a></h2>
-        <p class="desc">OGÜ Racing şasisinin FS 2027 kurallarına uyup uymadığını kontrol eder.</p>
-        <ul class="does">
-          <li>Kural ihlallerini tek tek listeler</li>
-          <li>Şasiyi 3B görür, boru gerilmelerine bakarsın</li>
-          <li>SolidWorks makrosu, IGES ve STL olarak dışa aktarırsın</li>
-        </ul>
-        <div class="acts"><a class="btn" href="tools/sasi-kural-kontrol/">Aracı aç</a></div>
-      </div>
-    </article>
-
-    <article class="tool" data-t="tahrik" data-k="turbojet jet motoru motor engine kompresör türbin yanma lüle teknofest çevrim cycle itki thrust 3b kesit">
-      <div class="fig" aria-hidden="true">
-        <svg viewBox="0 0 168 200" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M18 72 L120 72 L150 84 L150 116 L120 128 L18 128"/>
-          <path d="M18 100 Q34 86 50 100 Q34 114 18 100 Z"/>
-          <path d="M54 76 v48 M62 76 v48 M70 76 v48"/>
-          <path class="hl" stroke-width="3" d="M80 86 h26 M80 100 h30 M80 114 h26"/>
-          <path d="M114 76 v48 M122 78 v44"/>
-          <path d="M150 92 L162 90 M150 108 L162 110"/>
-        </svg>
-      </div>
-      <div class="body">
-        <p class="topic">Tahrik</p>
-        <h2><a href="tools/turbojet-atolyesi/">Turbojet Tasarım Atölyesi</a></h2>
-        <p class="desc">Küçük bir turbojet motorunu adım adım tasarlar.</p>
-        <ul class="does">
-          <li>Kompresörden lüleye bütün bileşenleri boyutlandırırsın</li>
-          <li>Çevrim hesabını ayrı pencerede açarsın</li>
-          <li>Motorun 3B kesitini döndürüp incelersin</li>
-        </ul>
-        <div class="acts">
-          <a class="btn" href="tools/turbojet-atolyesi/">Aracı aç</a>
-          <a class="btn ghost" href="tools/turbojet-cevrim/">Çevrim hesaplayıcı</a>
-          <a class="btn ghost" href="tools/turbojet-3b-kesit/">3B kesit</a>
+        <h2 data-en="FS 2027 Chassis Rule Checker">FS 2027 Şasi Kural Kontrolü</h2>
+        <p class="desc" data-en="Checks the OGÜ Racing frame against the FS 2027 rules.">OGÜ Racing şasisini FS 2027 kurallarına göre kontrol eder.</p>
+        <div class="more">
+          <ul class="does">
+            <li data-en="Lists every rule violation one by one">Kural ihlallerini tek tek listeler</li>
+            <li data-en="View the frame in 3D and check tube stresses">Şasiyi 3B görür, boru gerilmelerine bakarsın</li>
+            <li data-en="Export a SolidWorks macro, IGES and STL">SolidWorks makrosu, IGES ve STL olarak dışa aktarırsın</li>
+          </ul>
+          <div class="acts"><a class="btn" href="tools/sasi-kural-kontrol/" data-en="Open tool">Aracı aç</a></div>
         </div>
       </div>
     </article>
 
-    <article class="tool" data-t="mukavemet" data-k="mohr çember cember gerilme stress asal principal kayma shear düzlem mukavemet sigma tau">
+    <article class="tile in" style="animation-delay:.28s" tabindex="0" aria-expanded="false">
+      <div class="fig" aria-hidden="true">
+        <svg viewBox="0 0 168 200" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+          <path class="flow" d="M-10 88 H150 M-10 100 H168 M-10 112 H150" stroke-width="1.5"/>
+          <path d="M18 72 L120 72 L150 84 L150 116 L120 128 L18 128"/>
+          <path d="M18 100 Q34 86 50 100 Q34 114 18 100 Z"/>
+          <g class="blades"><path d="M54 76 v48 M62 76 v48 M70 76 v48"/></g>
+          <g class="flame"><path class="hl" stroke-width="3" d="M80 86 h26 M80 100 h30 M80 114 h26"/></g>
+          <g class="blades" style="animation-delay:.08s"><path d="M114 76 v48 M122 78 v44"/></g>
+          <path d="M150 92 L162 90 M150 108 L162 110"/>
+        </svg>
+      </div>
+      <div class="body">
+        <p class="topic" data-en="Propulsion">Tahrik</p>
+        <h2 data-en="Turbojet Design Workshop">Turbojet Tasarım Atölyesi</h2>
+        <p class="desc" data-en="Designs a small turbojet engine step by step.">Küçük bir turbojet motorunu adım adım tasarlar.</p>
+        <div class="more">
+          <ul class="does">
+            <li data-en="Size every component from compressor to nozzle">Kompresörden lüleye bütün bileşenleri boyutlandırırsın</li>
+            <li data-en="Run the cycle analysis in a separate window">Çevrim hesabını ayrı pencerede açarsın</li>
+            <li data-en="Rotate and inspect a 3D section of the engine">Motorun 3B kesitini döndürüp incelersin</li>
+          </ul>
+          <div class="acts">
+            <a class="btn" href="tools/turbojet-atolyesi/" data-en="Open tool">Aracı aç</a>
+            <a class="btn ghost" href="tools/turbojet-cevrim/" data-en="Cycle calculator">Çevrim hesaplayıcı</a>
+            <a class="btn ghost" href="tools/turbojet-3b-kesit/" data-en="3D section">3B kesit</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="tile in" style="animation-delay:.36s" tabindex="0" aria-expanded="false">
       <div class="fig" aria-hidden="true">
         <svg viewBox="0 0 168 200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <path d="M14 100 H156 M40 40 V160" stroke-width="1.5"/>
           <circle cx="90" cy="100" r="46"/>
-          <path class="hl" stroke-width="3" d="M58 67 L122 133"/>
-          <circle cx="58" cy="67" r="5" fill="var(--sheet)"/><circle cx="122" cy="133" r="5" fill="var(--sheet)"/>
           <circle cx="136" cy="100" r="4" fill="currentColor"/><circle cx="44" cy="100" r="4" fill="currentColor"/>
+          <g class="mohr">
+            <path class="hl" stroke-width="3" d="M58 67 L122 133"/>
+            <circle cx="58" cy="67" r="5.5" fill="var(--sheet)"/><circle cx="122" cy="133" r="5.5" fill="var(--sheet)"/>
+          </g>
+          <circle cx="90" cy="100" r="2.5" fill="currentColor"/>
         </svg>
       </div>
       <div class="body">
-        <p class="topic">Mukavemet</p>
-        <h2><a href="tools/mohr-cemberi/">Mohr Çemberi Hesaplayıcı</a></h2>
-        <p class="desc">Düzlem gerilme durumunu çember üzerinde gösterir.</p>
-        <ul class="does">
-          <li>σ1, σ2 ve τmax değerlerini anında bulursun</li>
-          <li>Noktayı sürükleyip elemanın dönüşünü izlersin</li>
-          <li>Her açıdaki gerilmeleri tablodan okursun</li>
-        </ul>
-        <div class="acts"><a class="btn" href="tools/mohr-cemberi/">Aracı aç</a></div>
+        <p class="topic" data-en="Strength of materials">Mukavemet</p>
+        <h2 data-en="Mohr's Circle Calculator">Mohr Çemberi Hesaplayıcı</h2>
+        <p class="desc" data-en="Shows a plane stress state on Mohr's circle.">Düzlem gerilme durumunu çember üzerinde gösterir.</p>
+        <div class="more">
+          <ul class="does">
+            <li data-en="Get σ1, σ2 and τmax instantly">σ1, σ2 ve τmax değerlerini anında bulursun</li>
+            <li data-en="Drag the point and watch the element rotate">Noktayı sürükleyip elemanın dönüşünü izlersin</li>
+            <li data-en="Read stresses at any angle from the table">Her açıdaki gerilmeleri tablodan okursun</li>
+          </ul>
+          <div class="acts"><a class="btn" href="tools/mohr-cemberi/" data-en="Open tool">Aracı aç</a></div>
+        </div>
       </div>
     </article>
 
-    <article class="tool" data-t="mekanizma" data-k="kam cam takipçi follower svaj hareket programı basınç açısı mekanizma sikloidal harmonik ders pratik">
+    <article class="tile in" style="animation-delay:.44s" tabindex="0" aria-expanded="false">
       <div class="fig" aria-hidden="true">
         <svg viewBox="0 0 168 200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M84 168 C44 168 38 128 48 108 C60 84 70 62 84 58 C98 62 108 84 120 108 C130 128 124 168 84 168 Z"/>
-          <circle cx="84" cy="130" r="6"/>
-          <circle class="hl" cx="84" cy="44" r="13" stroke-width="3"/>
-          <path d="M78 31 V8 M90 31 V8"/>
-          <path d="M70 18 h28" stroke-width="1.5"/>
+          <g class="fol">
+            <path d="M78 31 V-30 M90 31 V-30"/>
+            <circle class="hl" cx="84" cy="44" r="13" stroke-width="3" fill="var(--sheet)"/>
+            <circle cx="84" cy="44" r="2" fill="currentColor"/>
+          </g>
+          <path d="M64 14 h12 M92 14 h12" stroke-width="3"/>
+          <g class="cam">
+            <path d="M84 168 C44 168 38 128 48 108 C60 84 70 62 84 58 C98 62 108 84 120 108 C130 128 124 168 84 168 Z" fill="var(--sheet)"/>
+            <path d="M84 130 L84 104" stroke-width="1.5"/>
+          </g>
+          <circle cx="84" cy="130" r="6" fill="var(--sheet)"/>
         </svg>
       </div>
       <div class="body">
-        <p class="topic">Mekanizma</p>
-        <h2><a href="tools/kam-tasarimi/">Kam Tasarım Atölyesi</a></h2>
-        <p class="desc">Hareket programından kam profiline kadar tasarlar, konuyu ders ve sorularla anlatır.</p>
-        <ul class="does">
-          <li>SVAJ diyagramlarını ve süreklilik kontrolünü görürsün</li>
-          <li>Basınç açısını, eğriliği ve sıçramayı denetlersin</li>
-          <li>12 ders ve pratik sorularla konuyu çalışırsın</li>
-        </ul>
-        <div class="acts"><a class="btn" href="tools/kam-tasarimi/">Aracı aç</a></div>
+        <p class="topic" data-en="Mechanisms">Mekanizma</p>
+        <h2 data-en="Cam Design Workshop">Kam Tasarım Atölyesi</h2>
+        <p class="desc" data-en="Takes you from motion program to cam profile, with lessons and practice.">Hareket programından kam profiline kadar tasarlar, ders ve sorularla anlatır.</p>
+        <div class="more">
+          <ul class="does">
+            <li data-en="See SVAJ diagrams and continuity checks">SVAJ diyagramlarını ve süreklilik kontrolünü görürsün</li>
+            <li data-en="Check pressure angle, curvature and jump">Basınç açısını, eğriliği ve sıçramayı denetlersin</li>
+            <li data-en="Study with 12 lessons and practice questions">12 ders ve pratik sorularla konuyu çalışırsın</li>
+          </ul>
+          <div class="acts"><a class="btn" href="tools/kam-tasarimi/" data-en="Open tool">Aracı aç</a></div>
+        </div>
       </div>
     </article>
 
   </div>
-  <div class="empty" id="empty" hidden>
-    <p id="emptyMsg">Bu aramayla eşleşen araç yok.</p>
-    <button type="button" id="reset">Aramayı temizle</button>
-  </div>
+  <p class="hint" id="hint" data-en="Hover over a box for details." data-en-touch="Tap a box to see details." data-tr-touch="Ayrıntılar için bir kutuya dokun.">Ayrıntılar için bir kutunun üzerine gel.</p>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>Hesaplar senin tarayıcında yapılır, sunucuya veri gönderilmez.</span>
-    <a href="https://github.com/EsatBaykal/Esat-s-Amazing-Workshop">GitHub'da kaynak kodu</a>
+    <span data-en="Calculations run in your browser; no data is sent to a server.">Hesaplar senin tarayıcında yapılır, sunucuya veri gönderilmez.</span>
+    <a href="https://github.com/EsatBaykal/Esat-s-Amazing-Workshop" data-en="Source on GitHub">GitHub'da kaynak kodu</a>
   </div>
 </footer>
 
 <script>
 (function(){
-  var q=document.getElementById('q'),tools=[].slice.call(document.querySelectorAll('.tool')),
-      chips=[].slice.call(document.querySelectorAll('.chips button')),count=document.getElementById('count'),
-      empty=document.getElementById('empty'),emptyMsg=document.getElementById('emptyMsg'),f='';
-  var norm=function(s){return (s||'').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c')};
-  tools.forEach(function(t){t._s=norm(t.textContent+' '+t.dataset.k)});
-  function run(){
-    var words=norm(q.value).split(/\s+/).filter(Boolean),n=0;
-    tools.forEach(function(t){var ok=(!f||t.dataset.t===f)&&words.every(function(w){return t._s.indexOf(w)>-1});t.hidden=!ok;if(ok)n++});
-    count.textContent=n+' araç'+(q.value.trim()||f?' gösteriliyor':'');
-    empty.hidden=n>0;
-    if(!n)emptyMsg.textContent=q.value.trim()?'“'+q.value.trim()+'” ile eşleşen araç yok.':'Bu konuda henüz araç yok.';
+  /* ---- dil ---- */
+  var hint=document.getElementById('hint'),hover=matchMedia('(hover: hover) and (min-width: 961px)');
+  if(!hover.matches){hint.textContent=hint.dataset.trTouch;hint.dataset.en=hint.dataset.enTouch}
+  var els=[].slice.call(document.querySelectorAll('[data-en]'));
+  els.forEach(function(e){e.dataset.tr=e.textContent});
+  var titles={tr:"Esat'ın Harika Atölyesi",en:"Esat's Amazing Workshop"};
+  function setLang(l){
+    document.documentElement.lang=l;
+    els.forEach(function(e){e.textContent=e.dataset[l]});
+    document.title=titles[l];
+    [].forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.setAttribute('aria-pressed',b.dataset.lang===l)});
+    try{localStorage.setItem('ew-lang',l)}catch(_){}
   }
-  q.addEventListener('input',run);
-  chips.forEach(function(b){b.addEventListener('click',function(){f=b.dataset.f;chips.forEach(function(c){c.setAttribute('aria-pressed',c===b)});run()})});
-  document.getElementById('reset').addEventListener('click',function(){q.value='';f='';chips.forEach(function(c,i){c.setAttribute('aria-pressed',i===0)});run();q.focus()});
-  document.addEventListener('keydown',function(e){
-    if(e.key==='/'&&document.activeElement!==q&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();q.focus()}
-    if(e.key==='Escape'&&document.activeElement===q&&q.value){q.value='';run()}
+  var saved=null;try{saved=localStorage.getItem('ew-lang')}catch(_){}
+  setLang(saved||((navigator.language||'tr').slice(0,2)==='tr'?'tr':'en'));
+  [].forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.addEventListener('click',function(){setLang(b.dataset.lang)})});
+
+  /* ---- kutular: üzerine gelince / dokununca büyür ---- */
+  var row=document.getElementById('tiles'),tiles=[].slice.call(row.querySelectorAll('.tile'));
+  function open(t){tiles.forEach(function(x){var on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-expanded',on)});row.classList.toggle('has-on',!!t)}
+  tiles.forEach(function(t){
+    t.addEventListener('mouseenter',function(){if(hover.matches)open(t)});
+    t.addEventListener('focusin',function(){if(t.matches(':focus-visible')||t.querySelector(':focus-visible'))open(t)});
+    t.addEventListener('click',function(e){if(e.target.closest('a'))return;open(t.classList.contains('on')&&!hover.matches?null:t)});
+    t.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target===t){e.preventDefault();if(t.classList.contains('on'))t.querySelector('.btn').click();else open(t)}});
   });
+  row.addEventListener('mouseleave',function(){if(hover.matches&&!row.contains(document.activeElement))open(null)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')open(null)});
 })();
 </script>
 </body>

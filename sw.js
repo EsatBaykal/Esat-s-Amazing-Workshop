@@ -1,7 +1,7 @@
 /* Servis çalışanı: siteyi telefona kurulabilir ve internetsiz kullanılabilir yapar.
-   Sayfalar ve JSON için önce ağ (güncel kalsın), olmazsa kayıtlı kopya; diğer dosyalar için önce kayıtlı kopya,
+   Sayfalar, JSON, JS ve CSS için önce ağ (güncel kalsın), olmazsa kayıtlı kopya; diğer dosyalar için önce kayıtlı kopya,
    arkada güncelleme. Admin paneli ve başka sitelere giden istekler hiç kaydedilmez. */
-var V = 'atolye-v8';
+var V = 'atolye-v9';
 var CORE = [
   './', 'index.html', 'cv/', 'gizlilik/', '404.html', 'manifest.webmanifest',
   'assets/fonts/fonts.css', 'assets/de.js', 'assets/theme.js', 'assets/fx.js', 'assets/skies.js', 'assets/cursor.js', 'assets/nav.js', 'assets/locks.js',
@@ -17,7 +17,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin || /\/admin\//.test(u.pathname)) return;
-  var fresh = r.mode === 'navigate' || /\.(html|json|enc|webmanifest)$/.test(u.pathname) || /\/$/.test(u.pathname);
+  var fresh = r.mode === 'navigate' || /\.(html|json|enc|webmanifest|js|mjs|css)$/.test(u.pathname) || /\/$/.test(u.pathname);
   if (fresh) {
     e.respondWith(fetch(r).then(function (res) {
       if (res.ok) { var cp = res.clone(); caches.open(V).then(function (c) { c.put(r, cp); }); }

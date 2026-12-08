@@ -6,7 +6,8 @@
     "tr": "TEKNOFEST 2025 Roket Yarışması · Yüksek İrtifa — Türkiye 3.'sü",
     "en": "TEKNOFEST 2025 Rocket Competition · High Altitude — 3rd in Türkiye",
     "by": "TEKNOFEST · T3 Vakfı",
-    "year": "2025"
+    "year": "2025",
+    "byEn": "TEKNOFEST · T3 Foundation"
   },
   {
     "id": "teknofest-2024-yuksek-irtifa-finalist",
@@ -14,7 +15,8 @@
     "tr": "TEKNOFEST 2024 Roket Yarışması · Yüksek İrtifa — Finalist",
     "en": "TEKNOFEST 2024 Rocket Competition · High Altitude — Finalist",
     "by": "TEKNOFEST · T3 Vakfı",
-    "year": "2024"
+    "year": "2024",
+    "byEn": "TEKNOFEST · T3 Foundation"
   },
   {
     "id": "teknofest-istanbul-2025-roket-finalist",
@@ -22,7 +24,8 @@
     "tr": "TEKNOFEST İstanbul · Roket Yarışması finalist katılım belgesi",
     "en": "TEKNOFEST Istanbul · Rocket Competition finalist certificate",
     "by": "TEKNOFEST · T3 Vakfı",
-    "year": "2025"
+    "year": "2025",
+    "byEn": "TEKNOFEST · T3 Foundation"
   },
   {
     "id": "teknofest-akdeniz-roket-finalist",
@@ -30,7 +33,8 @@
     "tr": "TEKNOFEST Akdeniz · Roket Yarışması finalist katılım belgesi",
     "en": "TEKNOFEST Mediterranean · Rocket Competition finalist certificate",
     "by": "TEKNOFEST · T3 Vakfı",
-    "year": ""
+    "year": "",
+    "byEn": "TEKNOFEST · T3 Foundation"
   },
   {
     "id": "roketsan-stage-staj",
@@ -46,7 +50,8 @@
     "tr": "TEİ Havacılık Motorları Okulu · Başarı belgesi (5. dönem)",
     "en": "TEI Aviation Engines School · Certificate of achievement (5th term)",
     "by": "TEİ (TUSAŞ Motor Sanayii)",
-    "year": ""
+    "year": "",
+    "byEn": "TEI (TUSAŞ Engine Industries)"
   },
   {
     "id": "deneyap-mentorluk",

@@ -23,7 +23,7 @@
       return '<article class="c-card' + (it.top ? ' top' : '') + '"' + (hide ? ' hidden' : '') + ' style="--d:' + (i % 4) * 70 + 'ms">'
         + '<button type="button" class="c-img" data-i="' + i + '" aria-label="' + esc(T('Büyüt: ', 'Open: ')) + t + '"><img src="certs/' + id + '-k.jpg" alt="" loading="lazy"></button>'
         + '<div class="c-body"><p class="c-tag">' + (it.top ? '<b>' + T('Türkiye 3.\'sü', '3rd in Türkiye') + '</b>' : '') + T(TAG[it.kind][0], TAG[it.kind][1]) + (it.year ? ' · ' + esc(it.year) : '') + '</p>'
-        + '<h3>' + t + '</h3><p class="c-by">' + esc(it.by) + '</p>'
+        + '<h3>' + t + '</h3><p class="c-by">' + esc(T(it.by, it.byEn || it.by)) + '</p>'
         + '<div class="c-acts"><button type="button" class="c-view" data-i="' + i + '">' + T('Görüntüle', 'View') + '</button><a href="certs/' + id + '.pdf" download>' + T('PDF indir', 'Download PDF') + '</a></div></div></article>';
     }).join('');
     sec.hidden = !items.length;

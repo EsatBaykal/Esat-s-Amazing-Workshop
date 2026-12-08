@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4xNVUkU41EggvkvOF27tedcMYUTf0rQ/Ju+/SuXCkJw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.goatcounter.com https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NL5IMH/CDGgLZPH5SFxqFVKg4xUPeu3JcU1cMDWqlv8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.goatcounter.com https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Panel · Esat'ın Atölyesi</title>
 <link rel="icon" href="../assets/logo-e.svg" type="image/svg+xml">
@@ -72,6 +72,10 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
 .live .num b{display:block;font:700 clamp(26px,3.2vw,38px)/1.05 Unbounded,sans-serif}
 .live .num span{display:block;margin-top:6px;color:var(--mute);font-size:13.5px}
 .live .lv-p{padding:14px 16px;border-left:1px solid var(--rule);min-width:0}
+.live .lv-p h3.lv-g{margin-top:14px}
+.geo{margin-top:14px}
+.geo .list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+@media(max-width:760px){.geo .list{grid-template-columns:minmax(0,1fr)}}
 .live .lv-p h3{margin:0 0 8px;font:600 12.5px Manrope,sans-serif;color:var(--mute)}
 .live .btn.sm{min-height:32px;padding:0 12px;font-size:13px;margin-left:auto}
 @media(max-width:760px){.live{grid-template-columns:minmax(0,1fr)}.live .lv-p{border-left:0;border-top:1px solid var(--rule)}}
@@ -223,7 +227,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       <div class="num"><b id="lvHour">–</b><span>Bu saat gelen ziyaretçi</span></div>
       <div class="num"><b id="lvThree">–</b><span>Son 3 saatte</span></div>
     </div>
-    <div class="lv-p"><h3>Son 3 saatte nereye baktılar</h3><ul class="list" id="lvPages"></ul></div>
+    <div class="lv-p"><h3>Son 3 saatte nereye baktılar</h3><ul class="list" id="lvPages"></ul><h3 class="lv-g">Son 3 saatte hangi ülkeden</h3><ul class="list" id="lvGeo"></ul></div>
   </section>
 
   <section class="card week" aria-labelledby="wk-h">
@@ -253,12 +257,17 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     <p class="hint">Araçlar ve CV sayfa açılışıyla; Sertifikalar, Galeri ve Hakkımda ana sayfada en az 1,5 saniye ekranda kalınca sayılır. Bir bölümdeki en yüksek kişi sayısı gösterilir; Araçlar'da her aracın kişileri toplanır.</p>
   </section>
 
+  <section class="card geo" aria-labelledby="geo-h">
+    <h2 id="geo-h">Hangi ülkelerden girdiler <small id="geoN"></small></h2>
+    <ul class="list" id="lGeo"></ul>
+    <p class="hint">Ülke, ziyaretçinin IP adresinden GoatCounter tarafından tahmin edilir; VPN kullananlar VPN sunucusunun ülkesinde görünür. Seçtiğin tarih aralığına göre değişir.</p>
+  </section>
+
   <div class="grid">
     <section class="card"><h2>Sayfalar <small>ziyaretçi</small></h2><ul class="list" id="lPages"></ul></section>
     <section class="card"><h2>Kilitli araçlara kim girdi <small>giriş yapan kişi · araç</small></h2><ul class="list" id="lTj"></ul></section>
     <section class="card"><h2>Açılanlar, indirmeler, tıklamalar <small>kişi</small></h2><ul class="list" id="lEvents"></ul></section>
     <section class="card"><h2>Nereden geldiler <small>ziyaretçi</small></h2><ul class="list" id="lRefs"></ul></section>
-    <section class="card"><h2>Ülkeler <small>ziyaretçi</small></h2><ul class="list" id="lLoc"></ul></section>
     <section class="card"><h2>Tarayıcılar</h2><ul class="list" id="lBrowsers"></ul></section>
     <section class="card"><h2>İşletim sistemleri</h2><ul class="list" id="lSystems"></ul></section>
   </div>
@@ -364,6 +373,12 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
     }, function () { throw new Error('GoatCounter\'a bağlanılamadı. Site kodunu ve internet bağlantını kontrol et.'); });
   }
 
+  var regionNames = null; try { regionNames = new Intl.DisplayNames(['tr'], { type: 'region' }); } catch (e) { /* yok */ }
+  function country(s) { var n = !s.id || /unknown/i.test(s.name || '') ? 'Bilinmiyor' : s.name; try { if (regionNames && /^[A-Z]{2}$/.test(s.id || '')) n = regionNames.of(s.id) || n; } catch (er) { /* yok */ } return flag(s.id) + n; }
+  function geoList(el, stats, emptyTxt) {
+    var tot = stats.reduce(function (t, s) { return t + s.count; }, 0) || 1;
+    list(el, stats, function (s) { return [country(s), '%' + Math.round(s.count / tot * 100)]; }, emptyTxt);
+  }
   function list(el, rows, nameFn, emptyTxt) {
     el.textContent = '';
     if (!rows.length) { var p = document.createElement('li'); p.className = 'empty'; p.textContent = emptyTxt || 'Bu aralıkta veri yok.'; el.appendChild(p); return; }
@@ -477,7 +492,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       var tot = await api('stats/total', q);
       var hits = await api('stats/hits', Object.assign({ limit: 100 }, q));
       var refs = await api('stats/toprefs', Object.assign({ limit: 15 }, q));
-      var loc = await api('stats/locations', Object.assign({ limit: 15 }, q));
+      var loc = await api('stats/locations', Object.assign({ limit: 60 }, q));
       var br = await api('stats/browsers', Object.assign({ limit: 10 }, q));
       var sy = await api('stats/systems', Object.assign({ limit: 10 }, q));
       var pages = (hits.hits || []).filter(function (h) { return !h.event; }), ev = (hits.hits || []).filter(function (h) { return h.event; });
@@ -493,7 +508,8 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       list($('lTj'), ev.filter(function (h) { return /^(?:turbojet|araç) girişi: /.test(h.path); }), function (h) { var t = h.path.replace(/^(?:turbojet|araç) girişi: /, '').split(' · '); return [t[0], t[1] || 'Turbojet']; }, 'Bu aralıkta kodla giriş yapan olmadı.');
       list($('lAreas'), areas(hits.hits || []), function (a) { return [a.name, a.sub]; }, 'Bu aralıkta veri yok.');
       list($('lRefs'), refs.stats || [], function (s) { return [s.name || 'Doğrudan giriş', '']; });
-      list($('lLoc'), loc.stats || [], function (s) { var n = s.name || 'Bilinmiyor'; try { if (/^[A-Z]{2}$/.test(s.id || '')) n = new Intl.DisplayNames(['tr'], { type: 'region' }).of(s.id) || n; } catch (er) { /* yok */ } return [flag(s.id) + n, '']; });
+      geoList($('lGeo'), loc.stats || [], 'Bu aralıkta ülke verisi yok.');
+      $('geoN').textContent = (loc.stats || []).length ? (loc.stats || []).length + ' ülke' : '';
       list($('lBrowsers'), br.stats || [], function (s) { return [s.name || 'Bilinmiyor', '']; });
       list($('lSystems'), sy.stats || [], function (s) { return [s.name || 'Bilinmiyor', '']; });
       $('status').textContent = 'Güncellendi: ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -517,6 +533,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       var prev = await api('stats/total', { start: iso(s0), end: iso(s1) });
       var hits = await api('stats/hits', { start: iso(s1), end: iso(end), limit: 100 });
       var refs = await api('stats/toprefs', { start: iso(s1), end: iso(end), limit: 3 });
+      var wloc = await api('stats/locations', { start: iso(s1), end: iso(end), limit: 5 });
       var v1 = cur.total - (cur.total_events || 0), v0 = prev.total - (prev.total_events || 0);
       var all = hits.hits || [], pages = all.filter(function (h) { return !h.event; }), ev = all.filter(function (h) { return h.event; });
       var pick = function (re) { return ev.filter(function (h) { return re.test(h.path); }); };
@@ -528,6 +545,7 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
         ['Kilitli araç girişleri', ent.join(', ') || 'yok'],
         ['İndirmeler', dl.length ? sum(dl) + ' kişi · ' + dl.slice(0, 2).map(function (h) { return h.path.replace(/^indirme: /, ''); }).join(', ') : 'yok'],
         ['Mesaj ve kod istekleri', (sum(pick(/^iletişim formu: /)) + ' mesaj, ' + sum(pick(/^kod isteği/)) + ' kod isteği')],
+        ['Ülkeler', (wloc.stats || []).map(function (r) { return country(r) + ' (' + r.count + ')'; }).join(', ') || '–'],
         ['Nereden geldiler', (refs.stats || []).map(function (r) { return (r.name || 'Doğrudan') + ' (' + r.count + ')'; }).join(', ') || '–'],
         ['Sevilen renk teması', th.length ? th[0].path.replace(/^renk teması: /, '') + ' (' + th[0].count + ')' : '–']
       ];
@@ -555,9 +573,11 @@ main.loading .card,main.loading .kpis{opacity:.55;transition:opacity .2s}
       var a = await api('stats/total', { start: iso(h0), end: iso(end) });
       var b = await api('stats/total', { start: iso(h3), end: iso(end) });
       var c = await api('stats/hits', { start: iso(h3), end: iso(end), limit: 40 });
+      var g = await api('stats/locations', { start: iso(h3), end: iso(end), limit: 8 });
       $('lvHour').textContent = fmt(a.total - (a.total_events || 0));
       $('lvThree').textContent = fmt(b.total - (b.total_events || 0));
       list($('lvPages'), areas(c.hits || []), function (a) { return [a.name, a.sub]; }, 'Son 3 saatte ziyaret yok.');
+      geoList($('lvGeo'), g.stats || [], 'Son 3 saatte ziyaret yok.');
       $('lvState').textContent = liveOn ? 'Son bakış ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' · 30 sn\'de bir yenilenir' : 'Duraklatıldı';
     } catch (e) { $('lvState').textContent = e.message; }
     finally { liveBusy = false; }

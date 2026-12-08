@@ -7,16 +7,17 @@
    Sekans ve videolar üstte geniş, fotoğraflar altta gösterilir. */
 (function () {
   'use strict';
+  var ewT = function (t, e) { return window.ewTr ? window.ewTr(t, e) : document.documentElement.lang === 'en' ? e : t; };
   var sec = document.getElementById('galeri');
   if (!sec) return;
   var top = sec.querySelector('.g-videos'), grid = sec.querySelector('.g-grid');
   var still = document.documentElement.classList.contains('still');
-  var items = [], lang = document.documentElement.lang === 'en' ? 'en' : 'tr', seqs = [];
+  var items = [], lang = window.ewLang(), seqs = [];
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var cap = function (it) { return it[lang] || it.tr || it.en || ''; };
+  var cap = function (it) { return ewT(it.tr || it.en || '', it.en || it.tr || ''); };
   var ytId = function (id) { return String(id || '').replace(/[^\w-]/g, '').slice(0, 20); };
   var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
-  var T = function (tr, en) { return lang === 'en' ? en : tr; };
+  var T = function (tr, en) { return ewT(tr, en); };
 
   function card(it, i) {
     var c = esc(cap(it)), label = esc(T('Büyüt: ', 'Open: ') + (cap(it) || T('görsel', 'media')));
@@ -25,7 +26,7 @@
       return '<div class="g-seq rv" data-i="' + i + '">'
         + '<button type="button" class="seq-main" aria-label="' + label + '">' + f.map(function (s, k) { return '<img src="' + esc(s) + '" alt="" class="' + (k ? '' : 'on') + '"' + (k ? ' loading="lazy"' : '') + '>'; }).join('') + '</button>'
         + '<div class="seq-side"><p class="seq-k">' + T('Kare', 'Frame') + ' <b class="seq-n">1</b> / ' + f.length + '</p>'
-        + '<h3>' + c + '</h3><p class="seq-t">' + esc(it[lang + 'Text'] || it.trText || '') + '</p>'
+        + '<h3>' + c + '</h3><p class="seq-t">' + esc(ewT(it.trText || '', it.enText || it.trText || '')) + '</p>'
         + '<div class="seq-strip" role="group" aria-label="' + esc(T('Kareler', 'Frames')) + '">' + f.map(function (s, k) { return '<button type="button" data-k="' + k + '" aria-label="' + T('Kare ', 'Frame ') + (k + 1) + '"' + (k ? '' : ' aria-current="true"') + '><img src="' + esc(s) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>'
         + '<div class="seq-bar"><i></i></div>'
         + '<button type="button" class="seq-pp" aria-pressed="false">' + T('Duraklat', 'Pause') + '</button></div></div>';
@@ -157,7 +158,7 @@
   dlg.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
   dlg.addEventListener('close', function () { stage.innerHTML = ''; });
 
-  document.addEventListener('ew-lang', function (e) { lang = e.detail === 'en' ? 'en' : 'tr'; render(); });
+  document.addEventListener('ew-lang', function (e) { lang = window.ewLang(); render(); });
   document.addEventListener('ew-motion', function (e) { still = !e.detail; render(); });
 
   fetch('media/galeri.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {

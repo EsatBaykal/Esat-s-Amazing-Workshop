@@ -6,6 +6,7 @@
    Yalnızca yanlarda yeterli boşluk varsa ve hareket azaltma kapalıysa çalışır. */
 (function () {
   'use strict';
+  var ewT = function (t, e) { return window.ewTr ? window.ewTr(t, e) : document.documentElement.lang === 'en' ? e : t; };
   var enabled = !document.documentElement.classList.contains('still');
   var TAU = Math.PI * 2, rnd = function (a, b) { return a + Math.random() * (b - a); };
   var cs = getComputedStyle(document.documentElement);
@@ -354,8 +355,8 @@
   function label() {
     if (!tb) return;
     var en = document.documentElement.lang === 'en';
-    tb.setAttribute('aria-checked', sides); tb.lastChild.textContent = en ? 'Side battle' : 'Yan savaş';
-    tb.title = en ? (sides ? 'Turn off the side animations' : 'Turn on the side animations') : (sides ? 'Yandaki animasyonları kapat' : 'Yandaki animasyonları aç');
+    tb.setAttribute('aria-checked', sides); tb.lastChild.textContent = ewT('Yan savaş', 'Side battle');
+    tb.title = sides ? ewT('Yandaki animasyonları kapat', 'Turn off the side animations') : ewT('Yandaki animasyonları aç', 'Turn on the side animations');
   }
   document.addEventListener('ew-motion', function (e) { enabled = !!e.detail; layout(); });
   layout(); addEventListener('resize', layout);

@@ -12,7 +12,7 @@
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var el = function (tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
-  var T = function (tr, en) { return root.lang === 'en' ? en : tr; };
+  var T = function (tr, en) { return window.ewTr ? window.ewTr(tr, en) : root.lang === 'en' ? en : tr; };
 
   var css = document.createElement('style');
   css.textContent = [

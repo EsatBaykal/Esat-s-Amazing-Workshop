@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://*.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://*.goatcounter.com; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="../assets/de.js"></script>
 <script src="../assets/theme.js"></script>
 <script>try{var s=localStorage.getItem('ew-anim');if(s==='off'||(s!=='on'&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('still')}catch(e){}</script>
 
@@ -37,7 +38,7 @@
 --cobalt:#ff5a1f;--onc:#0a0e15;--mark:#ff5a1f;--steel:#7f97b8;--crimson:#c8174a}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-html[lang=tr] body [lang=en],html[lang=en] body [lang=tr]{display:none!important}
+html[lang=tr] body [lang=en],html[lang=tr] body [lang=de],html[lang=en] body [lang=tr],html[lang=en] body [lang=de],html[lang=de] body [lang=tr],html[lang=de] body [lang=en]{display:none!important}
 body{margin:0;color:var(--ink);font:16.5px/1.65 Manrope,system-ui,sans-serif;background:var(--paper);-webkit-font-smoothing:antialiased}
 a{color:var(--cobalt)}
 :focus-visible{outline:3px solid var(--mark);outline-offset:2px}
@@ -148,14 +149,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
   <div class="bar">
     <a class="brand" href="../">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path class="lg-bg" d="M0 4a4 4 0 0 1 4-4h20l8 8v20a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4z" fill="#ff5a1f"/><path d="M8 7h16l-2 3.4H11.6v3.8h8.8l-1.8 3.2h-7v4.2H22l-2 3.4H8z" fill="#0a0e15"/></svg>
-      <span lang="tr">Esat'ın Atölyesi</span><span lang="en">Esat's Workshop</span>
+      <span lang="tr">Esat'ın Atölyesi</span><span lang="en">Esat's Workshop</span><span lang="de">Esats Werkstatt</span>
     </a>
     <div class="tools">
       <a class="pbtn" lang="tr" href="Esat_Baykal_CV_TR.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>CV'yi indir</a>
-      <a class="pbtn" lang="en" href="Esat_Baykal_Resume_EN.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download resume</a>
+      <a class="pbtn" lang="en" href="Esat_Baykal_Resume_EN.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download resume</a><a class="pbtn" lang="de" href="Esat_Baykal_Lebenslauf_DE.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Lebenslauf herunterladen</a>
       <div class="lang" role="group" aria-label="Dil / Language">
         <button type="button" data-lang="tr" aria-pressed="true">TR</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="de" aria-pressed="false">DE</button>
       </div>
     </div>
   </div>
@@ -164,168 +166,169 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
     <img class="photo" src="img/esat-baykal.jpg" width="520" height="687" alt="Esat Baykal">
     <div>
       <h1><span>Esat</span><span>Baykal</span></h1>
-      <p class="role"><span lang="tr">Makine Mühendisliği Öğrencisi · Eklemeli İmalat ve Jet Motoru Tasarımı</span><span lang="en">Mechanical Engineering Student · Additive Manufacturing &amp; Jet Engine Design</span></p>
-      <p class="where">Eskişehir, <span lang="tr">Türkiye</span><span lang="en">Türkiye</span></p>
+      <p class="role"><span lang="tr">Makine Mühendisliği Öğrencisi · Eklemeli İmalat ve Jet Motoru Tasarımı</span><span lang="en">Mechanical Engineering Student · Additive Manufacturing &amp; Jet Engine Design</span><span lang="de">Student des Maschinenbaus · Additive Fertigung &amp; Triebwerksentwurf</span></p>
+      <p class="where">Eskişehir, <span lang="tr">Türkiye</span><span lang="en">Türkiye</span><span lang="de">Türkei</span></p>
       <div class="contact">
         <a class="pri" href="mailto:esatbaykal00@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>esatbaykal00@gmail.com</a>
         <a href="https://www.linkedin.com/in/esat-baykal" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4v-11Z"/></svg>LinkedIn</a>
         <a href="https://github.com/EsatBaykal" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a>
       </div>
       <div class="dls">
-        <a href="Esat_Baykal_CV_TR.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span lang="tr">Türkçe CV</span><span lang="en">Turkish CV</span> <small>PDF · 4 <span lang="tr">sayfa</span><span lang="en">pages</span></small></a>
-        <a href="Esat_Baykal_Resume_EN.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span lang="tr">İngilizce Resume</span><span lang="en">English resume</span> <small>PDF · 2 <span lang="tr">sayfa</span><span lang="en">pages</span></small></a>
+        <a href="Esat_Baykal_CV_TR.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span lang="tr">Türkçe CV</span><span lang="en">Turkish CV</span><span lang="de">Türkischer Lebenslauf</span> <small>PDF · 4 <span lang="tr">sayfa</span><span lang="en">pages</span><span lang="de">Seiten</span></small></a>
+        <a href="Esat_Baykal_Resume_EN.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span lang="tr">İngilizce Resume</span><span lang="en">English resume</span><span lang="de">Englischer Lebenslauf</span> <small>PDF · 2 <span lang="tr">sayfa</span><span lang="en">pages</span><span lang="de">Seiten</span></small></a>
+        <a href="Esat_Baykal_Lebenslauf_DE.pdf" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span lang="tr">Almanca CV</span><span lang="en">German CV</span><span lang="de">Deutscher Lebenslauf</span> <small>PDF · 2 <span lang="tr">sayfa</span><span lang="en">pages</span><span lang="de">Seiten</span></small></a>
       </div>
     </div>
   </div>
 
   <div class="stats">
-    <div><b>5+</b><span lang="tr">Sektör stajı</span><span lang="en">Industry internships</span></div>
-    <div><b><span lang="tr">3.</span><span lang="en">3rd</span></b><span lang="tr">Türkiye derecesi, TEKNOFEST 2025</span><span lang="en">in Türkiye, TEKNOFEST 2025</span></div>
-    <div><b>3</b><span lang="tr">Takım kaptanlığı</span><span lang="en">Team captaincies</span></div>
-    <div><b>C1</b><span lang="tr">İngilizce</span><span lang="en">English</span></div>
+    <div><b>5+</b><span lang="tr">Sektör stajı</span><span lang="en">Industry internships</span><span lang="de">Industriepraktika</span></div>
+    <div><b><span lang="tr">3.</span><span lang="en">3rd</span><span lang="de">Platz 3</span></b><span lang="tr">Türkiye derecesi, TEKNOFEST 2025</span><span lang="en">in Türkiye, TEKNOFEST 2025</span><span lang="de">in der Türkei, TEKNOFEST 2025</span></div>
+    <div><b>3</b><span lang="tr">Takım kaptanlığı</span><span lang="en">Team captaincies</span><span lang="de">Teamkapitän-Rollen</span></div>
+    <div><b>C1</b><span lang="tr">İngilizce</span><span lang="en">English</span><span lang="de">Englisch</span></div>
   </div>
 </header>
 
 <main class="wrap">
   <section>
-    <h2><span lang="tr">Özet</span><span lang="en">Summary</span></h2>
+    <h2><span lang="tr">Özet</span><span lang="en">Summary</span><span lang="de">Profil</span></h2>
     <p class="summary" lang="tr">Makine mühendisliği lisans eğitimime devam ederken havacılık, 3B tasarım, eklemeli ve talaşlı imalat alanlarına odaklanıyorum. ROKETSAN ve TEİ'de yaptığım stajlarda güç sistemleri (PEMFC) ve metal eklemeli imalat (EBM, PBF-M) üzerine uygulamalı tecrübe kazandım. Kaptanlığını yaptığım takımlar sayesinde takım çalışması, süreç planlama ve kriz yönetimi becerilerim gelişti; yüksek irtifa roket ve jet motoru tasarımı hakkında derinlemesine bilgi sahibiyim. TÜBİTAK 2209 kapsamında 70 lb itki üreten bir jet motoru tasarımı projesinde yürütücü olarak görev alıyorum.</p>
-    <p class="summary" lang="en">Final-year Mechanical Engineering student focused on aerospace propulsion, 3D design, and additive &amp; subtractive manufacturing. Gained hands-on experience at ROKETSAN (PEMFC-based power systems) and TEI – TUSAŞ Engine Industries (metal additive manufacturing: EBM, PBF-M). Principal Investigator of a TÜBİTAK 2209 project designing a 70 lb-thrust jet engine. Captain of a high-altitude rocket team that placed 3rd nationally at TEKNOFEST 2025, with proven skills in team leadership, process planning, and crisis management.</p>
+    <p class="summary" lang="en">Final-year Mechanical Engineering student focused on aerospace propulsion, 3D design, and additive &amp; subtractive manufacturing. Gained hands-on experience at ROKETSAN (PEMFC-based power systems) and TEI – TUSAŞ Engine Industries (metal additive manufacturing: EBM, PBF-M). Principal Investigator of a TÜBİTAK 2209 project designing a 70 lb-thrust jet engine. Captain of a high-altitude rocket team that placed 3rd nationally at TEKNOFEST 2025, with proven skills in team leadership, process planning, and crisis management.</p><p class="summary" lang="de">Maschinenbaustudent im letzten Studienjahr mit Schwerpunkt auf Luft- und Raumfahrtantrieben, 3D-Konstruktion sowie additiver und spanender Fertigung. Praktische Erfahrung bei ROKETSAN (PEMFC-basierte Energiesysteme) und bei TEI – TUSAŞ Engine Industries (additive Fertigung mit Metall: EBM, PBF-M). Projektleiter eines TÜBİTAK-2209-Projekts zur Auslegung eines Strahltriebwerks mit 70 lb Schub. Kapitän eines Höhenraketenteams, das bei TEKNOFEST 2025 den 3. Platz in der Türkei belegte; erprobt in Teamführung, Prozessplanung und Krisenmanagement.</p>
   </section>
 
   <section>
-    <h2><span lang="tr">Deneyim</span><span lang="en">Experience</span></h2>
+    <h2><span lang="tr">Deneyim</span><span lang="en">Experience</span><span lang="de">Berufserfahrung</span></h2>
 
     <div class="job">
-      <div class="when"><span lang="tr">Ağustos – Eylül 2026</span><span lang="en">Aug 2026 – Sep 2026</span></div>
+      <div class="when"><span lang="tr">Ağustos – Eylül 2026</span><span lang="en">Aug 2026 – Sep 2026</span><span lang="de">Aug. 2026 – Sep. 2026</span></div>
       <div>
-        <h3>TEİ <small>(TUSAŞ <span lang="tr">Motor Sanayii</span><span lang="en">Engine Industries</span>)</small> — <span lang="tr">Stajyer Mühendis</span><span lang="en">Engineering Intern</span></h3>
-        <p class="team"><span lang="tr">Eklemeli İmalat Ekibi</span><span lang="en">Additive Manufacturing Team</span></p>
+        <h3>TEİ <small>(TUSAŞ <span lang="tr">Motor Sanayii</span><span lang="en">Engine Industries</span><span lang="de">Engine Industries</span>)</small> — <span lang="tr">Stajyer Mühendis</span><span lang="en">Engineering Intern</span><span lang="de">Praktikant Ingenieurwesen</span></h3>
+        <p class="team"><span lang="tr">Eklemeli İmalat Ekibi</span><span lang="en">Additive Manufacturing Team</span><span lang="de">Team Additive Fertigung</span></p>
         <ul lang="tr"><li>Metal eklemeli imalat yöntemleri (EBM, PBF-M) ile üretim süreçlerine ve eklemeli imalata özel tasarım (DfAM) prensiplerine aşinalık kazandım.</li><li>Jet motoru parçalarının eklemeli imalatla üretilebilirliği üzerine bilgi sahibi oldum.</li></ul>
-        <ul lang="en"><li>Worked with metal additive manufacturing processes (EBM, PBF-M) and Design for Additive Manufacturing (DfAM) principles.</li><li>Evaluated the manufacturability of jet engine components through additive manufacturing.</li></ul>
+        <ul lang="en"><li>Worked with metal additive manufacturing processes (EBM, PBF-M) and Design for Additive Manufacturing (DfAM) principles.</li><li>Evaluated the manufacturability of jet engine components through additive manufacturing.</li></ul><ul lang="de"><li>Arbeit mit Verfahren der additiven Fertigung von Metallen (EBM, PBF-M) und mit den Prinzipien des Design for Additive Manufacturing (DfAM).</li><li>Bewertung der additiven Herstellbarkeit von Triebwerkskomponenten.</li></ul>
       </div>
     </div>
 
     <div class="job">
-      <div class="when"><span lang="tr">Temmuz – Ağustos 2026</span><span lang="en">Jul 2026 – Aug 2026</span></div>
+      <div class="when"><span lang="tr">Temmuz – Ağustos 2026</span><span lang="en">Jul 2026 – Aug 2026</span><span lang="de">Juli 2026 – Aug. 2026</span></div>
       <div>
-        <h3>ROKETSAN — <span lang="tr">Stajyer Mühendis</span><span lang="en">Engineering Intern</span></h3>
-        <p class="team"><span lang="tr">Yeni Nesil Güç Sistemleri ve İmalat Teknolojileri, Güç Ünitesi — Mekanik Ekibi</span><span lang="en">Next-Generation Power Systems &amp; Manufacturing Technologies, Power Unit – Mechanical Team</span></p>
+        <h3>ROKETSAN — <span lang="tr">Stajyer Mühendis</span><span lang="en">Engineering Intern</span><span lang="de">Praktikant Ingenieurwesen</span></h3>
+        <p class="team"><span lang="tr">Yeni Nesil Güç Sistemleri ve İmalat Teknolojileri, Güç Ünitesi — Mekanik Ekibi</span><span lang="en">Next-Generation Power Systems &amp; Manufacturing Technologies, Power Unit – Mechanical Team</span><span lang="de">Energiesysteme der nächsten Generation &amp; Fertigungstechnologien, Energieeinheit – Mechanikteam</span></p>
         <ul lang="tr"><li>PEMFC (Proton Exchange Membrane Fuel Cell) tabanlı güç ünitesi geliştirme çalışmalarında mekanik ekip bünyesinde görev aldım.</li><li>Laboratuvar ve ofis ortamında test düzenekleri, mekanik entegrasyon ve tasarım doğrulama süreçlerine katkı sağladım.</li></ul>
-        <ul lang="en"><li>Contributed to the development of a PEMFC (Proton Exchange Membrane Fuel Cell) based power unit within the mechanical team.</li><li>Supported test-rig setup, mechanical integration, and design verification in lab and office environments.</li></ul>
+        <ul lang="en"><li>Contributed to the development of a PEMFC (Proton Exchange Membrane Fuel Cell) based power unit within the mechanical team.</li><li>Supported test-rig setup, mechanical integration, and design verification in lab and office environments.</li></ul><ul lang="de"><li>Mitarbeit im Mechanikteam an der Entwicklung einer Energieeinheit auf Basis von PEMFC (Protonenaustauschmembran-Brennstoffzelle).</li><li>Unterstützung bei Prüfstandsaufbau, mechanischer Integration und Konstruktionsverifikation in Labor und Büro.</li></ul>
       </div>
     </div>
 
     <div class="job">
-      <div class="when"><span lang="tr">2025 – Halen</span><span lang="en">2025 – Present</span></div>
+      <div class="when"><span lang="tr">2025 – Halen</span><span lang="en">2025 – Present</span><span lang="de">2025 – heute</span></div>
       <div>
-        <h3>TÜBİTAK 2209 — <span lang="tr">Proje Yürütücüsü</span><span lang="en">Principal Investigator</span></h3>
-        <p class="team"><span lang="tr">70 lb İtki Üreten Jet Motoru Tasarımı — Araştırma Projesi</span><span lang="en">Research Project: Design of a 70 lb-Thrust Jet Engine</span></p>
+        <h3>TÜBİTAK 2209 — <span lang="tr">Proje Yürütücüsü</span><span lang="en">Principal Investigator</span><span lang="de">Projektleiter</span></h3>
+        <p class="team"><span lang="tr">70 lb İtki Üreten Jet Motoru Tasarımı — Araştırma Projesi</span><span lang="en">Research Project: Design of a 70 lb-Thrust Jet Engine</span><span lang="de">Forschungsprojekt: Auslegung eines Strahltriebwerks mit 70 lb Schub</span></p>
         <ul lang="tr"><li>70 lb itki üreten bir jet motorunun kavramsal ve ön tasarımını kapsayan araştırma önergesinde proje yürütücülüğü yapıyorum.</li></ul>
-        <ul lang="en"><li>Lead the conceptual and preliminary design of a 70 lb-thrust jet engine as project PI.</li></ul>
+        <ul lang="en"><li>Lead the conceptual and preliminary design of a 70 lb-thrust jet engine as project PI.</li></ul><ul lang="de"><li>Leitung des Konzept- und Vorentwurfs eines Strahltriebwerks mit 70 lb Schub als Projektleiter.</li></ul>
       </div>
     </div>
 
     <div class="job">
-      <div class="when"><span lang="tr">Ağustos – Eylül 2025</span><span lang="en">Aug 2025 – Sep 2025</span></div>
+      <div class="when"><span lang="tr">Ağustos – Eylül 2025</span><span lang="en">Aug 2025 – Sep 2025</span><span lang="de">Aug. 2025 – Sep. 2025</span></div>
       <div>
-        <h3>Haier Europe — <span lang="tr">Cooking Ar-Ge Stajyeri</span><span lang="en">Cooking R&amp;D Intern</span></h3>
+        <h3>Haier Europe — <span lang="tr">Cooking Ar-Ge Stajyeri</span><span lang="en">Cooking R&amp;D Intern</span><span lang="de">Praktikant F&amp;E Kochsysteme</span></h3>
         <ul lang="tr"><li>Fırın ve pişirme sistemlerine yönelik Ar-Ge projelerinde literatür taraması ve modelleme çalışmaları yaptım.</li><li>Mekanik tasarım, malzeme seçimi ve test süreçlerini yakından inceledim.</li><li>SolidWorks ve Fusion 360 ile prototip tasarımı yaptım, Ansys Fluent ile analiz gerçekleştirip validasyonlarını karşılaştırdım.</li><li>Uluslararası bir Ar-Ge ekibiyle çalışarak iletişim ve proje yönetimi becerilerimi geliştirdim.</li></ul>
-        <ul lang="en"><li>Performed literature reviews and modeling for oven and cooking-system R&amp;D projects.</li><li>Designed prototypes in SolidWorks and Fusion 360; ran CFD analyses in Ansys Fluent and compared results with validation data.</li><li>Collaborated with an international R&amp;D team, strengthening communication and project management skills.</li></ul>
+        <ul lang="en"><li>Performed literature reviews and modeling for oven and cooking-system R&amp;D projects.</li><li>Designed prototypes in SolidWorks and Fusion 360; ran CFD analyses in Ansys Fluent and compared results with validation data.</li><li>Collaborated with an international R&amp;D team, strengthening communication and project management skills.</li></ul><ul lang="de"><li>Literaturrecherche und Modellierung für F&amp;E-Projekte zu Backöfen und Kochsystemen.</li><li>Konstruktion von Prototypen in SolidWorks und Fusion 360; CFD-Analysen in Ansys Fluent und Vergleich mit Validierungsdaten.</li><li>Zusammenarbeit mit einem internationalen F&amp;E-Team; dabei Kommunikations- und Projektmanagementfähigkeiten ausgebaut.</li></ul>
       </div>
     </div>
 
     <div class="job">
-      <div class="when"><span lang="tr">Temmuz – Ağustos 2025</span><span lang="en">Jul 2025 – Aug 2025</span></div>
+      <div class="when"><span lang="tr">Temmuz – Ağustos 2025</span><span lang="en">Jul 2025 – Aug 2025</span><span lang="de">Juli 2025 – Aug. 2025</span></div>
       <div>
-        <h3><span lang="tr">Feza Havacılık — Talaşlı İmalat Stajyeri</span><span lang="en">Feza Aviation — Machining Intern</span></h3>
+        <h3><span lang="tr">Feza Havacılık — Talaşlı İmalat Stajyeri</span><span lang="en">Feza Aviation — Machining Intern</span><span lang="de">Feza Aviation — Praktikant Zerspanung</span></h3>
         <ul lang="tr"><li>CNC torna ve freze makinelerinde talaşlı imalat süreçlerinde çalışma fırsatı buldum.</li><li>Teknik resim okuma, ölçüm ve tolerans kontrolü, kalite kontrolü ve katı modelleme üzerine deneyim kazandım.</li><li>Üretim planlaması ve kalite kontrol aşamalarını gözlemleyerek üretim sürecine dair bütünsel bir bakış açısı geliştirdim.</li></ul>
-        <ul lang="en"><li>Operated CNC lathes and milling machines in aerospace part machining.</li><li>Performed technical drawing interpretation, measurement, tolerance and quality control, and solid modeling.</li></ul>
+        <ul lang="en"><li>Operated CNC lathes and milling machines in aerospace part machining.</li><li>Performed technical drawing interpretation, measurement, tolerance and quality control, and solid modeling.</li></ul><ul lang="de"><li>Bedienung von CNC-Dreh- und Fräsmaschinen bei der Bearbeitung von Luftfahrtteilen.</li><li>Lesen technischer Zeichnungen, Messen, Toleranz- und Qualitätsprüfung sowie Volumenmodellierung.</li></ul>
       </div>
     </div>
 
     <div class="job">
-      <div class="when"><span lang="tr">Haziran – Eylül 2022 ve 2023 (toplam 6 ay)</span><span lang="en">Summers 2022 &amp; 2023 · 6 months</span></div>
+      <div class="when"><span lang="tr">Haziran – Eylül 2022 ve 2023 (toplam 6 ay)</span><span lang="en">Summers 2022 &amp; 2023 · 6 months</span><span lang="de">Sommer 2022 &amp; 2023 · 6 Monate</span></div>
       <div>
-        <h3><span lang="tr">EMAS Metal, Eskişehir — Talaşlı İmalat Stajyeri</span><span lang="en">EMAS Metal, Eskişehir — Machining Intern</span></h3>
+        <h3><span lang="tr">EMAS Metal, Eskişehir — Talaşlı İmalat Stajyeri</span><span lang="en">EMAS Metal, Eskişehir — Machining Intern</span><span lang="de">EMAS Metal, Eskişehir — Praktikant Zerspanung</span></h3>
         <ul lang="tr"><li>CNC makineleri ve talaşlı imalat süreçlerinde pratik deneyim kazandım.</li><li>Kalite kontrol ve paketleme süreçleri üzerine pratik deneyim kazandım.</li><li>Teknik resim okuma ve çizim konusunda deneyim edindim.</li></ul>
-        <ul lang="en"><li>Hands-on CNC machining, quality control, packaging, and technical drawing.</li></ul>
+        <ul lang="en"><li>Hands-on CNC machining, quality control, packaging, and technical drawing.</li></ul><ul lang="de"><li>Praktische Erfahrung in CNC-Zerspanung, Qualitätskontrolle, Verpackung und technischem Zeichnen.</li></ul>
       </div>
     </div>
   </section>
 
   <section>
-    <h2><span lang="tr">Takım liderliği</span><span lang="en">Leadership</span></h2>
+    <h2><span lang="tr">Takım liderliği</span><span lang="en">Leadership</span><span lang="de">Führungserfahrung</span></h2>
 
     <div class="job">
-      <div class="when"><span lang="tr">Ocak 2024 – Halen</span><span lang="en">Jan 2024 – Present</span></div>
+      <div class="when"><span lang="tr">Ocak 2024 – Halen</span><span lang="en">Jan 2024 – Present</span><span lang="de">Jan. 2024 – heute</span></div>
       <div class="withlogo">
         <img src="img/gunaltay-roket-logo.jpg" width="213" height="213" alt="">
         <div>
-          <h3><span lang="tr">Günaltay Yüksek İrtifa Roket Takımı — Takım Kaptanı</span><span lang="en">Günaltay High-Altitude Rocket Team — Team Captain</span></h3>
-          <p class="team"><span lang="tr">Mekanik Üyesi (Eylül 2023 – Ocak 2025)</span><span lang="en">Mechanical Member, Sep 2023 – Jan 2025</span></p>
+          <h3><span lang="tr">Günaltay Yüksek İrtifa Roket Takımı — Takım Kaptanı</span><span lang="en">Günaltay High-Altitude Rocket Team — Team Captain</span><span lang="de">Günaltay-Höhenraketenteam — Teamkapitän</span></h3>
+          <p class="team"><span lang="tr">Mekanik Üyesi (Eylül 2023 – Ocak 2025)</span><span lang="en">Mechanical Member, Sep 2023 – Jan 2025</span><span lang="de">Mitglied Mechanik, Sep. 2023 – Jan. 2025</span></p>
           <ul lang="tr"><li>Roketin burun konisi, gövde ve motor bloğu gibi mekanik alt sistemlerinin imalat süreçlerine katkı sağladım; kompozit ve metal imalat yöntemlerini öğrendim.</li><li>SolidWorks ile üretime uygun 3B modeller oluşturdum, montaj ve imalat planlaması yaptım.</li><li>TEKNOFEST Yüksek İrtifa Roket Yarışması için hazırlanan teknik dokümantasyon sürecini yürüttüm.</li><li>SolidWorks ve OpenRocket ile roket tasarımı ve atış simülasyonları gerçekleştirdim.</li><li>Tasarım ve simülasyonlara yönelik test düzenekleri hazırlayıp fonksiyonellik ve yapısal testler gerçekleştirdim.</li></ul>
-          <ul lang="en"><li>Led the team to 3rd place in Türkiye at the TEKNOFEST 2025 High-Altitude Rocket Competition (finalist in 2024 &amp; 2025).</li><li>Built manufacturing-ready 3D models in SolidWorks; planned assembly and production of nose cone, airframe and motor block using composite and metal processes.</li><li>Ran rocket design and flight simulations in SolidWorks and OpenRocket; designed test rigs for functional and structural tests.</li><li>Managed the technical documentation process for TEKNOFEST.</li></ul>
+          <ul lang="en"><li>Led the team to 3rd place in Türkiye at the TEKNOFEST 2025 High-Altitude Rocket Competition (finalist in 2024 &amp; 2025).</li><li>Built manufacturing-ready 3D models in SolidWorks; planned assembly and production of nose cone, airframe and motor block using composite and metal processes.</li><li>Ran rocket design and flight simulations in SolidWorks and OpenRocket; designed test rigs for functional and structural tests.</li><li>Managed the technical documentation process for TEKNOFEST.</li></ul><ul lang="de"><li>Führte das Team beim Höhenraketenwettbewerb von TEKNOFEST 2025 auf den 3. Platz in der Türkei (Finalist 2024 &amp; 2025).</li><li>Erstellung fertigungsgerechter 3D-Modelle in SolidWorks; Planung von Montage und Fertigung von Nasenkonus, Rumpf und Motorblock in Verbund- und Metallbauweise.</li><li>Raketenauslegung und Flugsimulationen in SolidWorks und OpenRocket; Konstruktion von Prüfständen für Funktions- und Strukturtests.</li><li>Verantwortung für die technische Dokumentation bei TEKNOFEST.</li></ul>
         </div>
       </div>
     </div>
 
     <div class="job">
-      <div class="when"><span lang="tr">Ocak 2024 – Halen</span><span lang="en">Jan 2024 – Present</span></div>
+      <div class="when"><span lang="tr">Ocak 2024 – Halen</span><span lang="en">Jan 2024 – Present</span><span lang="de">Jan. 2024 – heute</span></div>
       <div class="withlogo">
         <img src="img/gunaltay-turbojet-logo.jpg" width="212" height="212" alt="">
         <div>
-          <h3><span lang="tr">Turbo Jet Motoru Yanma Odası Tasarım Takımı — Takım Kaptanı</span><span lang="en">Turbojet Engine Combustion Chamber Design Team — Team Captain</span></h3>
+          <h3><span lang="tr">Turbo Jet Motoru Yanma Odası Tasarım Takımı — Takım Kaptanı</span><span lang="en">Turbojet Engine Combustion Chamber Design Team — Team Captain</span><span lang="de">Konstruktionsteam Turbojet-Brennkammer — Teamkapitän</span></h3>
           <ul lang="tr"><li>Turbojet motorunun yanma odası ve swirler sisteminin 1B termal ve aerodinamik tasarımlarını koordine ettim.</li><li>Gaz Türbinli Motorlar üzerine TEİ Havacılık Motorları Okulu'nu başarıyla tamamladım.</li><li>Jet motorlarının çalışma, tasarım, analiz ve imalat süreçleri üzerine literatür taraması ve akademik araştırmalar yaptım.</li><li>2025 Jet Motoru Tasarım Yarışması Yanma Odası kategorisinde Kavramsal Tasarım Raporu aşamasını geçtik.</li></ul>
-          <ul lang="en"><li>Coordinated 1D thermal and aerodynamic design of the combustion chamber and swirler system.</li><li>Passed the Conceptual Design Report stage in the 2025 Jet Engine Design Competition (Combustion Chamber category).</li><li>Completed TEI Aviation Engines School on Gas Turbine Engines.</li></ul>
+          <ul lang="en"><li>Coordinated 1D thermal and aerodynamic design of the combustion chamber and swirler system.</li><li>Passed the Conceptual Design Report stage in the 2025 Jet Engine Design Competition (Combustion Chamber category).</li><li>Completed TEI Aviation Engines School on Gas Turbine Engines.</li></ul><ul lang="de"><li>Koordination der eindimensionalen thermischen und aerodynamischen Auslegung von Brennkammer und Drallerzeuger.</li><li>Phase Konzeptbericht im Wettbewerb Strahltriebwerksentwurf 2025 bestanden (Kategorie Brennkammer).</li><li>Abschluss der TEI-Schule für Luftfahrttriebwerke zum Thema Gasturbinen.</li></ul>
         </div>
       </div>
     </div>
   </section>
 
   <section>
-    <h2><span lang="tr">Eğitim</span><span lang="en">Education</span></h2>
+    <h2><span lang="tr">Eğitim</span><span lang="en">Education</span><span lang="de">Ausbildung</span></h2>
     <div class="job">
-      <div class="when"><span lang="tr">4. sınıf</span><span lang="en">4th year</span></div>
+      <div class="when"><span lang="tr">4. sınıf</span><span lang="en">4th year</span><span lang="de">4. Studienjahr</span></div>
       <div>
-        <h3><span lang="tr">Eskişehir Osmangazi Üniversitesi — Makine Mühendisliği</span><span lang="en">Eskişehir Osmangazi University — B.Sc. Mechanical Engineering</span></h3>
+        <h3><span lang="tr">Eskişehir Osmangazi Üniversitesi — Makine Mühendisliği</span><span lang="en">Eskişehir Osmangazi University — B.Sc. Mechanical Engineering</span><span lang="de">Eskişehir-Osmangazi-Universität — B.Sc. Maschinenbau</span></h3>
         <ul lang="tr"><li>Bursa Teknik Üniversitesi'nden 3.00 AGNO ile yatay geçiş yaptım.</li><li>ESOGÜ SilverBacks Amerikan Futbol Takımı'nda 1 yıl as takımda oynadım.</li></ul>
-        <ul lang="en"><li>Transferred from Bursa Technical University with a 3.00/4.00 GPA.</li><li>Played 1 year on the varsity ESOGÜ SilverBacks American Football team.</li></ul>
+        <ul lang="en"><li>Transferred from Bursa Technical University with a 3.00/4.00 GPA.</li><li>Played 1 year on the varsity ESOGÜ SilverBacks American Football team.</li></ul><ul lang="de"><li>Wechsel von der Technischen Universität Bursa mit einem Notendurchschnitt von 3,00/4,00.</li><li>Ein Jahr in der ersten Mannschaft des American-Football-Teams ESOGÜ SilverBacks.</li></ul>
       </div>
     </div>
     <div class="job">
-      <div class="when"><span lang="tr">Hazırlık ve 1. sınıf</span><span lang="en">Prep &amp; 1st year</span></div>
+      <div class="when"><span lang="tr">Hazırlık ve 1. sınıf</span><span lang="en">Prep &amp; 1st year</span><span lang="de">Vorbereitungsjahr &amp; 1. Studienjahr</span></div>
       <div>
-        <h3><span lang="tr">Bursa Teknik Üniversitesi — Makine Mühendisliği</span><span lang="en">Bursa Technical University — Mechanical Engineering</span></h3>
+        <h3><span lang="tr">Bursa Teknik Üniversitesi — Makine Mühendisliği</span><span lang="en">Bursa Technical University — Mechanical Engineering</span><span lang="de">Technische Universität Bursa — Maschinenbau</span></h3>
         <ul lang="tr"><li>G-taps Projesi'nde (güneşi izleyen otomatik güneş paneli) 1 yıl takım kaptanlığı yaptım.</li><li>BTÜ Bilim Kurgu ve Fantastik Kulübü'nün kuruluşunda ve yönetim kurulunda görev aldım.</li></ul>
-        <ul lang="en"><li>Team captain of the G-taps project (automatic sun-tracking solar panel) for one year.</li><li>Founding and board member of the BTÜ Science Fiction &amp; Fantasy Club.</li></ul>
+        <ul lang="en"><li>Team captain of the G-taps project (automatic sun-tracking solar panel) for one year.</li><li>Founding and board member of the BTÜ Science Fiction &amp; Fantasy Club.</li></ul><ul lang="de"><li>Ein Jahr Teamkapitän des Projekts G-taps (automatisch der Sonne folgendes Solarmodul).</li><li>Gründungs- und Vorstandsmitglied des BTÜ-Clubs für Science-Fiction &amp; Fantasy.</li></ul>
       </div>
     </div>
   </section>
 
   <div class="two">
     <section>
-      <h2><span lang="tr">Yetkinlikler</span><span lang="en">Skills</span></h2>
+      <h2><span lang="tr">Yetkinlikler</span><span lang="en">Skills</span><span lang="de">Kenntnisse</span></h2>
       <ul class="chips">
         <li>SolidWorks</li><li>Siemens NX</li><li>Fusion 360</li><li>Ansys Fluent (CFD)</li><li>OpenRocket</li>
-        <li><span lang="tr">CNC talaşlı imalat</span><span lang="en">CNC machining</span></li>
-        <li><span lang="tr">Eklemeli imalat (EBM / PBF-M)</span><span lang="en">Additive manufacturing (EBM / PBF-M)</span></li>
+        <li><span lang="tr">CNC talaşlı imalat</span><span lang="en">CNC machining</span><span lang="de">CNC-Zerspanung</span></li>
+        <li><span lang="tr">Eklemeli imalat (EBM / PBF-M)</span><span lang="en">Additive manufacturing (EBM / PBF-M)</span><span lang="de">Additive Fertigung (EBM / PBF-M)</span></li>
         <li>DfAM</li>
-        <li><span lang="tr">Teknik resim ve GD&amp;T</span><span lang="en">Technical drawing &amp; GD&amp;T</span></li>
-        <li><span lang="tr">Proje ve takım yönetimi</span><span lang="en">Project &amp; team management</span></li>
+        <li><span lang="tr">Teknik resim ve GD&amp;T</span><span lang="en">Technical drawing &amp; GD&amp;T</span><span lang="de">Technisches Zeichnen &amp; GD&amp;T</span></li>
+        <li><span lang="tr">Proje ve takım yönetimi</span><span lang="en">Project &amp; team management</span><span lang="de">Projekt- &amp; Teammanagement</span></li>
       </ul>
     </section>
     <section>
-      <h2><span lang="tr">Diller</span><span lang="en">Languages</span></h2>
+      <h2><span lang="tr">Diller</span><span lang="en">Languages</span><span lang="de">Sprachen</span></h2>
       <dl class="langs">
-        <dt><span lang="tr">Türkçe</span><span lang="en">Turkish</span></dt><dd><span lang="tr">Ana dil</span><span lang="en">Native</span></dd>
-        <dt><span lang="tr">İngilizce</span><span lang="en">English</span></dt><dd>C1 <span lang="tr">(ESOGÜ Erasmus Dil Sınavı)</span></dd>
+        <dt><span lang="tr">Türkçe</span><span lang="en">Turkish</span><span lang="de">Türkisch</span></dt><dd><span lang="tr">Ana dil</span><span lang="en">Native</span><span lang="de">Muttersprache</span></dd>
+        <dt><span lang="tr">İngilizce</span><span lang="en">English</span><span lang="de">Englisch</span></dt><dd>C1 <span lang="tr">(ESOGÜ Erasmus Dil Sınavı)</span></dd>
       </dl>
     </section>
   </div>
 
   <section>
-    <h2><span lang="tr">Sertifikalar ve ödüller</span><span lang="en">Certificates &amp; awards</span></h2>
+    <h2><span lang="tr">Sertifikalar ve ödüller</span><span lang="en">Certificates &amp; awards</span><span lang="de">Zertifikate &amp; Auszeichnungen</span></h2>
     <ul class="certs" lang="tr">
       <li class="top">TEKNOFEST 2025 Yüksek İrtifa Roket Yarışması — Türkiye 3.lüğü (Günaltay Yüksek İrtifa Roket Takımı)</li>
       <li>TEKNOFEST 2025 Yüksek İrtifa Roket Yarışması — Finalist ve Başarı Sertifikaları</li>
@@ -344,39 +347,48 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
       <li>TMMOB Chamber of Electrical Engineers — Certificate of Appreciation</li>
       <li>Class B Amateur Radio License</li>
       <li>Driving License (B)</li>
+    </ul><ul class="certs" lang="de">
+      <li class="top">TEKNOFEST 2025 Höhenraketenwettbewerb — Platz 3 in der Türkei</li>
+      <li>TEKNOFEST 2024 &amp; 2025 — Finalisten- und Leistungsurkunden</li>
+      <li>TEI-Schule für Luftfahrttriebwerke — Leistungszertifikat</li>
+      <li>TMMOB-Kammer der Elektroingenieure — Dankesurkunde</li>
+      <li>Amateurfunklizenz Klasse B</li>
+      <li>Führerschein Klasse B</li>
     </ul>
-    <p class="certlink"><a href="../#sertifikalar"><span lang="tr">Sertifikaları görüntüle ve PDF olarak indir →</span><span lang="en">View certificates and download the PDFs →</span></a></p>
+    <p class="certlink"><a href="../#sertifikalar"><span lang="tr">Sertifikaları görüntüle ve PDF olarak indir →</span><span lang="en">View certificates and download the PDFs →</span><span lang="de">Zertifikate ansehen und als PDF herunterladen →</span></a></p>
   </section>
 
   <section class="gallery-sec">
-    <h2><span lang="tr">Projelerden ve etkinliklerden kareler</span><span lang="en">Snapshots from projects and events</span></h2>
+    <h2><span lang="tr">Projelerden ve etkinliklerden kareler</span><span lang="en">Snapshots from projects and events</span><span lang="de">Eindrücke aus Projekten und Veranstaltungen</span></h2>
     <div class="gallery">
       <figure class="g1"><img src="img/teknofest-2025-takim.jpg" width="1155" height="726" loading="lazy" alt="Günaltay takımı TEKNOFEST 2025 atış alanında / Günaltay team at the TEKNOFEST 2025 launch site"><figcaption>TEKNOFEST 2025</figcaption></figure>
-      <figure class="g2"><img src="img/teknofest-2025-atis.jpg" width="436" height="668" loading="lazy" alt="Roket atışı / Rocket launch"><figcaption><span lang="tr">Atış</span><span lang="en">Launch</span></figcaption></figure>
+      <figure class="g2"><img src="img/teknofest-2025-atis.jpg" width="436" height="668" loading="lazy" alt="Roket atışı / Rocket launch"><figcaption><span lang="tr">Atış</span><span lang="en">Launch</span><span lang="de">Start</span></figcaption></figure>
       <figure class="g3"><img src="img/teknofest-2025-roket.jpg" width="584" height="446" loading="lazy" alt="Roket ile atış alanında / With the rocket at the launch site"><figcaption>TEKNOFEST 2025</figcaption></figure>
-      <figure class="g4"><img src="img/tei-staji.jpg" width="762" height="963" loading="lazy" alt="TEİ stajı / TEI internship"><figcaption><span lang="tr">TEİ stajı</span><span lang="en">TEI internship</span></figcaption></figure>
-      <figure class="g5"><img src="img/roketsan-staji.jpg" width="864" height="841" loading="lazy" alt="ROKETSAN stajı / ROKETSAN internship"><figcaption><span lang="tr">ROKETSAN stajı</span><span lang="en">ROKETSAN internship</span></figcaption></figure>
+      <figure class="g4"><img src="img/tei-staji.jpg" width="762" height="963" loading="lazy" alt="TEİ stajı / TEI internship"><figcaption><span lang="tr">TEİ stajı</span><span lang="en">TEI internship</span><span lang="de">Praktikum bei TEI</span></figcaption></figure>
+      <figure class="g5"><img src="img/roketsan-staji.jpg" width="864" height="841" loading="lazy" alt="ROKETSAN stajı / ROKETSAN internship"><figcaption><span lang="tr">ROKETSAN stajı</span><span lang="en">ROKETSAN internship</span><span lang="de">Praktikum bei ROKETSAN</span></figcaption></figure>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <a href="../"><span lang="tr">← Atölyeye dön</span><span lang="en">← Back to the workshop</span></a>
-    <span><a href="../gizlilik/"><span lang="tr">Gizlilik</span><span lang="en">Privacy</span></a> · esatbaykal00@gmail.com</span>
+    <a href="../"><span lang="tr">← Atölyeye dön</span><span lang="en">← Back to the workshop</span><span lang="de">← Zurück zur Werkstatt</span></a>
+    <span><a href="../gizlilik/"><span lang="tr">Gizlilik</span><span lang="en">Privacy</span><span lang="de">Datenschutz</span></a> · esatbaykal00@gmail.com</span>
   </div>
 </footer>
 
 <script>
 (function(){
-  var titles={tr:'Esat Baykal · Özgeçmiş',en:'Esat Baykal · Resume'};
+  var titles={tr:'Esat Baykal · Özgeçmiş',en:'Esat Baykal · Resume',de:'Esat Baykal · Lebenslauf'};
   function setLang(l){
     document.documentElement.lang=l;document.title=titles[l];
     [].forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.setAttribute('aria-pressed',b.dataset.lang===l)});
     try{localStorage.setItem('ew-lang',l)}catch(_){}
+    document.dispatchEvent(new CustomEvent('ew-lang',{detail:l}));
   }
   var q=new URLSearchParams(location.search).get('lang'),saved=null;try{saved=localStorage.getItem('ew-lang')}catch(_){}
-  setLang(q==='en'||q==='tr'?q:saved||((navigator.language||'tr').slice(0,2)==='tr'?'tr':'en'));
+  var nl=(navigator.language||'tr').slice(0,2);
+  setLang(titles[q]?q:titles[saved]?saved:nl==='tr'||nl==='de'?nl:'en');
   [].forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.addEventListener('click',function(){setLang(b.dataset.lang)})});
 })();
 </script>

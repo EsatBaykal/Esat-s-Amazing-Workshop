@@ -8,7 +8,7 @@ import * as THREE from './vendor/three.module.min.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
 const MARK = () => (getComputedStyle(document.documentElement).getPropertyValue('--mark') || '#ff5a1f').trim();
-const T = (tr, en) => (document.documentElement.lang === 'en' ? en : tr);
+const T = (tr, en) => (window.ewTr ? window.ewTr(tr, en) : document.documentElement.lang === 'en' ? en : tr);
 const ease = {
   io: (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
   out: (t) => 1 - Math.pow(1 - t, 3),

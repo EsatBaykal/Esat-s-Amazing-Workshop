@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://*.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://*.goatcounter.com; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="assets/de.js"></script>
 <script src="assets/theme.js"></script>
 <script>try{var s=localStorage.getItem('ew-anim');if(s==='off'||(s!=='on'&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('still')}catch(e){}</script>
 
@@ -50,6 +51,9 @@ a{color:var(--cobalt)}
 .lang{display:flex;border:1px solid var(--rule);border-radius:3px;background:var(--sheet);padding:3px;gap:2px}
 .lang button{border-radius:2px!important;font:700 14px Manrope,sans-serif;min-width:48px;min-height:36px;border:0;border-radius:6px;background:none;color:var(--mute);cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--mark);color:var(--onc)}
+@media(max-width:520px){.lang{padding:2px;gap:1px}.lang button{min-width:36px;min-height:34px;font-size:13px}}
+@media(max-width:400px){.bar{gap:8px}.right{gap:5px}.brand{gap:7px;font-size:11.5px}.lang button{min-width:32px}}
+@media(max-width:350px){.brand span{display:none}}
 
 /* başlık */
 .hero{position:relative;padding:clamp(28px,5vw,72px) 0 clamp(30px,4vw,48px)}
@@ -428,6 +432,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
     <div class="lang" role="group" aria-label="Dil / Language">
       <button type="button" data-lang="tr" aria-pressed="true" lang="tr">TR</button>
       <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+      <button type="button" data-lang="de" aria-pressed="false" lang="de">DE</button>
     </div>
     </div>
   </div>
@@ -772,18 +777,20 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
   if(!hover.matches){hint.textContent=hint.dataset.trTouch;hint.dataset.en=hint.dataset.enTouch}
   var els=[].slice.call(document.querySelectorAll('[data-en]'));
   els.forEach(function(e){e.dataset.tr=e.textContent});
-  var titles={tr:"Esat'ın Harika Atölyesi",en:"Esat's Amazing Workshop"};
+  var titles={tr:"Esat'ın Harika Atölyesi",en:"Esat's Amazing Workshop",de:"Esats großartige Werkstatt"};
+  var CVPDF={tr:'cv/Esat_Baykal_CV_TR.pdf',en:'cv/Esat_Baykal_Resume_EN.pdf',de:'cv/Esat_Baykal_Lebenslauf_DE.pdf'};
   function setLang(l){
     document.documentElement.lang=l;
-    els.forEach(function(e){e.textContent=e.dataset[l]});
+    els.forEach(function(e){e.textContent=l==='de'?window.ewTr(e.dataset.tr,e.dataset.en):e.dataset[l]});
     document.title=titles[l];
-    var d=document.getElementById('cvdl');if(d)d.href=l==='en'?'cv/Esat_Baykal_Resume_EN.pdf':'cv/Esat_Baykal_CV_TR.pdf';
+    var d=document.getElementById('cvdl');if(d)d.href=CVPDF[l];
     [].forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.setAttribute('aria-pressed',b.dataset.lang===l)});
     try{localStorage.setItem('ew-lang',l)}catch(_){}
     document.dispatchEvent(new CustomEvent('ew-lang',{detail:l}));
   }
   var saved=null;try{saved=localStorage.getItem('ew-lang')}catch(_){}
-  setLang(saved||((navigator.language||'tr').slice(0,2)==='tr'?'tr':'en'));
+  var nl=(navigator.language||'tr').slice(0,2);
+  setLang(titles[saved]?saved:nl==='tr'||nl==='de'?nl:'en');
   [].forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.addEventListener('click',function(){setLang(b.dataset.lang)})});
 
   /* ---- kutular: üzerine gelince / dokununca büyür ---- */
@@ -804,9 +811,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
   var f=document.getElementById('contact');if(!f)return;
   f.addEventListener('submit',function(e){
     e.preventDefault();
-    var en=document.documentElement.lang==='en',n=document.getElementById('cfName').value.trim(),t=document.getElementById('cfTopic'),m=document.getElementById('cfMsg').value.trim();
+    var n=document.getElementById('cfName').value.trim(),t=document.getElementById('cfTopic'),m=document.getElementById('cfMsg').value.trim();
     var topic=t.options[t.selectedIndex].textContent;
-    var subj=(en?'Message from your site: ':'Siteden mesaj: ')+topic+' — '+n;
+    var subj=window.ewTr('Siteden mesaj: ','Message from your site: ')+topic+' — '+n;
     var body=m+'\n\n— '+n;
     if(window.ewTrack)window.ewTrack('iletişim formu: '+t.value);
     location.href='mailto:esatbaykal00@gmail.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);

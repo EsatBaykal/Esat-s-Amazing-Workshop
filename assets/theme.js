@@ -4,6 +4,7 @@
    Bu dosya <head> içinde, sayfa çizilmeden önce yüklenir ki renk sonradan değişip göz kırpmasın. */
 (function () {
   'use strict';
+  var ewT = function (t, e) { return window.ewTr ? window.ewTr(t, e) : document.documentElement.lang === 'en' ? e : t; };
   var T = [
     { id: 'atolye', no: 0, tr: 'Atölye', en: 'Workshop', mark: '#ff5a1f', steel: '#7f97b8', tint: null, sw: ['#ff5a1f', '#7f97b8', '#0a0e15'] },
     { id: 'w166', no: 166, tr: 'Nar çiçeği', en: 'Grenadine', mark: '#f48067', steel: '#fbe6a0', tint: '#112f2c', sw: ['#f48067', '#fbe6a0', '#112f2c'], names: 'Grenadine Pink · Naples Yellow · Deep Slate Green' },
@@ -57,14 +58,14 @@
     });
     function label() {
       var l = lang(), cur = root.dataset.theme;
-      wrap.querySelector('.thm-l').textContent = l === 'en' ? 'Colors' : 'Renk';
-      btn.setAttribute('aria-label', l === 'en' ? 'Color theme' : 'Renk teması');
-      wrap.querySelector('.thm-h').textContent = l === 'en' ? 'Color theme' : 'Renk teması';
-      wrap.querySelector('.thm-src').textContent = l === 'en' ? 'Combinations from Sanzo Wada, A Dictionary of Color Combinations.' : 'Kombinasyonlar Sanzo Wada\'nın A Dictionary of Color Combinations kitabından.';
+      wrap.querySelector('.thm-l').textContent = ewT('Renk', 'Colors');
+      btn.setAttribute('aria-label', ewT('Renk teması', 'Color theme'));
+      wrap.querySelector('.thm-h').textContent = ewT('Renk teması', 'Color theme');
+      wrap.querySelector('.thm-src').textContent = ewT('Kombinasyonlar Sanzo Wada\'nın A Dictionary of Color Combinations kitabından.', 'Combinations from Sanzo Wada, A Dictionary of Color Combinations.');
       [].forEach.call(list.children, function (o) {
         var t = T.filter(function (x) { return x.id === o.dataset.id; })[0];
         o.querySelector('.thm-n').textContent = t[l];
-        o.querySelector('.thm-no').textContent = t.no ? 'No. ' + t.no : (l === 'en' ? 'default' : 'varsayılan');
+        o.querySelector('.thm-no').textContent = t.no ? 'No. ' + t.no : (ewT('varsayılan', 'default'));
         o.setAttribute('aria-checked', t.id === cur);
       });
     }

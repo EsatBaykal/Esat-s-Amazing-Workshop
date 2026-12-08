@@ -2,6 +2,7 @@
    Yeni söz eklemek için Q listesine [türkçe, ingilizce, kimin] satırı ekle. */
 (function () {
   'use strict';
+  var ewT = function (t, e) { return window.ewTr ? window.ewTr(t, e) : document.documentElement.lang === 'en' ? e : t; };
   var Q = [
     ['Bilim insanları dünyayı olduğu gibi inceler; mühendisler hiç var olmamış bir dünya yaratır.', 'Scientists study the world as it is; engineers create the world that has never been.', 'Theodore von Kármán'],
     ['Deha yüzde bir ilham, yüzde doksan dokuz terdir.', 'Genius is one percent inspiration, ninety-nine percent perspiration.', 'Thomas Edison'],
@@ -57,13 +58,13 @@
   var el = document.getElementById('gs'); if (!el) return;
   var day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
   var i = day % Q.length, txt = el.querySelector('.gs-q'), who = el.querySelector('.gs-w'), lab = el.querySelector('.gs-l'), nxt = el.querySelector('.gs-n');
-  var lang = function () { return document.documentElement.lang === 'en' ? 'en' : 'tr'; };
+  var lang = function () { return window.ewLang(); };
   function show(anim) {
     var q = Q[i], l = lang();
-    txt.textContent = '“' + (l === 'en' ? q[1] : q[0]) + '”';
-    who.textContent = q[2] === 'Türk atasözü' && l === 'en' ? 'Turkish proverb' : q[2] === 'Türk sözü' && l === 'en' ? 'Turkish saying' : q[2] === 'Arşimet' && l === 'en' ? 'Archimedes' : q[2];
-    lab.textContent = l === 'en' ? 'Quote of the day' : 'Günün sözü';
-    nxt.setAttribute('aria-label', l === 'en' ? 'Another quote' : 'Başka bir söz'); nxt.title = nxt.getAttribute('aria-label');
+    txt.textContent = (l === 'de' ? '„' : '“') + ewT(q[0], q[1]) + (l === 'de' ? '“' : '”');
+    who.textContent = q[2] === 'Türk atasözü' ? ewT(q[2], 'Turkish proverb') : q[2] === 'Türk sözü' ? ewT(q[2], 'Turkish saying') : q[2] === 'Arşimet' ? ewT(q[2], 'Archimedes') : q[2];
+    lab.textContent = ewT('Günün sözü', 'Quote of the day');
+    nxt.setAttribute('aria-label', ewT('Başka bir söz', 'Another quote')); nxt.title = nxt.getAttribute('aria-label');
     if (anim) { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
   }
   nxt.addEventListener('click', function () { i = (i + 1) % Q.length; show(true); });

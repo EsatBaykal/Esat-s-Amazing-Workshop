@@ -61,13 +61,16 @@ p{margin:0 0 22px;color:#b9c5d7;max-width:52ch}
 </main>
 <script>
 (function(){
-  var en=document.documentElement.lang==='en'||(function(){try{var l=localStorage.getItem('ew-lang');return l?l==='en':(navigator.language||'tr').slice(0,2)!=='tr'}catch(e){return false}})();
+  var l=(function(){try{var x=localStorage.getItem('ew-lang');if(x)return x;}catch(e){}var n=(navigator.language||'tr').slice(0,2);return n==='tr'||n==='de'?n:'en'})();
   document.getElementById('pth').textContent=location.pathname;
-  if(!en)return;
-  document.documentElement.lang='en';
-  var T={bn:"Esat's Workshop",t:'The rocket went off course.',d:"The page you are looking for is not here: the address may be mistyped or the page has moved.",b1:'Back to home',b2:'Projects',b3:"Mohr's Circle",b4:'Resume'};
-  for(var k in T)document.getElementById(k).textContent=T[k];
-  document.title='Page not found · Esat\'s Workshop';
+  var L={
+    en:{bn:"Esat's Workshop",t:'The rocket went off course.',d:"The page you are looking for is not here: the address may be mistyped or the page has moved.",b1:'Back to home',b2:'Projects',b3:"Mohr's Circle",b4:'Resume',title:"Page not found · Esat's Workshop"},
+    de:{bn:'Esats Werkstatt',t:'Die Rakete ist vom Kurs abgekommen.',d:'Die gesuchte Seite ist nicht hier: Die Adresse ist vielleicht falsch geschrieben oder die Seite wurde verschoben.',b1:'Zur Startseite',b2:'Projekte',b3:'Mohrscher Kreis',b4:'Lebenslauf',title:'Seite nicht gefunden · Esats Werkstatt'}
+  }[l];
+  if(!L)return;
+  document.documentElement.lang=l;
+  for(var k in L)if(k!=='title')document.getElementById(k).textContent=L[k];
+  document.title=L.title;
 })();
 </script>
 <script src="assets/cursor.js"></script>

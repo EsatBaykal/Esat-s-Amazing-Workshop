@@ -4,6 +4,7 @@
    Sadece fareli cihazlarda çalışır; "Animasyonlar" kapalıysa ya da azaltılmış hareket seçiliyse görünmez. */
 (function () {
   'use strict';
+  var ewT = function (t, e) { return window.ewTr ? window.ewTr(t, e) : document.documentElement.lang === 'en' ? e : t; };
   var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   var motionOn = function () { return !document.documentElement.classList.contains('still') && !reduce.matches; };
@@ -58,14 +59,14 @@
       hud = document.createElement('div'); hud.className = 'ew-hud'; hud.setAttribute('role', 'status'); document.body.appendChild(hud);
     }
     var before = hits; hits += n; if (hits > best) { best = hits; try { localStorage.setItem('ew-score-best', best); } catch (e) { /* yok */ } }
-    hud.innerHTML = '<span>' + (en() ? 'Hits' : 'Vuruş') + '</span><b>' + hits + '</b><small>' + (en() ? 'best ' : 'rekor ') + best + '</small>';
+    hud.innerHTML = '<span>' + (ewT('Vuruş', 'Hits')) + '</span><b>' + hits + '</b><small>' + (ewT('rekor ', 'best ')) + best + '</small>';
     hud.classList.remove('pop'); void hud.offsetWidth; hud.classList.add('pop');
     [10, 25, 50].forEach(function (m) { if (before < m && hits >= m) milestone(m); });
   }
   function milestone(m) {
     var t = document.createElement('div'); t.className = 'ew-toast';
-    var title = m >= 50 ? (en() ? 'Ace of the sky!' : 'Göklerin ası!') : m >= 25 ? (en() ? 'Air defense commander' : 'Hava savunma komutanı') : (en() ? 'Air defense expert!' : 'Hava savunma uzmanı!');
-    t.innerHTML = '<b>' + title + '</b>' + m + (en() ? ' targets down' : ' hedef düşürdün');
+    var title = m >= 50 ? (ewT('Göklerin ası!', 'Ace of the sky!')) : m >= 25 ? (ewT('Hava savunma komutanı', 'Air defense commander')) : (ewT('Hava savunma uzmanı!', 'Air defense expert!'));
+    t.innerHTML = '<b>' + title + '</b>' + m + (ewT(' hedef düşürdün', ' targets down'));
     document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3700);
     var bp = document.querySelector('.bp'); if (bp) bp.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     if (window.ewTrack) window.ewTrack('oyun: ' + m + ' vuruş');

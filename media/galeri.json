@@ -1,6 +1,8 @@
 [
   {"type": "sequence", "frames": ["media/atis-1.jpg", "media/atis-2.jpg", "media/atis-3.jpg", "media/atis-4.jpg", "media/atis-5.jpg"], "tr": "Atış sekansı", "en": "Launch sequence", "trText": "Ateşlemeden irtifaya, art arda çekilmiş beş kare.", "enText": "From ignition to altitude in five consecutive frames."},
   {"type": "photo", "src": "media/rampa.jpg", "tr": "Roket rampada, TEKNOFEST 2025", "en": "Rocket on the rail, TEKNOFEST 2025", "w": 1600, "h": 883},
+  {"type": "photo", "src": "media/roketimizle.jpg", "tr": "Roketimizle atış alanında", "en": "With our rocket at the launch site", "w": 1066, "h": 1600},
+  {"type": "photo", "src": "media/roketsan-atis-alani.jpg", "tr": "Roketsan atış alanı", "en": "Roketsan launch range", "w": 1800, "h": 1350},
   {"type": "photo", "src": "media/ateslemede-rampa.jpg", "tr": "Ateşleme anı", "en": "Ignition", "w": 825, "h": 484},
   {"type": "photo", "src": "media/takim-teknofest-2025.jpg", "tr": "Günaltay takımı, TEKNOFEST 2025 atış alanı", "en": "Team Günaltay at the TEKNOFEST 2025 launch site", "w": 1800, "h": 1350},
   {"type": "photo", "src": "media/bismillah.jpg", "tr": "Bismillah!", "en": "Here we go!", "w": 1200, "h": 1600},

@@ -13,7 +13,7 @@
     a.id = 'ew-home';
     a.href = '../../';
     var en=false;try{en=localStorage.getItem('ew-lang')==='en'}catch(e){}
-    var lab=en?'All tools':'Tüm araçlar';
+    var lab=window.ewTr?window.ewTr('Tüm araçlar','All tools'):en?'All tools':'Tüm araçlar';
     a.title = lab;
     a.setAttribute('aria-label', lab);
     a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg><span>' + lab + '</span>';

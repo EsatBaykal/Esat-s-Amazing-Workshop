@@ -2,6 +2,7 @@
    Hareket azaltma tercihi açıksa hiçbir şey oynatılmaz. */
 (function () {
   'use strict';
+  var ewT = function (t, e) { return window.ewTr ? window.ewTr(t, e) : document.documentElement.lang === 'en' ? e : t; };
   var root = document.documentElement;
   var still = root.classList.contains('still');
   if (!still) root.classList.add('fx');
@@ -113,9 +114,9 @@
   function setLabel() {
     if (!tg) return; var on = !root.classList.contains('still'), en = root.lang === 'en';
     tg.setAttribute('aria-checked', on);
-    tg.querySelector('span').textContent = en ? 'Animations' : 'Animasyonlar';
-    tg.title = en ? (on ? 'Turn animations off' : 'Turn animations on') : (on ? 'Animasyonları kapat' : 'Animasyonları aç');
-    tg.setAttribute('aria-label', en ? 'Animations' : 'Animasyonlar');
+    tg.querySelector('span').textContent = ewT('Animasyonlar', 'Animations');
+    tg.title = on ? ewT('Animasyonları kapat', 'Turn animations off') : ewT('Animasyonları aç', 'Turn animations on');
+    tg.setAttribute('aria-label', ewT('Animasyonlar', 'Animations'));
   }
   if (host) {
     tg = document.createElement('button'); tg.type = 'button'; tg.className = 'anim-t'; tg.setAttribute('role', 'switch');

@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://*.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://*.goatcounter.com; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="../assets/de.js"></script>
 <script src="../assets/theme.js"></script>
 <script>try{var s=localStorage.getItem('ew-anim');if(s==='off'||(s!=='on'&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('still')}catch(e){}</script>
-<script>try{var s=localStorage.getItem('ew-lang');if(s==='en')document.documentElement.lang='en'}catch(e){}</script>
+<script>try{var s=localStorage.getItem('ew-lang');if(s==='en'||s==='de')document.documentElement.lang=s}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gizlilik · Privacy</title>
 <meta name="description" content="Sitede hangi verilerin sayıldığı: çerez yok, kişisel veri yok.">
@@ -34,7 +35,7 @@
 <script src="../assets/analytics.js"></script>
 <style>
 :root{color-scheme:dark;--paper:#0a0e15;--sheet:#101722;--ink:#eaf0f8;--mute:#8d9ab0;--rule:#202b3d;--mark:#ff5a1f;--onc:#0a0e15}
-html[lang=tr] [lang=en],html[lang=en] [lang=tr]{display:none!important}
+html[lang=tr] body [lang=en],html[lang=tr] body [lang=de],html[lang=en] body [lang=tr],html[lang=en] body [lang=de],html[lang=de] body [lang=tr],html[lang=de] body [lang=en]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.7 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--mark)}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,18px) 64px}
@@ -53,8 +54,8 @@ ul{padding-left:20px}
 <body>
 <div class="wrap">
   <div class="bar">
-    <a class="home" href="../"><span lang="tr">← Esat'ın Atölyesi</span><span lang="en">← Esat's Workshop</span></a>
-    <div class="lang" role="group" aria-label="Dil / Language"><button type="button" data-l="tr">TR</button><button type="button" data-l="en">EN</button></div>
+    <a class="home" href="../"><span lang="tr">← Esat'ın Atölyesi</span><span lang="en">← Esat's Workshop</span><span lang="de">← Esats Werkstatt</span></a>
+    <div class="lang" role="group" aria-label="Dil / Language"><button type="button" data-l="tr">TR</button><button type="button" data-l="en">EN</button><button type="button" data-l="de">DE</button></div>
   </div>
 
   <div lang="tr">
@@ -98,11 +99,31 @@ ul{padding-left:20px}
     <h2>Contact</h2>
     <p>Questions: <a href="mailto:esatbaykal00@gmail.com">esatbaykal00@gmail.com</a></p>
   </div>
+  <div lang="de">
+    <h1>Datenschutz</h1>
+    <p class="box">Diese Seite verwendet keine Cookies, erfasst nichts, was dich identifiziert, und verkauft keine Daten oder nutzt sie für Werbung.</p>
+    <h2>Besuchsstatistik</h2>
+    <p>Um zu sehen, wie viele Menschen die Seite besuchen, wird <a href="https://www.goatcounter.com" rel="noopener">GoatCounter</a> verwendet. GoatCounter speichert nur zusammengefasste, anonyme Zahlen:</p>
+    <ul>
+      <li>welche Seiten aufgerufen und welche Dateien heruntergeladen wurden,</li>
+      <li>über welchen Link Besucher hierher kamen,</li>
+      <li>Land, Browser, Betriebssystem und Bildschirmgröße.</li>
+    </ul>
+    <p>Deine IP-Adresse und deine Browserdaten werden nicht gespeichert, nur daraus abgeleitete anonyme Zahlen. Wenn du einen Werbeblocker nutzt, wirst du sehr wahrscheinlich gar nicht gezählt.</p>
+    <h2>Werkzeuge</h2>
+    <p>Die Rechenwerkzeuge laufen vollständig in deinem Browser. Eingegebene Werte werden nie an einen Server gesendet. Manche Werkzeuge merken sich ihre Einstellungen im lokalen Speicher deines Browsers; diese Daten bleiben auf deinem Gerät.</p>
+    <h2>Turbojet-Werkzeuge</h2>
+    <p>Die Turbojet-Werkzeuge lassen sich nur mit einem Zugangscode von Esat öffnen. Bei einer Anmeldung mit Code wird der Name, den Esat diesem Code zugeordnet hat, als Anmeldung in der oben genannten Statistik erfasst. Nur Esat sieht diese Einträge. Ist „Auf diesem Gerät merken“ aktiviert, wird der Code nur in deinem Browser gespeichert.</p>
+    <h2>Externe Quellen</h2>
+    <p>Schriften und Dateien werden von dieser Seite geladen. Einige Werkzeuge laden Open-Source-Bibliotheken für 3D-Ansichten und PDF-Export von cdnjs und jsDelivr. Wird ein YouTube-Video in die Galerie aufgenommen, lädt sein Vorschaubild von den Servern von YouTube; das Video selbst lädt erst beim Abspielen von der cookiefreien Domain youtube-nocookie.com.</p>
+    <h2>Kontakt</h2>
+    <p>Fragen: <a href="mailto:esatbaykal00@gmail.com">esatbaykal00@gmail.com</a></p>
+  </div>
 </div>
 <script>
 (function(){
-  var set=function(l){document.documentElement.lang=l;[].forEach.call(document.querySelectorAll('[data-l]'),function(b){b.setAttribute('aria-pressed',b.dataset.l===l)});try{localStorage.setItem('ew-lang',l)}catch(e){}};
-  set(document.documentElement.lang==='en'?'en':'tr');
+  var set=function(l){document.documentElement.lang=l;document.dispatchEvent(new CustomEvent('ew-lang',{detail:l}));[].forEach.call(document.querySelectorAll('[data-l]'),function(b){b.setAttribute('aria-pressed',b.dataset.l===l)});try{localStorage.setItem('ew-lang',l)}catch(e){}};
+  set(document.documentElement.lang==='en'||document.documentElement.lang==='de'?document.documentElement.lang:'tr');
   [].forEach.call(document.querySelectorAll('[data-l]'),function(b){b.addEventListener('click',function(){set(b.dataset.l)})});
 })();
 </script>

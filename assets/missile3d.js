@@ -2,7 +2,7 @@
    1) parçalar patlatılmış görünümde belirir, hızla montajlanır (turbojet arka gövdeye girer)
    2) fırlatıcı yükselir; kanatlar ve kuyruk kanatçıkları gövde boyunca geriye katlanır, füze kanistere girer
    3) kısa geri sayım; kapaklar atılır, buster ateşlenir; füze kanisterden çıkınca kanatlar dışarı açılır
-   4) füze dönüp siteye dalar, patlar (ateş topu, duman, kıvılcım, enkaz); sayfa başına döner, başlık yeniden yazılır
+   4) füze gökyüzünde kaybolur, patlar (ateş topu, duman, kıvılcım, enkaz); sayfa başına döner, başlık yeniden yazılır
    Esc ya da "Geç" ile kapanır. three.js MIT lisanslıdır (assets/vendor/THREE-LICENSE.txt). */
 import * as THREE from './vendor/three.module.min.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
@@ -312,18 +312,18 @@ export async function run() {
     for (let i = 0; i < 40; i++) spawn({ pos: rear.clone(), vel: axis.clone().multiplyScalar(-rnd(3, 9)).add(new THREE.Vector3(rnd(-1.5, 1.5), rnd(0, 2), rnd(-2, 2))), s0: rnd(.6, 1), s1: rnd(2.5, 4), life: rnd(1.6, 2.6), cols: [SMK2, LS, LS], op: .55 });
     for (let i = 0; i < 14; i++) spawn({ pos: rear.clone(), vel: axis.clone().multiplyScalar(-rnd(4, 8)), s0: .5, s1: 1.4, life: .35, cols: [WHITE, YEL, ORA], op: .9, add: true });
 
-    /* uçuş: kanisterden çıkınca kanatlar açılır; tırmanır, buster ayrılır, dönüp siteye dalar */
+    /* uçuş: kanisterden çıkınca kanatlar açılır; tırmanır, buster ayrılır, gökyüzünde kaybolur */
     scene.attach(missile);
     const start = missile.position.clone(), q0 = missile.quaternion.clone();
-    let tf = 0, opened = false, sep = false, booster = null, bVel = new THREE.Vector3(), prevTail = null, dive = null;
-    const dirNow = axis.clone(), impact = new THREE.Vector3(-3.5, GY, -1.2);
+    let tf = 0, opened = false, sep = false, booster = null, bVel = new THREE.Vector3(), prevTail = null;
+    const dirNow = axis.clone();
     follow = () => missile.position.clone().lerp(start, .45);
     cam.orbit = 0;
     tween(1.2, (e) => { cam.r = 21 - 6 * e; cam.theta += (-.35 - cam.theta) * .05; });
-    let impactRes; const impactP = new Promise((r) => { impactRes = r; waiters.push(r); });
+    let doneRes; const doneP = new Promise((r) => { doneRes = r; waiters.push(r); });
     onFrame = (dt) => {
       tf += dt;
-      if (!dive) {
+      {
         const s = 2.5 * tf + 7 * tf * tf;
         missile.position.copy(start).addScaledVector(axis, s);
         if (!opened && s > TL / 2 + 5) { opened = true; hudT.textContent = T('KANATLAR AÇILDI', 'WINGS DEPLOYED'); tween(.35, (e) => setFold(1 - e), ease.back); }
@@ -331,20 +331,7 @@ export async function run() {
           sep = true; booster = P.boost; scene.attach(booster); bVel.copy(axis).multiplyScalar(6).add(new THREE.Vector3(0, -.5, 1.2));
           flame.position.x = 3.4; fl1.scale.setScalar(.6);
         }
-        if (tf > 1.6) {
-          const p0 = missile.position.clone();
-          dive = { p0, c: p0.clone().addScaledVector(axis, 5).add(new THREE.Vector3(1, 4, 0)), t: 0, dur: 1.05 };
-          hudT.textContent = T('HEDEFE DALIŞ', 'TERMINAL DIVE');
-          follow = () => impact.clone().add(new THREE.Vector3(1, 2.2, 0));
-          const th0 = cam.theta; tween(.9, (e) => { cam.theta = th0 + (.15 - th0) * e; cam.r = 15 + 11 * e; cam.phi = .36 - .02 * e; });
-        }
-      } else {
-        dive.t = Math.min(1, dive.t + dt / dive.dur); const u = dive.t * dive.t * (1.4 - .4 * dive.t), w = 1 - u;
-        const a = dive.p0, c = dive.c, b = impact;
-        const pos = new THREE.Vector3(w * w * a.x + 2 * w * u * c.x + u * u * b.x, w * w * a.y + 2 * w * u * c.y + u * u * b.y, w * w * a.z + 2 * w * u * c.z + u * u * b.z);
-        const d = pos.clone().sub(missile.position); if (d.lengthSq() > 1e-8) { d.normalize(); dirNow.copy(d); missile.quaternion.setFromUnitVectors(new THREE.Vector3(-1, 0, 0), d); }
-        missile.position.copy(pos);
-        if (dive.t >= 1) { onFrame = null; impactRes(); }
+        if (tf > 2.4) { onFrame = null; doneRes(); }
       }
       if (booster) { bVel.y -= 9.8 * dt; booster.position.addScaledVector(bVel, dt); booster.rotation.x += 2 * dt; booster.rotation.z += 3 * dt; if (booster.position.y < GY - 1) { booster.visible = false; booster = null; } }
       flame.scale.set(1 + Math.random() * .25, 1 + Math.random() * .15, 1 + Math.random() * .15); fireLight.intensity = 40 + Math.random() * 30;
@@ -358,35 +345,9 @@ export async function run() {
       }
       prevTail.copy(tail);
     };
-    await impactP; check();
-
-    /* 5) patlama */
-    const at = impact.clone();
-    missile.visible = false; flame.visible = false; fireLight.intensity = 0; hudT.textContent = '';
-    flash.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }); shake = .7;
-    document.body.animate([0, 1, 2, 3, 4, 5, 6].map((k) => ({ transform: k === 6 ? 'none' : 'translate(' + rnd(-7, 7) + 'px,' + rnd(-5, 5) + 'px)' })), { duration: 420 });
-    const pl = new THREE.PointLight(0xffa050, 420, 40, 1.4); pl.position.copy(at).add(new THREE.Vector3(0, 1.2, 0)); scene.add(pl);
-    tween(1.1, (e, k) => { pl.intensity = 420 * Math.pow(1 - k, 2.2) * (.85 + Math.random() * .3); }, ease.lin);
-    /* yanık izi */
-    const scorchTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 2, 64, 64, 62); g.addColorStop(0, 'rgba(10,8,6,.85)'); g.addColorStop(.5, 'rgba(20,16,12,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
-    const scorch = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshBasicMaterial({ map: scorchTex, transparent: true, opacity: 0, depthWrite: false }));
-    scorch.rotation.x = -Math.PI / 2; scorch.position.copy(at).setY(GY + .02); scene.add(scorch);
-    tween(.4, (e) => { scorch.material.opacity = e; });
-    /* çekirdek parlaması ve ateş topu: beyaz → sarı → turuncu → koyu kırmızı, sonra dumana döner */
-    for (let i = 0; i < 6; i++) spawn({ pos: at.clone().add(new THREE.Vector3(0, .5, 0)), vel: new THREE.Vector3(0, .5, 0), s0: 2.2, s1: rnd(7, 9), life: rnd(.25, .4), cols: [WHITE, WHITE, YEL], op: 1, add: true, glow: true, rise: 0 });
-    for (let i = 0; i < 34; i++) { const v = new THREE.Vector3(rnd(-1, 1), rnd(.3, 1.2), rnd(-1, 1)).normalize().multiplyScalar(rnd(3.5, 8.5)); spawn({ pos: at.clone().add(new THREE.Vector3(0, .6, 0)), vel: v, s0: rnd(1, 1.8), s1: rnd(4, 6.5), life: rnd(.8, 1.2), cols: [YEL, ORA, RED], op: .95, add: true, drag: 3.2, rise: 1.5 }); }
-    /* duman: ateş topunun içinden yükselen koyu bulut ve yerde yayılan toz halkası */
-    for (let i = 0; i < 30; i++) { const v = new THREE.Vector3(rnd(-1, 1), rnd(.6, 1.6), rnd(-1, 1)).normalize().multiplyScalar(rnd(2, 4.5)); spawn({ pos: at.clone().add(new THREE.Vector3(rnd(-.8, .8), .8, rnd(-.8, .8))), vel: v, s0: rnd(1.5, 2.6), s1: rnd(6, 9.5), life: rnd(2.2, 3.2), cols: [ORA, SMK, SMK], op: .75, drag: 1.2, rise: .9 }); }
-    for (let i = 0; i < 36; i++) { const a = i / 36 * 6.28; spawn({ pos: at.clone().setY(GY + .25), vel: new THREE.Vector3(Math.cos(a), 0, Math.sin(a)).multiplyScalar(rnd(8, 12)), s0: .9, s1: rnd(2.6, 3.6), life: rnd(1.2, 1.8), cols: [SMK2, SMK2, LS], op: .45, drag: 2.4, rise: .05 }); }
-    /* kıvılcımlar ve enkaz */
-    sparkData = []; for (let i = 0; i < SPN; i++) sparkData.push({ p: at.clone().add(new THREE.Vector3(0, .4, 0)), v: new THREE.Vector3(rnd(-1, 1), rnd(.2, 1.3), rnd(-1, 1)).normalize().multiplyScalar(rnd(8, 19)), t: 0, life: rnd(.7, 1.4) });
-    sparkMat.opacity = 1;
-    for (let i = 0; i < 16; i++) {
-      const d = new THREE.Mesh(new THREE.BoxGeometry(rnd(.08, .22), .04, rnd(.08, .2)), i % 2 ? M.dark : M.body); d.position.copy(at).add(new THREE.Vector3(0, .4, 0)); d.castShadow = true; scene.add(d);
-      const v = new THREE.Vector3(rnd(-1, 1), rnd(.5, 1.4), rnd(-1, 1)).normalize().multiplyScalar(rnd(4, 8)), sp = new THREE.Vector3(rnd(0, 14), rnd(0, 14), rnd(0, 14));
-      tween(1.6, (e, k) => { const t = k * 1.6; d.position.set(at.x + v.x * t, Math.max(GY + .03, at.y + .4 + v.y * t - 4.9 * t * t), at.z + v.z * t); d.rotation.set(sp.x * t, sp.y * t, sp.z * t); }, ease.lin);
-    }
-    await sleep(1500);
+    await doneP; check();
+    hudT.textContent = '';
+    await sleep(250);
   } catch (e) { if (alive) console.warn('füze sekansı:', e); }
   close();
   reveal();
